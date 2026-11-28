@@ -82,6 +82,37 @@ describe("HostelBookingCard", () => {
     expect(markup).toMatch(/<option[^>]*disabled[^>]*value=""[^>]*>Choose a room<\/option>/);
   });
 
+  it("keeps the sticky card inside a wrapper that spans only the two content rows", () => {
+    // Chrome constrains a sticky grid item to the whole grid, not its own row,
+    // so a sticky <aside> placed directly in the page grid floats over the
+    // full-width location and host sections below. The wrapper owns the grid
+    // placement and spans rows 1-2; the card sticks inside it.
+    const markup = renderToStaticMarkup(
+      <HostelDateSelectionProvider>
+        <HostelBookingCard
+          hasCancellationPolicy
+          hostelId="hostel-1"
+          maxStay={null}
+          minStay={1}
+          rooms={[
+            { id: "room-1", name: "Twin room", pricePerMonth: 8500, capacity: 2 },
+          ]}
+        />
+      </HostelDateSelectionProvider>,
+    );
+    const wrapperClass =
+      markup.match(/<div class="(hostel-booking-column[^"]*)"/)?.[1] ?? "";
+    const asideClass = markup.match(/<aside[^>]*class="([^"]*)"/)?.[1] ?? "";
+
+    expect(wrapperClass).toContain("[@media(min-width:901px)]:row-[1/span_2]");
+    expect(wrapperClass).toContain("[@media(min-width:901px)]:self-stretch");
+    expect(wrapperClass).toContain("[@media(min-width:721px)_and_(max-width:900px)]:row-[4]");
+    expect(wrapperClass).toContain("[@media(max-width:720px)]:row-[2]");
+    expect(asideClass).toContain("sticky");
+    expect(asideClass).toContain("[@media(max-width:900px)]:static");
+    expect(asideClass).not.toMatch(/(^|[\s:])(row|col)-\[/);
+  });
+
   it("sticks below the 80px sticky header and never outgrows short desktop viewports", () => {
     const markup = renderToStaticMarkup(
       <HostelDateSelectionProvider>
