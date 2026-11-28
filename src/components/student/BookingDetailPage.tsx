@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthNotice } from "@/components/auth/AuthNotice";
+import { describePaymentStartFailure } from "@/lib/payment-start-error";
 import {
   StatusBadge,
   bookingStatusTone,
@@ -294,15 +295,24 @@ export function BookingDetailPage({
     setActionError(null);
     setActionMessage(null);
     try {
-      const response = await fetch("/api/payment/initiate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingId }),
-      });
+      let response: Response;
+      try {
+        response = await fetch("/api/payment/initiate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bookingId }),
+        });
+      } catch {
+        // The browser's own text ("Failed to fetch") means nothing to a student.
+        throw new Error(describePaymentStartFailure({}));
+      }
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(
-          readApiError(payload, "Could not start secure checkout. Please retry."),
+          describePaymentStartFailure({
+            status: response.status,
+            serverMessage: readApiError(payload, ""),
+          }),
         );
       }
       const paymentUrl =

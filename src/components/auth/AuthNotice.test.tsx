@@ -13,6 +13,15 @@ describe("AuthNotice", () => {
     expect(markup).not.toContain("tabindex");
   });
 
+  it("scrolls clear of the sticky site header (about 80px tall) when it brings itself into view", () => {
+    const markup = renderToStaticMarkup(<AuthNotice tone="error">Payment failed.</AuthNotice>);
+
+    // `scroll-mt-4` (16px) parked the notice behind the header, so a failed submit looked like it
+    // did nothing. The owner listing form uses the same `scroll-mt-24` to clear that header.
+    expect(markup).toContain("scroll-mt-24");
+    expect(markup).not.toContain("scroll-mt-4");
+  });
+
   it("announces confirmations politely", () => {
     const markup = renderToStaticMarkup(
       <AuthNotice tone="success">Saved.</AuthNotice>,
