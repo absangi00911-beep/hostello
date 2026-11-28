@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -44,11 +45,11 @@ const dateFormatter = new Intl.DateTimeFormat("en-PK", {
 
 const dangerButtonClassName = "btn-danger";
 
-const STATUS_STYLES: Record<AdminPayout["status"], string> = {
-  PENDING: "bg-warn-soft text-warn-ink",
-  APPROVED: "bg-brand-soft text-brand-dark",
-  PAID: "bg-brand-soft text-brand-dark",
-  CANCELLED: "bg-surface-muted text-muted",
+const STATUS_TONES: Record<AdminPayout["status"], StatusTone> = {
+  PENDING: "warning",
+  APPROVED: "info",
+  PAID: "info",
+  CANCELLED: "neutral",
 };
 
 const STATUS_LABELS: Record<AdminPayout["status"], string> = {
@@ -241,11 +242,9 @@ function PayoutRow({
         <span className="text-body font-semibold text-ink">
           {currencyFormatter.format(payout.amount)}
         </span>
-        <span
-          className={`rounded-full px-[10px] py-[2px] text-meta font-bold ${STATUS_STYLES[payout.status]}`}
-        >
+        <StatusBadge tone={STATUS_TONES[payout.status]}>
           {STATUS_LABELS[payout.status]}
-        </span>
+        </StatusBadge>
         <span className="text-label text-muted">
           Created {dateFormatter.format(new Date(payout.createdAt))}
         </span>
@@ -370,7 +369,7 @@ function OwnerCard({
         <h3 className="m-0 text-body font-semibold text-ink">
           {owner.name}
         </h3>
-        <p className="m-0 text-label text-muted">{owner.email}</p>
+        <p className="m-0 break-words text-label text-muted">{owner.email}</p>
       </div>
       <p className="m-0 text-label text-ink">
         Ready for payout:{" "}

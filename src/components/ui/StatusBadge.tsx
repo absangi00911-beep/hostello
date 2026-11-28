@@ -41,3 +41,25 @@ export const bookingStatusTone = {
   COMPLETED: "neutral",
   CANCELLED: "danger",
 } as const satisfies Record<string, StatusTone>;
+
+export const paymentStatusTone = {
+  PENDING: "warning",
+  PAID: "info",
+  FAILED: "danger",
+  PARTIALLY_REFUNDED: "neutral",
+  REFUNDED: "neutral",
+} as const satisfies Record<string, StatusTone>;
+
+/** For statuses that arrive as open strings (admin screens): unknown values read as neutral. */
+function toneFrom(map: Record<string, StatusTone>, status: string): StatusTone {
+  // Own keys only: "constructor" or "toString" must not resolve to inherited Object members.
+  return Object.hasOwn(map, status) ? map[status] : "neutral";
+}
+
+export function toneForBookingStatus(status: string): StatusTone {
+  return toneFrom(bookingStatusTone, status);
+}
+
+export function toneForPaymentStatus(status: string): StatusTone {
+  return toneFrom(paymentStatusTone, status);
+}

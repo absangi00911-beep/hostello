@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -191,11 +192,9 @@ function EventCard({
         <h3 className="m-0 text-body font-semibold text-ink">
           {eventTypeLabel(event.eventType)}
         </h3>
-        <span
-          className={`rounded-full px-[10px] py-[2px] text-meta font-bold ${event.status === "RETRYABLE" ? "bg-warn-soft text-warn-ink" : "bg-surface-muted text-danger"}`}
-        >
+        <StatusBadge tone={event.status === "RETRYABLE" ? "warning" : "danger"}>
           {statusLabel(event.status)}
-        </span>
+        </StatusBadge>
       </div>
       <dl className="m-0 grid gap-1 text-label">
         {amount ? (
@@ -261,6 +260,7 @@ function EventCard({
       ) : (
         <div className="flex flex-wrap gap-2">
           <button
+            aria-expanded={confirming}
             className={secondaryButtonClassName}
             onClick={() => {
               setError(null);

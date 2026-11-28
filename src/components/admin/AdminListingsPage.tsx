@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -258,7 +259,7 @@ export function ReviewDetails({
               ))}
             </ul>
           ) : null}
-          <p className="m-0">
+          <p className="m-0 break-words">
             <span className="font-semibold">Owner:</span> {detail.ownerName} (
             {detail.ownerEmail})
             {detail.ownerSince
@@ -383,17 +384,13 @@ function ListingReviewCard({
           {listing.name}
         </h3>
         {listing.verified ? (
-          <span className="rounded-full bg-brand-soft px-[10px] py-[2px] text-meta font-bold text-brand-dark">
-            Verified
-          </span>
+          <StatusBadge tone="info">Verified</StatusBadge>
         ) : null}
-        <span
-          className={`rounded-full px-[10px] py-[2px] text-meta font-bold ${lowCompleteness ? "bg-warn-soft text-warn-ink" : "bg-surface-muted text-muted"}`}
-        >
+        <StatusBadge tone={lowCompleteness ? "warning" : "neutral"}>
           {listing.completeness}% complete
-        </span>
+        </StatusBadge>
       </div>
-      <p className="m-0 text-label text-muted">
+      <p className="m-0 break-words text-label text-muted">
         {listing.city} · {listing.ownerName} ({listing.ownerEmail}) · added{" "}
         {dateFormatter.format(new Date(listing.createdAt))}
       </p>

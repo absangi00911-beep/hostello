@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -155,11 +156,9 @@ function RefundCard({
         <h3 className="m-0 text-body font-semibold text-ink">
           {booking.studentName}
         </h3>
-        <span
-          className={`rounded-full px-[10px] py-[2px] text-meta font-bold ${unresolved ? "bg-warn-soft text-warn-ink" : "bg-surface-muted text-muted"}`}
-        >
+        <StatusBadge tone={unresolved ? "warning" : "neutral"}>
           {refundStateLabel(booking.refundState)}
-        </span>
+        </StatusBadge>
       </div>
       <p className="m-0 text-label text-muted">
         {booking.hostelName} ·{" "}
@@ -213,6 +212,7 @@ function RefundCard({
         <>
           <div className="flex flex-wrap gap-2">
             <button
+              aria-expanded={confirming}
               className={secondaryButtonClassName}
               onClick={() => {
                 setError(null);

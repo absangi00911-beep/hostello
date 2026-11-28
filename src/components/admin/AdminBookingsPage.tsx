@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge, toneForBookingStatus, toneForPaymentStatus } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { secondaryButtonClassName } from "@/components/owner/ListingFormFields";
@@ -62,15 +63,17 @@ function BookingCard({ booking }: { booking: AdminBooking }) {
         <h2 className="m-0 text-body font-semibold text-ink">
           {booking.hostel.name}
         </h2>
-        <span className="rounded-full bg-surface-muted px-[10px] py-[2px] text-meta font-bold text-ink">
+        <StatusBadge status={booking.status.toLowerCase()} tone={toneForBookingStatus(booking.status)}>
           {adminBookingStatusLabel(booking.status)}
-        </span>
+        </StatusBadge>
       </div>
       <dl className="m-0 grid gap-2 text-label sm:grid-cols-2">
         <div>
           <dt className="text-muted">Payment status</dt>
-          <dd className="m-0 font-semibold text-ink">
-            {adminBookingStatusLabel(booking.paymentStatus)}
+          <dd className="m-0 mt-1">
+            <StatusBadge tone={toneForPaymentStatus(booking.paymentStatus)}>
+              {adminBookingStatusLabel(booking.paymentStatus)}
+            </StatusBadge>
           </dd>
         </div>
         <div>

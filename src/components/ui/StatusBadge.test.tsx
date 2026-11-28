@@ -1,6 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StatusBadge, bookingStatusTone } from "./StatusBadge";
+import {
+  StatusBadge,
+  bookingStatusTone,
+  paymentStatusTone,
+  toneForBookingStatus,
+  toneForPaymentStatus,
+} from "./StatusBadge";
 
 describe("StatusBadge", () => {
   it("always renders the status as text, not just colour", () => {
@@ -46,5 +52,30 @@ describe("StatusBadge", () => {
       COMPLETED: "neutral",
       CANCELLED: "danger",
     });
+  });
+});
+
+describe("tolerant tone helpers for open-string statuses", () => {
+  it("matches the typed maps for known statuses", () => {
+    for (const [status, tone] of Object.entries(bookingStatusTone)) {
+      expect(toneForBookingStatus(status)).toBe(tone);
+    }
+    for (const [status, tone] of Object.entries(paymentStatusTone)) {
+      expect(toneForPaymentStatus(status)).toBe(tone);
+    }
+  });
+
+  it("shows payment states the same way students and admins see them", () => {
+    expect(toneForPaymentStatus("PENDING")).toBe("warning");
+    expect(toneForPaymentStatus("PAID")).toBe("info");
+    expect(toneForPaymentStatus("FAILED")).toBe("danger");
+    expect(toneForPaymentStatus("REFUNDED")).toBe("neutral");
+  });
+
+  it("falls back to neutral for unknown or inherited keys instead of throwing", () => {
+    expect(toneForBookingStatus("SOMETHING_NEW")).toBe("neutral");
+    expect(toneForPaymentStatus("")).toBe("neutral");
+    expect(toneForBookingStatus("constructor")).toBe("neutral");
+    expect(toneForPaymentStatus("toString")).toBe("neutral");
   });
 });

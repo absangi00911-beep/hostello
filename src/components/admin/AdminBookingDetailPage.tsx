@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge, toneForBookingStatus, toneForPaymentStatus } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { secondaryButtonClassName } from "@/components/owner/ListingFormFields";
@@ -82,14 +83,21 @@ export function AdminBookingDetailContent({
           <dl className="m-0 grid gap-3 text-label sm:grid-cols-2">
             <div>
               <dt className="text-muted">Booking status</dt>
-              <dd className="m-0 font-semibold text-ink">
-                {adminBookingStatusLabel(booking.status)}
+              <dd className="m-0 mt-1">
+                <StatusBadge
+                  status={booking.status.toLowerCase()}
+                  tone={toneForBookingStatus(booking.status)}
+                >
+                  {adminBookingStatusLabel(booking.status)}
+                </StatusBadge>
               </dd>
             </div>
             <div>
               <dt className="text-muted">Payment status</dt>
-              <dd className="m-0 font-semibold text-ink">
-                {adminBookingStatusLabel(booking.paymentStatus)}
+              <dd className="m-0 mt-1">
+                <StatusBadge tone={toneForPaymentStatus(booking.paymentStatus)}>
+                  {adminBookingStatusLabel(booking.paymentStatus)}
+                </StatusBadge>
               </dd>
             </div>
             <div>

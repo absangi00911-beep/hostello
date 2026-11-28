@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -188,12 +189,12 @@ function VerificationCard({
         <h3 className="m-0 text-body font-semibold text-ink">
           {student.name}
         </h3>
-        <span className="rounded-full bg-surface-muted px-[10px] py-[2px] text-meta font-bold text-muted">
+        <StatusBadge tone="neutral">
           {student.bookingCount}{" "}
           {student.bookingCount === 1 ? "booking" : "bookings"}
-        </span>
+        </StatusBadge>
       </div>
-      <p className="m-0 text-label text-muted">
+      <p className="m-0 break-words text-label text-muted">
         {student.email}
         {student.city ? ` · ${student.city}` : ""}
         {student.submittedAt

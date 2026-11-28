@@ -4,7 +4,7 @@ import { AuthNotice } from "@/components/auth/AuthNotice";
 import {
   StatusBadge,
   bookingStatusTone,
-  type StatusTone,
+  paymentStatusTone,
 } from "@/components/ui/StatusBadge";
 import Image from "next/image";
 import Link from "next/link";
@@ -188,14 +188,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-PK", {
   year: "numeric",
   timeZone: "Asia/Karachi",
 });
-
-const paymentStatusTone: Record<PaymentStatus, StatusTone> = {
-  PENDING: "warning",
-  PAID: "info",
-  FAILED: "danger",
-  PARTIALLY_REFUNDED: "neutral",
-  REFUNDED: "neutral",
-};
 
 const primaryButtonClassName =
   "inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-brand px-5 text-body font-[650] text-white enabled:hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70";

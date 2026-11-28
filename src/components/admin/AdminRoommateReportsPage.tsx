@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -133,18 +134,14 @@ function ReportedPostCard({
         <h3 className="m-0 text-body font-semibold text-ink">
           {post.authorName}
         </h3>
-        <span className="rounded-full bg-warn-soft px-[10px] py-[2px] text-meta font-bold text-warn-ink">
+        <StatusBadge tone="warning">
           {post.reportCount} {post.reportCount === 1 ? "report" : "reports"}
-        </span>
-        <span
-          className={`rounded-full px-[10px] py-[2px] text-meta font-bold ${hidden ? "bg-surface-muted text-muted" : "bg-brand-soft text-brand-dark"}`}
-        >
+        </StatusBadge>
+        <StatusBadge tone={hidden ? "neutral" : "info"}>
           {hidden ? "Hidden from students" : "Still visible"}
-        </span>
+        </StatusBadge>
         {expired ? (
-          <span className="rounded-full bg-surface-muted px-[10px] py-[2px] text-meta font-bold text-muted">
-            Expired
-          </span>
+          <StatusBadge tone="neutral">Expired</StatusBadge>
         ) : null}
       </div>
       <p className="m-0 text-label text-muted">
@@ -196,6 +193,7 @@ function ReportedPostCard({
         <>
           <div className="flex flex-wrap gap-2">
             <button
+              aria-expanded={confirming}
               aria-label={`Delete post by ${post.authorName}`}
               className={secondaryButtonClassName}
               onClick={() => setConfirming((open) => !open)}
