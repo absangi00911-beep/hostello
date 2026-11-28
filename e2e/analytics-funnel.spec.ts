@@ -65,8 +65,21 @@ const city = `Analyticsville${token}`;
 
 let pool: Pool;
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ playwright }, testInfo) => {
   assertDisposableDatabase(databaseUrl as string);
+  const baseURL = testInfo.project.use.baseURL as string;
+  assertLoopbackBaseUrl(baseURL);
+
+  // A dev server compiles /api/events on its first request, which can take longer than the
+  // test is willing to wait for events that the browser sends in the background. Make that
+  // request now, with an event the endpoint rejects, so nothing is stored.
+  const warmUp = await playwright.request.newContext({ baseURL });
+  await warmUp.post("/api/events", {
+    headers: { origin: new URL(baseURL).origin, "content-type": "application/json" },
+    data: JSON.stringify({ name: "warm_up", sessionId: randomUUID(), properties: {} }),
+  });
+  await warmUp.dispose();
+
   pool = new Pool({ connectionString: databaseUrl });
   const client = await pool.connect();
   try {
@@ -154,7 +167,7 @@ async function eventsFor(expectedNames: readonly string[]): Promise<EventRow[]> 
         rows = result.rows;
         return expectedNames.every((name) => rows.some((row) => row.name === name));
       },
-      { message: `waiting for events ${expectedNames.join(", ")}`, timeout: 30_000 },
+      { message: `waiting for events ${expectedNames.join(", ")}`, timeout: 45_000 },
     )
     .toBe(true);
   return rows;
