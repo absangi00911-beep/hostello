@@ -108,7 +108,7 @@ function PayoutDestinationBlock({ payout }: { payout: AdminPayout }) {
         <button
           aria-controls={accountId}
           aria-expanded={showAccountNumber}
-          className="w-fit text-left font-semibold text-brand underline"
+          className="w-fit border-0 bg-transparent p-0 text-left font-semibold text-brand underline"
           onClick={() => setShowAccountNumber((shown) => !shown)}
           type="button"
         >

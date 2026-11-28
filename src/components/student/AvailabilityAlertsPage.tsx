@@ -149,7 +149,7 @@ export function AvailabilityAlertsPage({
 
       {!showCreateForm && !editing && alerts.length > 0 && (
         <button
-          className="mb-5 inline-flex min-h-11 items-center justify-center rounded-[8px] bg-brand px-5 font-semibold text-white hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+          className="mb-5 inline-flex min-h-11 items-center justify-center rounded-[8px] border-0 bg-brand px-5 font-semibold text-white hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
           onClick={() => setShowCreateForm(true)}
           type="button"
         >

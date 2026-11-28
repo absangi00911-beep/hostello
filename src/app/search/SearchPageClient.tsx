@@ -809,7 +809,7 @@ export default function SearchPageClient({
               )}
               <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
                 <button
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border-0 bg-brand px-5 font-semibold text-white hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
                   type="submit"
                 >
                   Apply filters
@@ -867,7 +867,7 @@ export default function SearchPageClient({
                 ))}
                 {activeFilterTags.length > 1 && (
                   <button
-                    className="inline-flex min-h-11 items-center px-2 text-label font-semibold text-brand-dark underline underline-offset-2 hover:text-brand"
+                    className="inline-flex min-h-11 items-center border-0 bg-transparent px-2 text-label font-semibold text-brand-dark underline underline-offset-2 hover:text-brand"
                     onClick={clearFilters}
                     type="button"
                   >
