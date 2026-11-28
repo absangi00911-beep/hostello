@@ -33,7 +33,7 @@ export function AuthNotice({
 
   return (
     <p
-      className={`mb-4 scroll-mt-4 rounded-xl px-[13px] py-[11px] text-label leading-[1.45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+      className={`mb-4 scroll-mt-24 rounded-xl px-[13px] py-[11px] text-label leading-[1.45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
         tone === "error"
           ? "bg-surface-muted text-danger"
           : "bg-brand-soft text-brand-dark"
