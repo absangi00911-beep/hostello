@@ -106,7 +106,7 @@ export function MessagesInbox({
         >
           <button
             aria-label="Back to inbox"
-            className="hidden min-h-11 items-center gap-2 border-b border-line px-5 text-label font-semibold text-ink [@media(max-width:720px)]:flex"
+            className="hidden min-h-11 items-center gap-2 border-0 border-b border-line bg-transparent px-5 text-label font-semibold text-ink [@media(max-width:720px)]:flex"
             onClick={() => setMobileThreadVisible(false)}
             type="button"
           >

@@ -55,7 +55,7 @@ export function AvailabilityAlertsEmpty({
         Create an alert to hear when a hostel can fit your selected stay.
       </p>
       <button
-        className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 font-semibold text-white"
+        className="inline-flex min-h-11 items-center rounded-lg border-0 bg-brand px-5 font-semibold text-white"
         onClick={onCreate}
         type="button"
       >

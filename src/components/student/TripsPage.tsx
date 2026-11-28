@@ -218,7 +218,7 @@ export function TripsPageContent({
               >
                 {error}{" "}
                 <button
-                  className="ml-1 font-semibold text-current underline-offset-2 disabled:opacity-60"
+                  className="ml-1 border-0 bg-transparent p-0 font-semibold text-current underline underline-offset-2 disabled:opacity-60"
                   disabled={isLoadingMore}
                   onClick={onLoadMore}
                   type="button"
