@@ -59,22 +59,48 @@ describe("GET /api/owner/analytics", () => {
       _count: { _all: true },
       _sum: { viewCount: true },
     });
+    // A request is a booking the student paid for: unpaid and failed checkouts never reach the host.
     expect(db.booking.groupBy).toHaveBeenCalledWith(expect.objectContaining({
-      where: { hostel: { is: { ownerId: "owner_1" } } },
+      where: {
+        hostel: { is: { ownerId: "owner_1" } },
+        paymentStatus: { notIn: ["PENDING", "FAILED"] },
+      },
     }));
+    // Revenue follows the payout policy: paid AND confirmed/completed. A paid request that is still
+    // waiting for the host is refunded if they decline, so it is not revenue yet.
     expect(db.booking.aggregate).toHaveBeenCalledWith(expect.objectContaining({
-      where: { hostel: { is: { ownerId: "owner_1" } }, paymentStatus: "PAID" },
+      where: {
+        hostel: { is: { ownerId: "owner_1" } },
+        paymentStatus: "PAID",
+        status: { in: ["CONFIRMED", "COMPLETED"] },
+      },
     }));
 
     expect(db.$queryRaw).toHaveBeenCalledTimes(1);
     const queryCall = vi.mocked(db.$queryRaw).mock.calls[0];
     expect(queryCall[0].join(" ")).toContain('INNER JOIN hostels AS h ON h.id = b."hostelId"');
     expect(queryCall[0].join(" ")).toContain('h."ownerId" = ');
+    // The monthly rows must count and sum the same bookings as the headline cards.
+    expect(queryCall[0].join(" ")).toContain(`FILTER (WHERE b."paymentStatus" NOT IN ('PENDING', 'FAILED'))`);
+    expect(queryCall[0].join(" ")).toContain(
+      `b."paymentStatus" = 'PAID' AND b.status IN ('CONFIRMED', 'COMPLETED')`,
+    );
     expect(queryCall).toContain("owner_1");
     expect(queryCall).toContainEqual(expect.any(Date));
     expect(body.byMonth).toHaveLength(6);
     expect(body.byMonth.at(-1)).toMatchObject({ bookings: 2, revenue: 2500 });
     expect(body.byMonth.at(-2)).toMatchObject({ bookings: 4, revenue: 1200 });
+  });
+
+  it("measures conversion against paid requests, not abandoned checkouts", async () => {
+    vi.mocked(db.booking.groupBy).mockResolvedValueOnce([
+      { status: "CONFIRMED", _count: { id: 1 } },
+      { status: "CANCELLED", _count: { id: 1 } },
+    ] as never);
+
+    const body = await (await GET(new NextRequest("https://hostello.test/api/owner/analytics"))).json();
+
+    expect(body).toMatchObject({ totalRequests: 2, confirmedBookings: 1, conversionRate: 50 });
   });
 
   it("avoids booking queries when the owner has no hostels", async () => {

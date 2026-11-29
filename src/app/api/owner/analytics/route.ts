@@ -3,6 +3,17 @@ import { auth } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 
+/**
+ * What counts, kept in line with the host's Bookings page and the payout policy
+ * (getEligiblePayoutBookingWhere in src/lib/payouts.ts):
+ * - A booking is a "request" once the student has paid, because that is when it reaches the host.
+ *   Checkouts that were never paid (PENDING) or failed are not requests.
+ * - Revenue is money the host has earned or is committed to: paid AND confirmed/completed. A paid
+ *   request still waiting for the host is refunded in full if they decline or let it lapse.
+ */
+const UNPAID_PAYMENT_STATUSES = ["PENDING", "FAILED"] as const;
+const REVENUE_BOOKING_STATUSES = ["CONFIRMED", "COMPLETED"] as const;
+
 export async function GET(_req: NextRequest) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -48,7 +59,7 @@ export async function GET(_req: NextRequest) {
   // 2. Booking counts by status
   const statusGroups = await db.booking.groupBy({
     by: ["status"],
-    where: { hostel: { is: { ownerId } } },
+    where: { hostel: { is: { ownerId } }, paymentStatus: { notIn: [...UNPAID_PAYMENT_STATUSES] } },
     _count: { id: true },
   });
   const countByStatus = Object.fromEntries(
@@ -60,9 +71,13 @@ export async function GET(_req: NextRequest) {
     ? Math.round((confirmedBookings / totalRequests) * 1000) / 10
     : 0;
 
-  // 3. Revenue from paid bookings
+  // 3. Revenue from paid, confirmed or completed bookings
   const revenueAgg = await db.booking.aggregate({
-    where: { hostel: { is: { ownerId } }, paymentStatus: "PAID" },
+    where: {
+      hostel: { is: { ownerId } },
+      paymentStatus: "PAID",
+      status: { in: [...REVENUE_BOOKING_STATUSES] },
+    },
     _sum: { total: true },
   });
   const totalRevenue = revenueAgg._sum.total ?? 0;
@@ -91,8 +106,8 @@ export async function GET(_req: NextRequest) {
   }>>`
     SELECT
       TO_CHAR(DATE_TRUNC('month', b."createdAt"), 'YYYY-MM') AS month,
-      COUNT(*)::text AS bookings,
-      COALESCE(SUM(CASE WHEN b."paymentStatus" = 'PAID' THEN b.total ELSE 0 END), 0)::text AS revenue
+      COUNT(*) FILTER (WHERE b."paymentStatus" NOT IN ('PENDING', 'FAILED'))::text AS bookings,
+      COALESCE(SUM(CASE WHEN b."paymentStatus" = 'PAID' AND b.status IN ('CONFIRMED', 'COMPLETED') THEN b.total ELSE 0 END), 0)::text AS revenue
     FROM bookings AS b
     INNER JOIN hostels AS h ON h.id = b."hostelId"
     WHERE h."ownerId" = ${ownerId}
