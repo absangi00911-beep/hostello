@@ -24,7 +24,7 @@ export function LegalPlaceholderPage({
         <p className="mt-4 text-muted">
           If you have questions in the meantime, please{" "}
           <Link
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-brand-dark hover:underline"
             href="/contact"
           >
             contact the HostelLo team
@@ -32,7 +32,7 @@ export function LegalPlaceholderPage({
           .
         </p>
         <Link
-          className="mt-6 inline-block font-semibold text-brand hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-dark hover:underline"
           href="/"
         >
           Back to home

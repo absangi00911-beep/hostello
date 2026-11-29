@@ -47,3 +47,27 @@ describe("touch targets", () => {
     expect(offenders, `small touch targets: ${offenders.join(", ")}`).toEqual([]);
   });
 });
+
+describe("page titles (WCAG 2.4.2)", () => {
+  // Redirect-only routes render no page, so they need no title.
+  const REDIRECT_ONLY = new Set(["booking/[id]/payment"]);
+
+  it("every page declares a title, directly or through its route layout", () => {
+    const pages = files.filter(({ file }) => /(^|\/)app\/.*\/?page\.tsx$/.test(file));
+    expect(pages.length, "page discovery found nothing").toBeGreaterThan(20);
+
+    const untitled = pages
+      .filter(({ file }) => {
+        const route = file.replace(/^.*?app\//, "").replace(/\/?page\.tsx$/, "");
+        if (REDIRECT_ONLY.has(route)) return false;
+        const layout = files.find(
+          ({ file: other }) => other === file.replace(/page\.tsx$/, "layout.tsx"),
+        );
+        const declares = (text: string) => /\b(generateMetadata|metadata)\b/.test(text);
+        return !(declares(files.find((entry) => entry.file === file)!.text) || (layout && declares(layout.text)));
+      })
+      .map(({ file }) => file);
+
+    expect(untitled, "add `export const metadata = { title }` so tabs and history are distinguishable").toEqual([]);
+  });
+});

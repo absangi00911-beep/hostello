@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DesktopAccountHeader } from "@/components/layout/DesktopAccountHeader";
 import { WishlistsPage } from "@/components/student/WishlistsPage";
 import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
 import { auth } from "@/lib/auth/config";
+
+export const metadata: Metadata = { title: "Wishlists" };
 
 export default async function WishlistsRoute() {
   const session = await auth();

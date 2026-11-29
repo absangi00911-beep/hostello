@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AvailabilityAlertsPage } from "@/components/student/AvailabilityAlertsPage";
 import { DesktopAccountHeader } from "@/components/layout/DesktopAccountHeader";
@@ -40,6 +41,8 @@ function toPrefillParams(searchParams: SearchParams) {
   }
   return params;
 }
+
+export const metadata: Metadata = { title: "Availability alerts" };
 
 export default async function AvailabilityAlertsRoute({
   searchParams,

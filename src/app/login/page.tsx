@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import ProductHome from "@/components/home/ProductHome";
 import LoginDialog from "@/components/auth/LoginDialog";
 import { auth } from "@/lib/auth/config";
 import { getSafeLoginCallbackUrl } from "@/lib/auth/safe-login-callback";
 import { getConfiguredSignInMethods } from "@/lib/auth/sign-in-methods";
+
+export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({
   searchParams,
