@@ -32,6 +32,9 @@ describe("buildContentSecurityPolicy", () => {
     expect(directive(policy, "script-src")).toBe("script-src 'self' 'unsafe-inline'");
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("base-uri 'self'");
+    // Sentry Replay's compression worker is created from a blob: URL; blocking it logs a violation
+    // on every page load. Workers stay limited to same-origin and blob: sources.
+    expect(directive(policy, "worker-src")).toBe("worker-src 'self' blob:");
     expect(policy).toContain(`https://pub-abc.r2.dev`);
     expect(policy).not.toContain("report-uri");
   });
@@ -53,6 +56,8 @@ describe("buildContentSecurityPolicy", () => {
 
     expect(scriptSrc).toBe("script-src 'self' 'nonce-bm9uY2U=' 'strict-dynamic'");
     expect(scriptSrc).not.toContain("unsafe-inline");
+    // 'strict-dynamic' does not cover workers, so the nonce policy needs its own worker-src too.
+    expect(directive(policy, "worker-src")).toBe("worker-src 'self' blob:");
     expect(policy.endsWith("report-uri /api/csp-report")).toBe(true);
   });
 });
