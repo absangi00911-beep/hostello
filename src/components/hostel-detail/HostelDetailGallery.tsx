@@ -200,7 +200,7 @@ export function HostelDetailGallery({
           )}
           {photos.length > 0 && (
             <button
-              className="hostel-detail-show-photos absolute right-[14px] bottom-[14px] z-[1] min-h-[34px] cursor-pointer rounded-md border border-ink bg-white px-3 text-label font-semibold text-ink hover:bg-surface-muted motion-reduce:transition-none [@media(max-width:720px)]:right-3 [@media(max-width:720px)]:bottom-3 btn-secondary"
+              className="hostel-detail-show-photos absolute right-[14px] bottom-[14px] z-[1] min-h-11 cursor-pointer rounded-md border border-ink bg-white px-3 text-label font-semibold text-ink hover:bg-surface-muted motion-reduce:transition-none [@media(max-width:720px)]:right-3 [@media(max-width:720px)]:bottom-3 btn-secondary"
               onClick={() => dialogRef.current?.showModal()}
               type="button"
             >

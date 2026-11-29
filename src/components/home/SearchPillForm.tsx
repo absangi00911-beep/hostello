@@ -95,7 +95,7 @@ export function SearchPillForm({
         <button
           aria-expanded={activePanel === "date"}
           aria-label={`Move-in: ${dateSummary}`}
-          className="min-h-[21px] w-full cursor-pointer border-0 bg-transparent p-0 text-left text-label leading-[1.4] text-muted outline-none focus-visible:outline-none!"
+          className="min-h-[21px] w-full cursor-pointer border-0 bg-transparent p-0 text-left text-label leading-[1.4] text-muted outline-none after:absolute after:inset-0 focus-visible:outline-none!"
           onClick={onToggleDate}
           type="button"
         >

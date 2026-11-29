@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useId } from "react";
 import {
   AuthNotice,
   authButtonClassName,
@@ -9,6 +9,27 @@ import {
 
 const MESSAGE_MAX = 5_000;
 const MESSAGE_MIN = 20;
+
+/**
+ * Mirrors the rules shown next to the fields so people hear about a problem straight away
+ * instead of after a round trip. The server still validates everything.
+ */
+export function validateContactFields(fields: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): string | null {
+  if (!fields.name.trim()) return "Enter your name.";
+  if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) {
+    return "Enter an email address we can reply to.";
+  }
+  if (!fields.subject.trim()) return "Enter a subject.";
+  if (fields.message.trim().length < MESSAGE_MIN) {
+    return `Your message needs at least ${MESSAGE_MIN} characters so we can help properly.`;
+  }
+  return null;
+}
 
 const labelClassName =
   "grid gap-[6px] text-label font-semibold text-ink";
@@ -27,11 +48,17 @@ export function ContactForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const countId = useId();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
     setSuccessMessage(null);
+    const problem = validateContactFields({ name, email, subject, message });
+    if (problem) {
+      setErrorMessage(problem);
+      return;
+    }
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/contact", {
@@ -75,7 +102,9 @@ export function ContactForm({
     <>
       {errorMessage ? <AuthNotice tone="error">{errorMessage}</AuthNotice> : null}
       {successMessage ? (
-        <AuthNotice tone="success">{successMessage}</AuthNotice>
+        <AuthNotice focusOnMount tone="success">
+          {successMessage}
+        </AuthNotice>
       ) : null}
       <form className="grid gap-[14px]" noValidate onSubmit={handleSubmit}>
         <label className={labelClassName}>
@@ -94,12 +123,15 @@ export function ContactForm({
         <label className={labelClassName}>
           <span>Email</span>
           <input
+            autoCapitalize="none"
             autoComplete="email"
             className={authInputClassName}
+            inputMode="email"
             maxLength={254}
             name="email"
             onChange={(event) => setEmail(event.currentTarget.value)}
             required
+            spellCheck={false}
             type="email"
             value={email}
           />
@@ -116,20 +148,23 @@ export function ContactForm({
             value={subject}
           />
         </label>
-        <label className={labelClassName}>
-          <span>Message</span>
-          <textarea
-            className={`${authInputClassName} min-h-[140px] resize-y py-3`}
-            maxLength={MESSAGE_MAX}
-            name="message"
-            onChange={(event) => setMessage(event.currentTarget.value)}
-            required
-            value={message}
-          />
-          <span className="text-label font-normal text-muted">
+        <div className="grid gap-[6px]">
+          <label className={labelClassName}>
+            <span>Message</span>
+            <textarea
+              aria-describedby={countId}
+              className={`${authInputClassName} min-h-[140px] resize-y py-3`}
+              maxLength={MESSAGE_MAX}
+              name="message"
+              onChange={(event) => setMessage(event.currentTarget.value)}
+              required
+              value={message}
+            />
+          </label>
+          <p className="m-0 text-label text-muted" id={countId}>
             At least {MESSAGE_MIN} characters · {message.length}/{MESSAGE_MAX}
-          </span>
-        </label>
+          </p>
+        </div>
         <button
           className={authButtonClassName}
           disabled={isSubmitting}

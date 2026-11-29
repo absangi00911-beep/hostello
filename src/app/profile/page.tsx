@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ProfilePage } from "@/components/student/ProfilePage";
 import { auth } from "@/lib/auth/config";
+
+export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfileRoute() {
   const session = await auth();
