@@ -65,7 +65,7 @@ export function HostelHostSection({
       : null;
   const medianResponseSeconds = summary?.medianResponseSeconds ?? null;
   const membershipDate = new Intl.DateTimeFormat("en", {
-    month: "long",
+    month: "short",
     year: "numeric",
   }).format(host.createdAt);
   const showInquiryAction =
@@ -139,7 +139,7 @@ export function HostelHostSection({
               </div>
               <div className="grid gap-[3px] border-t border-line py-2">
                 <dt className="text-label leading-[1.3] text-muted">Member since</dt>
-                <dd className="m-0 text-label [font-variant-numeric:tabular-nums] [overflow-wrap:anywhere]">
+                <dd className="m-0 text-body font-semibold [font-variant-numeric:tabular-nums] [overflow-wrap:anywhere]">
                   {membershipDate}
                 </dd>
               </div>
