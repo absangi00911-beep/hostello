@@ -141,7 +141,7 @@ function HostelCard({
       <div className="search-result-details pt-[9px]">
         <div className="search-result-title-row flex items-baseline justify-between gap-2">
           <h2
-            className="m-0 overflow-hidden text-label font-semibold leading-[1.35] tracking-[-0.01em] text-ellipsis [@media(max-width:520px)]:text-body whitespace-nowrap"
+            className="m-0 overflow-hidden text-label font-semibold leading-[1.35] tracking-[-0.01em] line-clamp-2 [@media(min-width:521px)]:min-h-[2.7em] [@media(max-width:520px)]:text-body"
             id={`search-hostel-title-${hostel.id}`}
             title={hostel.name}
           >
@@ -171,7 +171,7 @@ function HostelCard({
             )}
           </span>
         </div>
-        <p className="search-result-area mt-[3px] mb-0 overflow-hidden text-meta text-muted text-ellipsis [@media(max-width:520px)]:text-label whitespace-nowrap">
+        <p className="search-result-area mt-[3px] mb-0 overflow-hidden text-meta text-muted line-clamp-2 [@media(max-width:520px)]:text-label">
           {hostel.area ? `${hostel.area}, ${hostel.city}` : hostel.city}
         </p>
         <p className="search-result-price mt-2 mb-0 text-label [@media(max-width:520px)]:text-body">

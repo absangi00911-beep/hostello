@@ -117,6 +117,45 @@ describe("SearchPageClient footer", () => {
     expect(markup).toMatch(/search-result-area[^>]*>Lahore<\/p>/);
   });
 
+  it("lets result names and areas wrap to two lines instead of truncating them", () => {
+    const markup = renderToStaticMarkup(
+      <SearchPageClient
+        accountUser={null}
+        initialQuery=""
+        initialCity="Rawalpindi"
+        initialNearby={false}
+        initialNearbyCoordinates={null}
+        initialMoveInDate=""
+        initialCheckOut=""
+        initialGuests={1}
+        initialFilters={{ gender: "", minPrice: "", maxPrice: "", amenities: [], verified: false, sort: "newest" }}
+        initialPage={1}
+        initialResults={{
+          hostels: [
+            { id: "h1", name: "Airport Housing Society Co-ed Hostel", city: "Rawalpindi", area: "Airport Housing Society", pricePerMonth: 6250, coverImage: null, images: [], rating: 4, reviewCount: 2 },
+          ],
+          total: 1,
+        }}
+      />,
+    );
+    const titleClass = markup.match(
+      /<h2 class="([^"]*)" id="search-hostel-title-h1"/,
+    )?.[1];
+    const areaClass = markup.match(
+      /<p class="([^"]*search-result-area[^"]*)">/,
+    )?.[1];
+
+    expect(titleClass).toContain("line-clamp-2");
+    // Results sit side by side above 520px, so the title reserves two lines to
+    // keep prices aligned; the single-column phone layout does not need to.
+    expect(titleClass).toContain("[@media(min-width:521px)]:min-h-[2.7em]");
+    expect(titleClass).not.toContain("whitespace-nowrap");
+    expect(titleClass).not.toContain("text-ellipsis");
+    expect(areaClass).toContain("line-clamp-2");
+    expect(areaClass).not.toContain("whitespace-nowrap");
+    expect(areaClass).not.toContain("text-ellipsis");
+  });
+
   it("offers a way out of an empty result when filters are active", () => {
     const markup = renderToStaticMarkup(
       <SearchPageClient

@@ -154,6 +154,54 @@ describe("WishlistsPage", () => {
     expect(markup).toContain("object-cover");
   });
 
+  it("lets saved-card names and areas wrap to two lines instead of truncating them", () => {
+    const markup = renderToStaticMarkup(
+      <WishlistsPageContent
+        error={null}
+        hasMore={false}
+        hostels={[
+          {
+            id: "hostel-1",
+            slug: "airport-housing-society-co-ed-hostel",
+            name: "Airport Housing Society Co-ed Hostel",
+            city: "Rawalpindi",
+            area: "Airport Housing Society",
+            pricePerMonth: 6_250,
+            coverImage: null,
+            images: [],
+            rating: 4,
+            reviewCount: 2,
+          },
+        ]}
+        isLoading={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        onRetry={() => {}}
+      />,
+    );
+    const titleClass = markup.match(
+      /<h2 class="([^"]*)" id="wishlist-hostel-title-hostel-1"/,
+    )?.[1];
+    const areaClass = markup.match(
+      /<span class="([^"]*hostel-card-area[^"]*)">/,
+    )?.[1];
+    const metaClass = markup.match(
+      /<div class="([^"]*hostel-card-meta[^"]*)">/,
+    )?.[1];
+
+    expect(titleClass).toContain("line-clamp-2");
+    // Cards sit side by side from 721px up, so the title reserves two lines to
+    // keep prices aligned; the single-column phone layout does not need to.
+    expect(titleClass).toContain("[@media(min-width:721px)]:min-h-[2.5em]");
+    expect(titleClass).not.toContain("whitespace-nowrap");
+    expect(titleClass).not.toContain("text-ellipsis");
+    expect(areaClass).toContain("line-clamp-2");
+    expect(areaClass).not.toContain("whitespace-nowrap");
+    expect(areaClass).not.toContain("text-ellipsis");
+    expect(metaClass).toContain("items-start");
+    expect(metaClass).not.toContain("items-center");
+  });
+
   it("uses the visible hostel title as the saved-card link name", () => {
     const markup = renderToStaticMarkup(
       <WishlistsPageContent

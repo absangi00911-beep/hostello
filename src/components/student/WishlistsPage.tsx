@@ -221,7 +221,7 @@ export function WishlistsPageContent({
                       </div>
                       <div className="hostel-card-details px-[10px] pt-[11px] pb-3 [@media(max-width:720px)]:px-[9px] [@media(max-width:720px)]:pt-[10px] [@media(max-width:720px)]:pb-[11px]">
                         <h2
-                          className="m-0 mb-[6px] overflow-hidden text-body font-semibold leading-[1.25] tracking-normal text-ellipsis whitespace-nowrap"
+                          className="m-0 mb-[6px] overflow-hidden text-body font-semibold leading-[1.25] tracking-normal line-clamp-2 [@media(min-width:721px)]:min-h-[2.5em]"
                           id={`wishlist-hostel-title-${hostel.id}`}
                           title={hostel.name}
                         >
@@ -233,8 +233,8 @@ export function WishlistsPageContent({
                             {" / month"}
                           </span>
                         </p>
-                        <div className="hostel-card-meta flex items-center justify-between gap-[7px] text-meta text-muted [@media(max-width:720px)]:text-meta">
-                          <span className="hostel-card-area inline-flex min-w-0 items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap">
+                        <div className="hostel-card-meta flex items-start justify-between gap-[7px] text-meta text-muted [@media(max-width:720px)]:text-meta">
+                          <span className="hostel-card-area min-w-0 flex-1 overflow-hidden line-clamp-2">
                             {hostel.area || hostel.city}
                           </span>
                           <span
