@@ -58,6 +58,10 @@ export function buildContentSecurityPolicy({
       "https://sandbox.getsafepay.com",
       "https://getsafepay.com",
     ].join(" "),
+    // Sentry Session Replay compresses events in a Web Worker it builds from a blob: URL. Without
+    // this, worker-src falls back to script-src, the worker is blocked on every page load, and the
+    // report-only policy files a violation report for every visitor.
+    "worker-src 'self' blob:",
     // Allow OpenStreetMap embeds for the hostel location map
     "frame-src https://www.openstreetmap.org",
     "object-src 'none'",
