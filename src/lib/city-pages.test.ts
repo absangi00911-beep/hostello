@@ -72,8 +72,26 @@ describe("buildCityFacts and buildCityIntro", () => {
       "3 student hostels are listed in Lahore on HostelLo. Monthly rent runs from PKR 6,500 to PKR 12,000.",
       "Popular areas include Gulberg and DHA. 2 verified listings.",
       "The mix is 1 men\u2019s, 1 women\u2019s and 1 mixed.",
-      "Common facilities: WiFi, Gym and Meals.",
+      "Common facilities: Wi-Fi, Gym and Meals.",
     ]);
+  });
+
+  it("names facilities the way the hostel page does, not as stored ids", () => {
+    const stored = buildCityFacts([
+      { ...hostels[0], amenities: ["wifi", "cctv", "study-room", "laundry"] },
+      { ...hostels[1], amenities: ["wifi", "cctv", "study-room", "laundry"] },
+    ]);
+
+    // Equally common facilities are ordered by their stored id, then formatted.
+    expect(buildCityIntro("Lahore", stored).at(-1)).toBe(
+      "Common facilities: CCTV, Laundry, Study room and Wi-Fi.",
+    );
+  });
+
+  it("lists a facility once when different spellings format the same", () => {
+    const facts = { ...buildCityFacts(hostels), amenities: ["wifi", "WiFi", "wi-fi", "ac"] };
+
+    expect(buildCityIntro("Lahore", facts).at(-1)).toBe("Common facilities: Wi-Fi and AC.");
   });
 
   it("uses the total when the list is capped, but drops figures it cannot know city-wide", () => {
@@ -83,7 +101,7 @@ describe("buildCityFacts and buildCityIntro", () => {
     expect(buildCityIntro("Lahore", facts)).toEqual([
       "140 student hostels are listed in Lahore on HostelLo.",
       "Popular areas include Gulberg and DHA.",
-      "Common facilities: WiFi, Gym and Meals.",
+      "Common facilities: Wi-Fi, Gym and Meals.",
     ]);
   });
 

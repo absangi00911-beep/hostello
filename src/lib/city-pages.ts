@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { isCityIndexable } from "@/lib/city-indexing";
+import { formatHostelAmenity } from "@/lib/hostel-detail-presentation";
 import { formatPkr, getStartingPrice, truncate } from "@/lib/hostel-metadata";
 import { isBoundedRouteParam } from "@/lib/route-params";
 import { SITE_SHARE_IMAGE } from "@/lib/site-metadata";
@@ -162,7 +163,12 @@ export function buildCityIntro(city: string, facts: CityFacts): string[] {
     .map(([count, label]) => `${count} ${label}`);
   if (mix.length > 0) paragraphs.push(`The mix is ${joinList(mix)}.`);
 
-  if (amenities.length > 0) paragraphs.push(`Common facilities: ${joinList(amenities)}.`);
+  // Listings store amenity ids (`wifi`, `study-room`); show them the way the
+  // hostel page does ("Wi-Fi", "Study room"), and collapse ids that format alike.
+  const facilities = [
+    ...new Set(amenities.map(formatHostelAmenity).filter((label) => label.length > 0)),
+  ];
+  if (facilities.length > 0) paragraphs.push(`Common facilities: ${joinList(facilities)}.`);
 
   return paragraphs;
 }
