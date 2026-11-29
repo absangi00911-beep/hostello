@@ -6,7 +6,7 @@ import {
   TrendingUp,
   Users,
   Eye,
-  DollarSign,
+  Banknote,
   BarChart3,
 } from "@/components/icons/HostelloIcons";
 
@@ -272,7 +272,7 @@ export function AnalyticsPageContent({
                 value={`${analytics.conversionRate.toFixed(1)}%`}
               />
               <MetricsCard
-                icon={DollarSign}
+                icon={Banknote}
                 label="Total Revenue"
                 value={currencyFormatter.format(analytics.totalRevenue)}
                 className="md:col-span-2 lg:col-span-1"
