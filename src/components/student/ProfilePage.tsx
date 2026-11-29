@@ -114,7 +114,7 @@ async function loadProfile(signal: AbortSignal): Promise<StudentProfile> {
 }
 
 const memberSinceFormatter = new Intl.DateTimeFormat("en-PK", {
-  month: "long",
+  month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
@@ -245,15 +245,15 @@ function StudentCard({ profile }: { profile: StudentProfile }) {
         </div>
       </div>
 
-      <div className="flex items-end justify-between gap-4 border-t border-white/10 pt-3.5">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-white/10 pt-3.5">
         <div>
           <p className="text-meta text-white/50">Member since</p>
-          <p className="text-body font-medium">
+          <p className="whitespace-nowrap text-body font-medium">
             {memberSinceFormatter.format(new Date(profile.createdAt))}
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <span className="text-label font-medium text-white/85">
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="whitespace-nowrap text-label font-medium text-white/85">
             {cardStatus[status]}
           </span>
           {status === "APPROVED" ? (
