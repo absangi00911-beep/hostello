@@ -76,7 +76,7 @@ function MapPreview({ city }: { city: string }) {
           />
         </svg>
       </div>
-      <span className="search-map-label absolute top-4 left-4 z-[2] rounded-full border border-[rgb(29_42_34_/_8%)] bg-white/[0.92] px-3 py-2 text-meta font-semibold text-ink shadow-[0_2px_8px_rgb(29_42_34_/_10%)]">
+      <span className="search-map-label absolute top-4 left-4 z-[2] rounded-full border border-[rgb(15_23_42_/_8%)] bg-white/[0.92] px-3 py-2 text-meta font-semibold text-ink shadow-[0_2px_8px_rgb(15_23_42_/_10%)]">
         {city || "Pakistan"} · Map view coming soon
       </span>
       <div className="search-map-attribution absolute right-0 bottom-0 left-0 bg-white/[0.82] px-[11px] py-[7px] text-right text-meta text-muted">
@@ -558,7 +558,7 @@ export default function SearchPageClient({
     <div className="search-results-page min-h-dvh bg-white text-ink">
       <ScrollAwareSurface
         as="header"
-        className="search-results-header sticky top-0 z-30 bg-white/[0.96] backdrop-blur-[12px] [@media(max-width:780px)]:static [@media(max-width:520px)]:[backdrop-filter:none]"
+        className="search-results-header sticky top-0 z-30 bg-white [@media(max-width:780px)]:static [@media(max-width:520px)]:[backdrop-filter:none]"
         scrolledClassName="shadow-[0_4px_12px_rgb(0_0_0_/_8%)]"
       >
         <div className="search-results-header-inner mx-auto grid w-[min(1920px,calc(100%-var(--page-gutter-total)))] min-h-[82px] grid-cols-[minmax(0,1fr)_minmax(360px,620px)_minmax(0,1fr)] items-center gap-6 [@media(max-width:1020px)]:grid-cols-[minmax(0,1fr)_minmax(340px,1.5fr)_auto] [@media(max-width:1020px)]:gap-[14px] [@media(max-width:960px)]:w-[min(calc(100%-var(--page-gutter-tablet)),1344px)] [@media(max-width:720px)]:w-[calc(100%-var(--page-gutter-mobile))]! [@media(max-width:780px)]:min-h-[70px] [@media(max-width:780px)]:grid-cols-[minmax(0,1fr)_auto] [@media(max-width:780px)]:[&_.browse-account-actions]:col-start-2 [@media(max-width:780px)]:[&_.browse-account-actions]:row-start-1 [&_.browse-account-actions]:whitespace-nowrap [@media(max-width:1020px)]:[&_.browse-host-link]:hidden">
@@ -569,7 +569,7 @@ export default function SearchPageClient({
           <button
             aria-label="Edit search"
             ref={summaryButtonRef}
-            className="col-span-full col-start-1 row-start-2 mb-3 hidden min-h-12 w-full cursor-pointer items-center gap-3 rounded-full border border-line bg-white px-4 text-left shadow-[0_2px_8px_rgb(29_42_34_/_8%)] [@media(max-width:520px)]:flex"
+            className="col-span-full col-start-1 row-start-2 mb-3 hidden min-h-12 w-full cursor-pointer items-center gap-3 rounded-full border border-line bg-white px-4 text-left shadow-[0_2px_8px_rgb(15_23_42_/_8%)] [@media(max-width:520px)]:flex"
             onClick={() => {
               setFilterError(null);
               setMobileSearchOpen(true);
@@ -587,7 +587,7 @@ export default function SearchPageClient({
             </span>
           </button>
           <form
-            className={`search-compact-form grid min-h-[54px] grid-cols-[minmax(120px,1.35fr)_minmax(96px,0.9fr)_minmax(96px,0.9fr)_minmax(110px,1fr)_40px] items-center rounded-xl border border-line bg-white p-[5px] shadow-[0_2px_8px_rgb(29_42_34_/_8%)] [@media(max-width:780px)]:col-span-full [@media(max-width:780px)]:col-start-1 [@media(max-width:780px)]:row-start-2 [@media(max-width:780px)]:mb-3 ${mobileSearchOpen ? "[@media(max-width:520px)]:fixed [@media(max-width:520px)]:inset-0 [@media(max-width:520px)]:z-50 [@media(max-width:520px)]:h-dvh [@media(max-width:520px)]:grid-cols-1 [@media(max-width:520px)]:content-start [@media(max-width:520px)]:gap-4 [@media(max-width:520px)]:overflow-y-auto [@media(max-width:520px)]:rounded-none [@media(max-width:520px)]:border-0 [@media(max-width:520px)]:bg-white [@media(max-width:520px)]:p-4 [@media(max-width:520px)]:pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-width:520px)]:shadow-none" : "[@media(max-width:520px)]:hidden"}`}
+            className={`search-compact-form grid min-h-[54px] grid-cols-[minmax(120px,1.35fr)_minmax(96px,0.9fr)_minmax(96px,0.9fr)_minmax(110px,1fr)_40px] items-center rounded-xl border border-line bg-white p-[5px] shadow-[0_2px_8px_rgb(15_23_42_/_8%)] [@media(max-width:780px)]:col-span-full [@media(max-width:780px)]:col-start-1 [@media(max-width:780px)]:row-start-2 [@media(max-width:780px)]:mb-3 ${mobileSearchOpen ? "[@media(max-width:520px)]:fixed [@media(max-width:520px)]:inset-0 [@media(max-width:520px)]:z-50 [@media(max-width:520px)]:h-dvh [@media(max-width:520px)]:grid-cols-1 [@media(max-width:520px)]:content-start [@media(max-width:520px)]:gap-4 [@media(max-width:520px)]:overflow-y-auto [@media(max-width:520px)]:rounded-none [@media(max-width:520px)]:border-0 [@media(max-width:520px)]:bg-white [@media(max-width:520px)]:p-4 [@media(max-width:520px)]:pb-[calc(16px+env(safe-area-inset-bottom))] [@media(max-width:520px)]:shadow-none" : "[@media(max-width:520px)]:hidden"}`}
             onSubmit={submitSearch}
             role="search"
           >
@@ -815,7 +815,7 @@ export default function SearchPageClient({
                   Apply filters
                 </button>
                 <button
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-5 font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-white px-5 font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
                   onClick={clearFilters}
                   type="button"
                 >

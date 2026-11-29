@@ -1,5 +1,6 @@
 "use client";
 
+import { requestFavoriteChange } from "@/lib/hostel-favorite";
 import Image from "next/image";
 import { LoginDialogTrigger } from "@/components/auth/LoginDialogTrigger";
 import {
@@ -17,19 +18,6 @@ interface HostelDetailGalleryProps {
   name: string;
   photos: HostelDetailPhoto[];
   initiallySaved: boolean;
-}
-
-function readMessage(value: unknown): string | null {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "error" in value &&
-    typeof value.error === "string"
-  ) {
-    return value.error;
-  }
-
-  return null;
 }
 
 function getPhotoTileClasses(photoCount: number, index: number): string {
@@ -109,39 +97,10 @@ export function HostelDetailGallery({
     setIsSaving(true);
     setActionMessage("");
 
-    try {
-      const response = await fetch(`/api/hostels/${encodeURIComponent(slug)}/favorite`, {
-        method: isSaved ? "DELETE" : "POST",
-      });
-
-      if (!response.ok) {
-        const result: unknown = await response.json();
-        setActionMessage(
-          response.status === 401
-            ? "Sign in to save this hostel."
-            : readMessage(result) ?? "Could not update your saved hostels.",
-        );
-        return;
-      }
-
-      const result: unknown = await response.json();
-      if (
-        typeof result !== "object" ||
-        result === null ||
-        !("saved" in result) ||
-        typeof result.saved !== "boolean"
-      ) {
-        setActionMessage("Could not confirm the saved-hostel update.");
-        return;
-      }
-
-      setIsSaved(result.saved);
-      setActionMessage(result.saved ? "Hostel saved." : "Hostel removed from saved.");
-    } catch {
-      setActionMessage("Could not update your saved hostels. Please try again.");
-    } finally {
-      setIsSaving(false);
-    }
+    const outcome = await requestFavoriteChange(slug, isSaved);
+    if (outcome.ok) setIsSaved(outcome.saved);
+    setActionMessage(outcome.message);
+    setIsSaving(false);
   }
 
   function handleMobileGalleryScroll(event: UIEvent<HTMLDivElement>) {

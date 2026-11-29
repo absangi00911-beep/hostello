@@ -1,5 +1,8 @@
 "use client";
 
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
+import { AuthNotice } from "@/components/auth/AuthNotice";
+import { requestFavoriteChange } from "@/lib/hostel-favorite";
 import Link from "next/link";
 import { Star } from "@/components/icons/HostelloIcons";
 import { useEffect, useState } from "react";
@@ -113,6 +116,11 @@ export function WishlistsPageContent({
   isLoadingMore,
   onLoadMore,
   onRetry,
+  onToggleSaved = () => {},
+  pendingSlug = null,
+  removedSlugs = new Set<string>(),
+  saveError = null,
+  statusMessage = "",
 }: {
   error: string | null;
   hasMore: boolean;
@@ -121,6 +129,12 @@ export function WishlistsPageContent({
   isLoadingMore: boolean;
   onLoadMore: () => void;
   onRetry: () => void;
+  /** Removes a saved hostel, or saves it again after removal. */
+  onToggleSaved?: (hostel: HostelListing, currentlySaved: boolean) => void;
+  pendingSlug?: string | null;
+  removedSlugs?: ReadonlySet<string>;
+  saveError?: string | null;
+  statusMessage?: string;
 }) {
   return (
     <main id="main-content" className="min-h-dvh bg-canvas pt-8 pb-28 md:py-14">
@@ -140,19 +154,7 @@ export function WishlistsPageContent({
             <LoadingCards />
           </section>
         ) : error && hostels.length === 0 ? (
-          <section
-            className="rounded-xl border border-danger bg-surface p-7 text-danger"
-            role="alert"
-          >
-            <p className="m-0 text-body">{error}</p>
-            <button
-              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-current bg-transparent px-4 py-2 font-semibold text-current btn-secondary"
-              onClick={onRetry}
-              type="button"
-            >
-              Try again
-            </button>
-          </section>
+          <LoadErrorPanel message={error} onRetry={onRetry} />
         ) : hostels.length === 0 ? (
           <section
             className="rounded-xl border border-line bg-surface p-7"
@@ -189,12 +191,19 @@ export function WishlistsPageContent({
                 </button>
               </p>
             )}
+            <p className="sr-only" role="status">
+              {statusMessage}
+            </p>
+            {saveError ? <AuthNotice tone="error">{saveError}</AuthNotice> : null}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-x-4 gap-y-6 [@media(max-width:720px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:720px)]:gap-5">
               {hostels.map((hostel) => {
                 const image = hostel.coverImage || hostel.images[0];
+                const removed = removedSlugs.has(hostel.slug);
                 return (
                   <article
-                    className="hostel-card min-w-0 snap-start overflow-hidden rounded-xl border border-line bg-surface"
+                    className={`hostel-card min-w-0 snap-start overflow-hidden rounded-xl border border-line bg-surface ${
+                      removed ? "opacity-70" : ""
+                    }`}
                     key={hostel.id}
                   >
                     <Link
@@ -254,6 +263,24 @@ export function WishlistsPageContent({
                         </div>
                       </div>
                     </Link>
+                    <div className="flex items-center justify-between gap-2 border-t border-line px-[10px]">
+                      <span className="text-meta text-muted">
+                        {removed ? "Removed from Wishlists" : "Saved"}
+                      </span>
+                      <button
+                        aria-label={
+                          removed
+                            ? `Save ${hostel.name} to Wishlists again`
+                            : `Remove ${hostel.name} from Wishlists`
+                        }
+                        className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-2 text-label font-semibold text-brand-dark underline-offset-2 hover:underline disabled:cursor-wait disabled:opacity-60"
+                        disabled={pendingSlug === hostel.slug}
+                        onClick={() => onToggleSaved(hostel, !removed)}
+                        type="button"
+                      >
+                        {pendingSlug === hostel.slug ? "Updating…" : removed ? "Save again" : "Remove"}
+                      </button>
+                    </div>
                   </article>
                 );
               })}
@@ -283,6 +310,10 @@ export function WishlistsPage() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [removedSlugs, setRemovedSlugs] = useState<ReadonlySet<string>>(new Set());
+  const [pendingSlug, setPendingSlug] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -330,6 +361,30 @@ export function WishlistsPage() {
     }
   }
 
+  // Cards stay in place after removal (shown as "Removed", with Save again) so that paging
+  // does not shift, and the server's answer decides what the card shows.
+  async function toggleSaved(hostel: HostelListing, currentlySaved: boolean) {
+    setPendingSlug(hostel.slug);
+    setSaveError(null);
+    const outcome = await requestFavoriteChange(hostel.slug, currentlySaved);
+    if (outcome.ok) {
+      setRemovedSlugs((current) => {
+        const next = new Set(current);
+        if (outcome.saved) next.delete(hostel.slug);
+        else next.add(hostel.slug);
+        return next;
+      });
+      setStatusMessage(
+        outcome.saved
+          ? `${hostel.name} saved to Wishlists again.`
+          : `${hostel.name} removed from Wishlists.`,
+      );
+    } else {
+      setSaveError(outcome.message);
+    }
+    setPendingSlug(null);
+  }
+
   return (
     <WishlistsPageContent
       error={error}
@@ -339,6 +394,11 @@ export function WishlistsPage() {
       isLoadingMore={isLoadingMore}
       onLoadMore={() => void loadMore()}
       onRetry={() => setRetryCount((count) => count + 1)}
+      onToggleSaved={(hostel, currentlySaved) => void toggleSaved(hostel, currentlySaved)}
+      pendingSlug={pendingSlug}
+      removedSlugs={removedSlugs}
+      saveError={saveError}
+      statusMessage={statusMessage}
     />
   );
 }
