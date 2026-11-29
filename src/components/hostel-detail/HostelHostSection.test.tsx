@@ -38,7 +38,8 @@ describe("HostelHostSection", () => {
     expect(markup).toContain("Amina Khan");
     expect(markup).toContain("I love helping students feel at home.");
     expect(markup).toContain("Lahore");
-    expect(markup).toContain("October 2021");
+    expect(markup).toContain("Oct 2021");
+    expect(markup).not.toContain("October 2021");
     expect(markup).toContain("75%");
     expect(markup).toContain("2 minutes");
     expect(markup).toContain("Hostel reviews");
@@ -54,6 +55,24 @@ describe("HostelHostSection", () => {
     expect(markup).not.toContain("school");
     expect(markup).not.toContain("email");
     expect(markup).not.toContain("phone");
+  });
+
+  it("shows the member-since date as a short month in the same style as the other stats", () => {
+    const markup = renderToStaticMarkup(
+      <HostelHostSection
+        {...baseProps}
+        host={{ ...baseProps.host, createdAt: new Date("2026-11-15T12:00:00.000Z") }}
+      />,
+    );
+    // "November 2026" wrapped onto two lines in the narrow stats column on
+    // tablet and phone; "Nov 2026" fits beside the other 16px semibold values.
+    const value = markup.match(
+      /Member since<\/dt><dd class="([^"]*)">([^<]*)<\/dd>/,
+    );
+
+    expect(value?.[2]).toBe("Nov 2026");
+    expect(value?.[1]).toContain("text-body");
+    expect(value?.[1]).toContain("font-semibold");
   });
 
   it("omits response metrics when the host has no guest-started threads", () => {
