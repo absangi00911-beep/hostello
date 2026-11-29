@@ -1,5 +1,7 @@
 "use client";
 
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
+
 export function AvailabilityAlertsLoading() {
   return (
     <div
@@ -28,16 +30,7 @@ export function AvailabilityAlertsError({
   onRetry: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-danger bg-surface p-5 text-danger" role="alert">
-      <p className="m-0 text-label">{message}</p>
-      <button
-        className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-current px-4 font-semibold"
-        onClick={onRetry}
-        type="button"
-      >
-        Try again
-      </button>
-    </div>
+    <LoadErrorPanel message={message} onRetry={onRetry} />
   );
 }
 

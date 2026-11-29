@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { useEffect, useState } from "react";
 import {
   TrendingUp,
@@ -243,19 +244,7 @@ export function AnalyticsPageContent({
             <p className="m-0">Loading analytics...</p>
           </section>
         ) : error ? (
-          <section
-            className="rounded-xl border border-danger bg-surface p-6 text-danger"
-            role="alert"
-          >
-            <p className="m-0 text-body">{error}</p>
-            <button
-              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-current bg-transparent px-4 py-2 font-semibold text-current btn-secondary"
-              onClick={onRetry}
-              type="button"
-            >
-              Try again
-            </button>
-          </section>
+          <LoadErrorPanel message={error} onRetry={onRetry} />
         ) : analytics ? (
           <>
             <section
@@ -293,21 +282,10 @@ export function AnalyticsPageContent({
             <MonthlyChart data={analytics.byMonth} />
           </>
         ) : (
-          <section
-            className="rounded-xl border border-danger bg-surface p-6 text-danger"
-            role="alert"
-          >
-            <p className="m-0 text-body">
-              Could not load analytics data. Please try again.
-            </p>
-            <button
-              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-current bg-transparent px-4 py-2 font-semibold text-current btn-secondary"
-              onClick={onRetry}
-              type="button"
-            >
-              Try again
-            </button>
-          </section>
+          <LoadErrorPanel
+            message="Could not load analytics data. Please try again."
+            onRetry={onRetry}
+          />
         )}
       </div>
     </main>

@@ -190,4 +190,69 @@ describe("WishlistsPage", () => {
       'aria-label="View details for Gulberg Student Stay"',
     );
   });
+
+  describe("removing a saved hostel", () => {
+    const hostel = {
+      id: "h1",
+      slug: "green-view",
+      name: "Green View Hostel",
+      city: "Lahore",
+      area: "Gulberg",
+      pricePerMonth: 12000,
+      coverImage: null,
+      images: [],
+      rating: 4.5,
+      reviewCount: 3,
+    };
+    const base = {
+      error: null,
+      hasMore: false,
+      hostels: [hostel],
+      isLoading: false,
+      isLoadingMore: false,
+      onLoadMore: () => {},
+      onRetry: () => {},
+    };
+
+    it("offers a named remove button that is not nested inside the card link", () => {
+      const markup = renderToStaticMarkup(<WishlistsPageContent {...base} />);
+
+      expect(markup).toContain('aria-label="Remove Green View Hostel from Wishlists"');
+      expect(markup).toContain(">Remove</button>");
+      const linkMarkup = /<a[^>]*>.*?<\/a>/s.exec(markup)?.[0] ?? "";
+      expect(linkMarkup).not.toContain("<button");
+    });
+
+    it("shows a removed card with a way to save it again", () => {
+      const markup = renderToStaticMarkup(
+        <WishlistsPageContent {...base} removedSlugs={new Set(["green-view"])} />,
+      );
+
+      expect(markup).toContain("Removed from Wishlists");
+      expect(markup).toContain('aria-label="Save Green View Hostel to Wishlists again"');
+      expect(markup).toContain(">Save again</button>");
+      expect(markup).toContain("opacity-70");
+    });
+
+    it("disables only the card being updated", () => {
+      const markup = renderToStaticMarkup(
+        <WishlistsPageContent {...base} pendingSlug="green-view" />,
+      );
+
+      expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Updating…<\/button>/);
+    });
+
+    it("announces the outcome politely and surfaces failures as alerts", () => {
+      const ok = renderToStaticMarkup(
+        <WishlistsPageContent {...base} statusMessage="Green View Hostel removed from Wishlists." />,
+      );
+      const failed = renderToStaticMarkup(
+        <WishlistsPageContent {...base} saveError="Could not update your saved hostels. Please try again." />,
+      );
+
+      expect(ok).toMatch(/role="status"[^>]*>Green View Hostel removed from Wishlists\./);
+      expect(failed).toContain('role="alert"');
+      expect(failed).toContain("Could not update your saved hostels.");
+    });
+  });
 });

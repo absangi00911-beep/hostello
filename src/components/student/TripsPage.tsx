@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { StatusBadge, bookingStatusTone } from "@/components/ui/StatusBadge";
 import Image from "next/image";
 import Link from "next/link";
@@ -178,19 +179,7 @@ export function TripsPageContent({
         {isLoading ? (
           <TripsLoading />
         ) : error && bookings.length === 0 ? (
-          <section
-            className="rounded-xl border border-danger bg-surface p-7 text-danger"
-            role="alert"
-          >
-            <p className="m-0 text-body">{error}</p>
-            <button
-              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-current bg-transparent px-4 py-2 font-semibold text-current btn-secondary"
-              onClick={onRetry}
-              type="button"
-            >
-              Try again
-            </button>
-          </section>
+          <LoadErrorPanel message={error} onRetry={onRetry} />
         ) : bookings.length === 0 ? (
           <section
             className="rounded-xl border border-line bg-surface p-7"

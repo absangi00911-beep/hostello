@@ -1,5 +1,6 @@
 "use client";
 
+import { requestFavoriteChange } from "@/lib/hostel-favorite";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -29,26 +30,6 @@ export interface HostelListing {
 
 const favoriteButtonClassName =
   "hostel-favorite-button absolute top-0 right-0 z-[2] grid size-[clamp(2.75rem,26cqw,3.25rem)] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-white no-underline transition-transform duration-[160ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04] active:scale-[0.92] aria-pressed:text-brand-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-[3px]! motion-reduce:hover:scale-100! motion-reduce:active:scale-100! motion-reduce:hover:transform-none! motion-reduce:active:transform-none!";
-
-function readErrorMessage(value: unknown): string | undefined {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "error" in value &&
-    typeof value.error === "string"
-  ) {
-    return value.error;
-  }
-}
-
-function isFavoriteResult(value: unknown): value is { saved: boolean } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "saved" in value &&
-    typeof value.saved === "boolean"
-  );
-}
 
 function HostelFavoriteControl({
   hostel,
@@ -96,39 +77,15 @@ function HostelFavoriteControl({
     setIsError(false);
     setRequiresSignIn(false);
 
-    try {
-      const response = await fetch(
-        `/api/hostels/${encodeURIComponent(hostel.slug)}/favorite`,
-        { method: isSaved ? "DELETE" : "POST" },
-      );
-      const result: unknown = await response.json();
-
-      if (!response.ok) {
-        setIsError(true);
-        setRequiresSignIn(response.status === 401);
-        setMessage(
-          response.status === 401
-            ? "Sign in to save this hostel."
-            : readErrorMessage(result) ??
-                "Could not update your saved hostels. Please try again.",
-        );
-        return;
-      }
-
-      if (!isFavoriteResult(result)) {
-        setIsError(true);
-        setMessage("Could not confirm the saved-hostel update.");
-        return;
-      }
-
-      onFavoriteChange(hostel.slug, result.saved);
-      setMessage(result.saved ? "Hostel saved." : "Hostel removed from saved.");
-    } catch {
+    const outcome = await requestFavoriteChange(hostel.slug, isSaved);
+    if (outcome.ok) {
+      onFavoriteChange(hostel.slug, outcome.saved);
+    } else {
       setIsError(true);
-      setMessage("Could not update your saved hostels. Please try again.");
-    } finally {
-      setIsSaving(false);
+      setRequiresSignIn(outcome.kind === "unauthorized");
     }
+    setMessage(outcome.message);
+    setIsSaving(false);
   }
 
   return (

@@ -34,7 +34,7 @@ export function BrowseAccountMenu({
   if (!user) {
     return (
       <LoginDialogTrigger
-        className="browse-sign-in grid size-11 place-items-center rounded-full border border-line text-ink transition-[box-shadow,background-color] duration-[160ms] hover:bg-surface-muted hover:shadow-[0_2px_5px_rgb(29_42_34_/_12%)] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+        className="browse-sign-in grid size-11 place-items-center rounded-full border border-line text-ink transition-[box-shadow,background-color] duration-[160ms] hover:bg-surface-muted hover:shadow-[0_2px_5px_rgb(15_23_42_/_12%)] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
         ariaLabel="Sign in"
       >
         <UserRound aria-hidden="true" size={18} />
@@ -69,7 +69,7 @@ export function BrowseAccountMenu({
               }`
             : ""
         }`}
-        className="browse-account-trigger inline-flex min-h-11 max-w-[220px] cursor-pointer items-center gap-2 rounded-full border border-line bg-white py-[5px] pr-[10px] pl-[6px] text-ink transition-[box-shadow,background-color] duration-[160ms] hover:bg-surface-muted hover:shadow-[0_2px_5px_rgb(29_42_34_/_12%)] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 data-[state=open]:bg-surface-muted data-[state=open]:shadow-[0_2px_5px_rgb(29_42_34_/_12%)]"
+        className="browse-account-trigger inline-flex min-h-11 max-w-[220px] cursor-pointer items-center gap-2 rounded-full border border-line bg-white py-[5px] pr-[10px] pl-[6px] text-ink transition-[box-shadow,background-color] duration-[160ms] hover:bg-surface-muted hover:shadow-[0_2px_5px_rgb(15_23_42_/_12%)] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 data-[state=open]:bg-surface-muted data-[state=open]:shadow-[0_2px_5px_rgb(15_23_42_/_12%)]"
       >
         <span
           aria-hidden="true"
@@ -104,7 +104,7 @@ export function BrowseAccountMenu({
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
-          className="z-[1100] max-h-[min(80dvh,560px)] min-w-[220px] overflow-y-auto rounded-xl border border-line bg-white p-2 text-ink shadow-[0_8px_24px_rgb(29_42_34_/_14%)]"
+          className="z-[1100] max-h-[min(80dvh,560px)] min-w-[220px] overflow-y-auto rounded-xl border border-line bg-white p-2 text-ink shadow-[0_8px_24px_rgb(15_23_42_/_14%)]"
           sideOffset={8}
         >
           <DropdownMenu.Label className="overflow-hidden px-[9px] py-[7px] text-ellipsis whitespace-nowrap text-label font-[650]">

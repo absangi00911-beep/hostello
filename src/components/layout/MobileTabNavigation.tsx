@@ -25,7 +25,7 @@ export function MobileTabNavigation({
       ariaLabel={role === "STUDENT" ? "Student navigation" : "Main navigation"}
       className={`fixed inset-x-0 bottom-0 z-[100] hidden min-h-16 ${
         role === "STUDENT" ? "grid-cols-5" : "grid-cols-3"
-      } bg-[rgb(255_255_255_/_96%)] px-2 pt-[6px] pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-[12px] [@media(max-width:720px)]:grid`}
+      } bg-white px-2 pt-[6px] pb-[calc(6px+env(safe-area-inset-bottom))] [@media(max-width:720px)]:grid`}
       scrolledClassName="shadow-[0_-4px_12px_rgb(0_0_0_/_8%)]"
     >
       {visibleTabs.map(({ id, label, href, icon: Icon }) => (

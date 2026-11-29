@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import {
   ChevronRight,
   type HostelloIcon,
@@ -467,19 +468,7 @@ function ErrorPanel({
   onRetry: () => void;
 }) {
   return (
-    <section
-      className="rounded-xl border border-danger bg-surface p-7 text-danger"
-      role="alert"
-    >
-      <p className="m-0 text-body">{message}</p>
-      <button
-        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-current bg-transparent px-4 py-2 font-semibold text-current btn-secondary"
-        onClick={onRetry}
-        type="button"
-      >
-        Try again
-      </button>
-    </section>
+    <LoadErrorPanel message={message} onRetry={onRetry} />
   );
 }
 
