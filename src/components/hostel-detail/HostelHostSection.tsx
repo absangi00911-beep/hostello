@@ -6,6 +6,7 @@ import {
   ShieldCheck,
 } from "@/components/icons/HostelloIcons";
 import { HostelInquiryForm } from "@/components/hostel-detail/HostelInquiryForm";
+import { getPublicResponseMetrics } from "@/lib/host-response-display";
 
 type HostResponseSummary = {
   guestStartedThreadCount: number;
@@ -56,14 +57,9 @@ export function HostelHostSection({
   isOwner,
   viewerRole,
 }: HostelHostSectionProps) {
-  const summary = host.responseSummary;
-  const responseRate =
-    summary && summary.guestStartedThreadCount > 0
-      ? Math.round(
-          (summary.repliedThreadCount / summary.guestStartedThreadCount) * 100,
-        )
-      : null;
-  const medianResponseSeconds = summary?.medianResponseSeconds ?? null;
+  const responseMetrics = getPublicResponseMetrics(host.responseSummary);
+  const responseRate = responseMetrics?.responseRate ?? null;
+  const medianResponseSeconds = responseMetrics?.medianResponseSeconds ?? null;
   const membershipDate = new Intl.DateTimeFormat("en", {
     month: "short",
     year: "numeric",

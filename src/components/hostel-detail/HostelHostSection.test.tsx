@@ -90,9 +90,33 @@ describe("HostelHostSection", () => {
       />,
     );
 
-    expect(markup).not.toContain("response rate");
-    expect(markup).not.toContain("response time");
+    expect(markup).not.toContain("Response rate");
+    expect(markup).not.toContain("Response time");
   });
+
+  it.each([1, 2])(
+    "hides the response rate and time until the host has enough conversations (%i so far)",
+    (guestStartedThreadCount) => {
+      const markup = renderToStaticMarkup(
+        <HostelHostSection
+          {...baseProps}
+          host={{
+            ...baseProps.host,
+            responseSummary: {
+              guestStartedThreadCount,
+              repliedThreadCount: 0,
+              medianResponseSeconds: null,
+            },
+          }}
+        />,
+      );
+
+      // One unanswered message, possibly seconds old, must not publicly label a host "0%".
+      expect(markup).not.toContain("Response rate");
+      expect(markup).not.toContain("Response time");
+      expect(markup).not.toContain("Host response details");
+    },
+  );
 
   it("shows a zero response rate without response time when nobody has replied", () => {
     const markup = renderToStaticMarkup(
@@ -101,7 +125,7 @@ describe("HostelHostSection", () => {
         host={{
           ...baseProps.host,
           responseSummary: {
-            guestStartedThreadCount: 2,
+            guestStartedThreadCount: 4,
             repliedThreadCount: 0,
             medianResponseSeconds: null,
           },
@@ -109,8 +133,11 @@ describe("HostelHostSection", () => {
       />,
     );
 
-    expect(markup).toContain("0%");
-    expect(markup).not.toContain("response time");
+    // With enough conversations an honest zero is shown.
+    expect(markup).toContain("Host response details");
+    expect(markup).toContain("Response rate");
+    expect(markup).toMatch(/Response rate<\/dt><dd[^>]*>\s*0%/);
+    expect(markup).not.toContain("Response time");
   });
 
   it.each([
