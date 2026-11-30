@@ -29,6 +29,7 @@ import {
   isCurrentThreadRequest,
 } from "./thread-state";
 import type { ThreadRequestContext } from "./thread-state";
+import { describeRequestError } from "@/lib/request-errors";
 
 export function useMessagesInbox() {
   const router = useRouter();
@@ -117,7 +118,7 @@ export function useMessagesInbox() {
       } catch (error) {
         if (requestSequence !== listRequestSequence.current) return;
         setListError(
-          error instanceof Error ? error.message : "Couldn't load your conversations.",
+          describeRequestError(error, "Couldn't load your conversations."),
         );
       } finally {
         if (requestSequence === listRequestSequence.current) {
@@ -157,7 +158,7 @@ export function useMessagesInbox() {
       } catch (error) {
         if (!isCurrentRequest(request)) return;
         setThreadError(
-          error instanceof Error ? error.message : "Couldn't refresh this conversation.",
+          describeRequestError(error, "Couldn't refresh this conversation."),
         );
       } finally {
         if (isCurrentRequest(request)) {
@@ -185,9 +186,7 @@ export function useMessagesInbox() {
       })
       .catch((error: unknown) => {
         setPendingError(
-          error instanceof Error
-            ? error.message
-            : "Couldn't send your saved inquiry. Retry or discard it.",
+          describeRequestError(error, "Couldn't send your saved inquiry. Retry or discard it."),
         );
         pendingDeliveryInProgress.current = false;
       });
@@ -230,7 +229,7 @@ export function useMessagesInbox() {
       .catch((error: unknown) => {
         if (!isCurrentRequest(request)) return;
         setThreadError(
-          error instanceof Error ? error.message : "Couldn't load this conversation.",
+          describeRequestError(error, "Couldn't load this conversation."),
         );
       })
       .finally(() => {
@@ -305,7 +304,7 @@ export function useMessagesInbox() {
     } catch (error) {
       if (!isCurrentRequest(request)) return;
       setThreadError(
-        error instanceof Error ? error.message : "Couldn't load older messages.",
+        describeRequestError(error, "Couldn't load older messages."),
       );
     } finally {
       if (isCurrentRequest(request)) setThreadRefreshing(false);
@@ -356,7 +355,7 @@ export function useMessagesInbox() {
         void loadConversationList(1);
       } else {
         setSendError(
-          error instanceof Error ? error.message : "Couldn't send your message.",
+          describeRequestError(error, "Couldn't send your message."),
         );
       }
     } finally {

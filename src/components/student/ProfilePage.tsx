@@ -14,6 +14,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { describeRequestError } from "@/lib/request-errors";
 
 const VERIFICATION_STATUSES = [
   "NONE",
@@ -531,9 +532,7 @@ export function ProfilePage() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setError(
-            cause instanceof Error
-              ? cause.message
-              : "Could not load your profile. Please try again.",
+            describeRequestError(cause, "Could not load your profile. Please try again."),
           );
         }
       })

@@ -6,6 +6,7 @@ import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { prepareImageForUpload } from "@/lib/client-image-prepare";
+import { describeRequestError } from "@/lib/request-errors";
 
 export type VerificationStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
 
@@ -70,9 +71,7 @@ export function StudentVerificationPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : "Could not load your verification status.",
+          describeRequestError(error, "Could not load your verification status."),
         );
       })
       .finally(() => {
@@ -139,7 +138,7 @@ export function StudentVerificationPage() {
       setStatus("PENDING");
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "Your document could not be submitted.",
+        describeRequestError(error, "Your document could not be submitted."),
       );
     } finally {
       setIsSubmitting(false);

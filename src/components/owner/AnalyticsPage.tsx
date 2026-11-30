@@ -9,6 +9,7 @@ import {
   Banknote,
   BarChart3,
 } from "@/components/icons/HostelloIcons";
+import { describeRequestError } from "@/lib/request-errors";
 
 interface AnalyticsData {
   totalViews: number;
@@ -308,9 +309,7 @@ export function AnalyticsPage() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setError(
-            cause instanceof Error
-              ? cause.message
-              : "Could not load analytics data. Please try again.",
+            describeRequestError(cause, "Could not load analytics data. Please try again."),
           );
         }
       })

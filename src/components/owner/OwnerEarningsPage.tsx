@@ -13,6 +13,7 @@ import {
   type OwnerPayout,
   type PayoutStatus,
 } from "./ownerEarnings";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -249,7 +250,7 @@ export function OwnerEarningsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load your earnings.",
+          describeRequestError(error, "Could not load your earnings."),
         );
       })
       .finally(() => {
@@ -272,7 +273,7 @@ export function OwnerEarningsPage() {
       setHasMore(result.payoutHasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more payouts.",
+        describeRequestError(error, "Could not load more payouts."),
       );
     } finally {
       setIsLoadingMore(false);

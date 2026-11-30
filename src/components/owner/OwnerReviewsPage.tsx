@@ -20,6 +20,7 @@ import {
   type ReviewFilter,
   type ReviewStats,
 } from "./ownerReviews";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -484,7 +485,7 @@ export function OwnerReviewsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load your reviews.",
+          describeRequestError(error, "Could not load your reviews."),
         );
       })
       .finally(() => {
@@ -508,7 +509,7 @@ export function OwnerReviewsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more reviews.",
+        describeRequestError(error, "Could not load more reviews."),
       );
     } finally {
       setIsLoadingMore(false);

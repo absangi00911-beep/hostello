@@ -16,6 +16,7 @@ import {
   CANCELLATION_POLICY_DETAILS,
   type CancellationPolicy,
 } from "@/lib/cancellation-policy";
+import { describeRequestError } from "@/lib/request-errors";
 
 const bookingStatuses = {
   PENDING: "Pending",
@@ -252,7 +253,7 @@ export function BookingDetailPage({
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load this booking.",
+          describeRequestError(error, "Could not load this booking."),
         );
       })
       .finally(() => {
@@ -331,7 +332,7 @@ export function BookingDetailPage({
       window.location.assign(url.toString());
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not start checkout.",
+        describeRequestError(error, "Could not start checkout."),
       );
       setIsBusy(false);
     }
@@ -357,7 +358,7 @@ export function BookingDetailPage({
       setBooking(await loadBooking());
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not cancel this booking.",
+        describeRequestError(error, "Could not cancel this booking."),
       );
     } finally {
       setIsBusy(false);

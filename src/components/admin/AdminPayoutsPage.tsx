@@ -23,6 +23,7 @@ import {
   type AdminPayout,
   type AdminPayoutOwner,
 } from "./adminPayouts";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 25;
 
@@ -594,7 +595,7 @@ export function AdminPayoutsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load payouts.",
+          describeRequestError(error, "Could not load payouts."),
         );
       })
       .finally(() => {
@@ -617,7 +618,7 @@ export function AdminPayoutsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more owners.",
+        describeRequestError(error, "Could not load more owners."),
       );
     } finally {
       setIsLoadingMore(false);

@@ -13,6 +13,7 @@ import {
   type ListingStatusFilter,
   type OwnerListing,
 } from "./ownerListings";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -323,7 +324,7 @@ export function OwnerDashboard({ ownerName }: { ownerName: string }) {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load your listings.",
+          describeRequestError(error, "Could not load your listings."),
         );
       })
       .finally(() => {
@@ -346,7 +347,7 @@ export function OwnerDashboard({ ownerName }: { ownerName: string }) {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more listings.",
+        describeRequestError(error, "Could not load more listings."),
       );
     } finally {
       setIsLoadingMore(false);

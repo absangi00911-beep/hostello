@@ -18,6 +18,7 @@ import {
   parseReportedRoommatePostsPage,
   type ReportedRoommatePost,
 } from "./adminRoommateReports";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -392,7 +393,7 @@ export function AdminRoommateReportsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load reported posts.",
+          describeRequestError(error, "Could not load reported posts."),
         );
       })
       .finally(() => {
@@ -416,9 +417,7 @@ export function AdminRoommateReportsPage() {
       setNow(Date.now());
     } catch (error) {
       setMoreError(
-        error instanceof Error
-          ? error.message
-          : "Could not load more reported posts.",
+        describeRequestError(error, "Could not load more reported posts."),
       );
     } finally {
       setIsLoadingMore(false);

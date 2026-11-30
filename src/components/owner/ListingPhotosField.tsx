@@ -10,6 +10,7 @@ import {
 import { prepareImageForUpload } from "@/lib/client-image-prepare";
 import { LISTING_LIMITS } from "./listing-form";
 import { secondaryButtonClassName } from "./ListingFormFields";
+import { describeRequestError } from "@/lib/request-errors";
 
 /** Client-side mirror of the /api/upload checks, so obvious problems fail fast. */
 export function validateImageFile(file: { type: string; size: number }): string | null {
@@ -103,7 +104,7 @@ export function ListingPhotosField({
         onChange(next);
       } catch (cause) {
         problems.push(
-          `${original.name}: ${cause instanceof Error ? cause.message : "Upload failed."}`,
+          `${original.name}: ${describeRequestError(cause, "Upload failed.")}`,
         );
       }
     }

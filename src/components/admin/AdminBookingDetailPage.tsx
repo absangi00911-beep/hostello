@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { secondaryButtonClassName } from "@/components/owner/ListingFormFields";
 import { readAdminError } from "./adminListings";
 import { adminBookingStatusLabel, parseAdminBooking, type AdminBooking } from "./adminBookings";
+import { describeRequestError } from "@/lib/request-errors";
 
 const dateFormatter = new Intl.DateTimeFormat("en-PK", {
   day: "numeric",
@@ -176,9 +177,7 @@ export function AdminBookingDetailPage({ id }: { id: string }) {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : "Could not load this booking.",
+          describeRequestError(error, "Could not load this booking."),
         );
       })
       .finally(() => {
