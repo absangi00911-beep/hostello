@@ -51,7 +51,7 @@ export default async function EditListingRoute({
         />
       }
     >
-      <main id="main-content" className="mx-auto w-[min(760px,calc(100%-var(--page-gutter-mobile)))] pb-20 pt-8 md:pt-10">
+      <main id="main-content" className="w-full max-w-3xl pb-20 pt-8 md:pt-10">
         <Link
           className="text-label font-semibold text-brand hover:underline"
           href="/owner"

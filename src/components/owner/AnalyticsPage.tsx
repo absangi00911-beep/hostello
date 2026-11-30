@@ -226,7 +226,7 @@ export function AnalyticsPageContent({
 }) {
   return (
     <main id="main-content" className="min-h-dvh bg-canvas py-12 md:py-16">
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),600px)] md:w-[min(1920px,calc(100%-var(--page-gutter-total)))]">
+      <div className="w-full max-w-5xl">
         <header className="mb-8 md:mb-10">
           <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
             Analytics

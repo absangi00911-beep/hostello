@@ -158,7 +158,7 @@ export function OwnerDashboardContent({
   onRetry,
 }: OwnerDashboardContentProps) {
   return (
-    <main id="main-content" className="mx-auto w-[min(1100px,calc(100%-var(--page-gutter-mobile)))] pb-16 pt-8 md:pt-10">
+    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
       <header className="mb-6">
         <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
           Host dashboard

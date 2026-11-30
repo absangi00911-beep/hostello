@@ -35,7 +35,7 @@ export default async function NewListingRoute() {
         />
       }
     >
-      <main id="main-content" className="mx-auto w-[min(760px,calc(100%-var(--page-gutter-mobile)))] pb-20 pt-8 md:pt-10">
+      <main id="main-content" className="w-full max-w-3xl pb-20 pt-8 md:pt-10">
         <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
           Add a listing
         </h1>

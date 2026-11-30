@@ -233,7 +233,7 @@ export function SingleHostelCard({ onRun }: { onRun: RunSyncAction }) {
 
 export function AdminSearchSyncContent({ onRun }: { onRun: RunSyncAction }) {
   return (
-    <main id="main-content" className="mx-auto w-[min(760px,calc(100%-var(--page-gutter-mobile)))] pb-16 pt-8 md:pt-10">
+    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
       <Link
         className="text-label font-semibold text-brand hover:underline"
         href="/admin"
