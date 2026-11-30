@@ -73,7 +73,7 @@ describe("HostelSearchBar", () => {
     expect(markup.split("motion-reduce:transition-none").length - 1).toBe(6);
   });
 
-  it("uses moderate corners and token-based surfaces for the search form", () => {
+  it("uses pill-shaped search surfaces and token-based surfaces", () => {
     const markup = renderToStaticMarkup(
       <SearchPillForm
         activePanel="where"
@@ -93,11 +93,11 @@ describe("HostelSearchBar", () => {
       </SearchPillForm>,
     );
 
-    expect(markup).toContain("rounded-xl border border-line bg-surface");
+    expect(markup).toContain("rounded-[32px] border border-line bg-surface");
     expect(markup).toContain("rounded-lg");
     expect(markup).toContain("bg-surface-muted");
-    expect(markup).not.toContain("rounded-full");
-    expect(markup).not.toContain("shadow-[");
+    expect(markup).toContain("rounded-full");
+    expect(markup).toContain("shadow-[");
   });
 
   it("shows destinations in a compact, icon-led suggestion panel", () => {

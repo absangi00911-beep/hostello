@@ -212,10 +212,10 @@ export function HostelRow({
             >
               <Link
                 aria-labelledby={`hostel-title-${hostel.id}`}
-                className="hostel-card-link group block min-w-0 rounded-[16px] text-inherit transition-transform duration-[160ms] active:scale-[0.99] motion-reduce:active:transform-none!"
+                className="hostel-card-link group block min-w-0 rounded-[14px] text-inherit transition-transform duration-[160ms] active:scale-[0.99] motion-reduce:active:transform-none!"
                 href={`/hostels/${hostel.id}`}
               >
-                <div className="hostel-card-image relative aspect-[1.05] overflow-hidden rounded-[16px] bg-brand-soft">
+                <div className="hostel-card-image relative aspect-[1.05] overflow-hidden rounded-[14px] bg-brand-soft">
                   <HostelCardImage
                     alt={hostel.name}
                     className={hostelCardImageClassName}
