@@ -166,3 +166,29 @@ export function getResponseState(
     urgent: remaining <= 4 * 60 * 60 * 1000,
   };
 }
+
+export interface PendingRequestsSummary {
+  /** Pending requests waiting for the owner, as counted by the server. */
+  count: number;
+  /**
+   * The most urgent deadline. Only set when every pending request was loaded: bookings arrive
+   * in pages, so with more to load the earliest one on this page may not be the earliest overall.
+   */
+  soonest: ResponseState | null;
+}
+
+export function summarizePendingRequests(
+  page: OwnerBookingsPage,
+  now: number,
+): PendingRequestsSummary {
+  const pending = page.data.filter((booking) => booking.status === "PENDING");
+  const everyPendingRequestLoaded = !page.hasMore && pending.length >= page.total;
+  if (!everyPendingRequestLoaded || pending.length === 0) {
+    return { count: page.total, soonest: null };
+  }
+
+  const mostUrgent = pending.reduce((earliest, booking) =>
+    getResponseDeadline(booking) < getResponseDeadline(earliest) ? booking : earliest,
+  );
+  return { count: page.total, soonest: getResponseState(mostUrgent, now) };
+}

@@ -13,6 +13,8 @@ import { buildSearchParams, type HostelSearchSort } from "./search-params";
 
 export interface HostelSearchResult {
   id: string;
+  /** Returned by every search path; needed to save the hostel. Optional so older shapes still parse. */
+  slug?: string;
   name: string;
   city: string;
   area: string | null;

@@ -84,7 +84,7 @@ function conversationPayload(messages = preview.messages) {
 async function login(page: Page, email: string, password: string) {
   await page.goto("/login?callbackUrl=%2Fmessages");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL(/\/messages(?:\?.*)?$/);
 }
@@ -369,7 +369,7 @@ test("administrators_are_denied_access_to_the_messages_inbox", async ({
 
   await page.goto("/login?callbackUrl=%2Fmessages");
   await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Password").fill(password!);
+  await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Log in" }).click();
 
   await expect(page).toHaveURL(/\/messages/);
@@ -401,7 +401,7 @@ test("signed_out_inquiries_are_delivered_after_login_and_open_the_thread", async
     "/login?callbackUrl=%2Fmessages%3FpendingInquiry%3D1",
   );
   await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Password").fill(password!);
+  await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Log in" }).click();
 
   await expect(page).toHaveURL("/messages?conversationId=conversation-42");

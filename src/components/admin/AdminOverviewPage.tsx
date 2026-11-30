@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   secondaryButtonClassName,
@@ -15,14 +16,32 @@ function StatCard({
   label,
   value,
   note,
+  href,
 }: {
   label: string;
   value: number;
   note?: string;
+  /** Where to act on this number. Only set when that page lists exactly these items. */
+  href?: string;
 }) {
   return (
-    <div className="grid gap-1 rounded-xl border border-line bg-surface p-4">
-      <dt className="text-label font-semibold text-muted">{label}</dt>
+    <div
+      className={`relative grid gap-1 rounded-xl border border-line bg-surface p-4 ${
+        href ? "transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand hover:border-brand" : ""
+      }`}
+    >
+      <dt className="text-label font-semibold text-muted">
+        {href ? (
+          <Link
+            className="text-brand-dark no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
+            href={href}
+          >
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </dt>
       <dd className="m-0 text-headline font-bold tracking-[-0.03em] text-ink">
         {value}
       </dd>
@@ -78,8 +97,9 @@ export function AdminOverviewContent({
           ) : (
             <dl className="m-0 grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatCard label="Total listings" value={stats.totalListings} />
-              <StatCard label="Pending review" value={stats.pendingApproval} />
+              <StatCard href="/admin/listings" label="Pending review" value={stats.pendingApproval} />
               <StatCard
+                href="/admin/listings"
                 label="Incomplete"
                 note={`Pending, completeness under ${stats.flaggedThreshold}%`}
                 value={stats.flaggedCount}

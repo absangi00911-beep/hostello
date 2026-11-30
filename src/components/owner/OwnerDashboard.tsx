@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingRequestsCallout } from "./PendingRequestsCallout";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import Image from "next/image";
 import Link from "next/link";
@@ -176,6 +177,8 @@ export function OwnerDashboardContent({
           Add listing
         </Link>
       </nav>
+
+      <PendingRequestsCallout />
 
       <section aria-labelledby="owner-listings-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">

@@ -10,76 +10,11 @@ import type { HostelSearchFilters } from "./HostelSearchBar";
 import { HostelRow, type HostelListing } from "./HostelRow";
 import { INITIAL_HOME_CATEGORY, isHostelSearchResponse } from "./home-listings";
 import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
+import { readErrorMessage, useSavedHostels } from "./useSavedHostels";
 import { isLoadedResultsCurrent, type LoadedResults } from "@/lib/loaded-results";
 import { NEARBY_COORDINATES_SESSION_KEY } from "@/lib/nearby-search";
-import { describeRequestError } from "@/lib/request-errors";
 
-interface FavoritePage {
-  data: { slug: string }[];
-  hasMore: boolean;
-}
-
-function readErrorMessage(value: unknown): string | undefined {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "error" in value &&
-    typeof value.error === "string"
-  ) {
-    return value.error;
-  }
-}
-
-function isFavoritePage(value: unknown): value is FavoritePage {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "data" in value &&
-    Array.isArray(value.data) &&
-    value.data.every(
-      (favorite: unknown) =>
-        typeof favorite === "object" &&
-        favorite !== null &&
-        "slug" in favorite &&
-        typeof favorite.slug === "string",
-    ) &&
-    "hasMore" in value &&
-    typeof value.hasMore === "boolean"
-  );
-}
-
-export async function fetchSavedHostelSlugs(
-  signal: AbortSignal,
-): Promise<Set<string>> {
-  const slugs = new Set<string>();
-  let page = 1;
-  let hasMore = true;
-
-  while (hasMore) {
-    const response = await fetch(
-      `/api/favorites?page=${page}&limit=50`,
-      { signal },
-    );
-    const result: unknown = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        readErrorMessage(result) ?? "Could not load your saved hostels.",
-      );
-    }
-    if (!isFavoritePage(result) || (result.hasMore && result.data.length === 0)) {
-      throw new Error("Could not load your saved hostels.");
-    }
-
-    for (const favorite of result.data) {
-      slugs.add(favorite.slug);
-    }
-    hasMore = result.hasMore;
-    page += 1;
-  }
-
-  return slugs;
-}
+export { fetchSavedHostelSlugs } from "./useSavedHostels";
 
 export default function ProductHome({
   accountUser,
@@ -100,12 +35,13 @@ export default function ProductHome({
   const [hostels, setHostels] = useState<HostelListing[]>(initialHostels ?? []);
   const [isLoading, setIsLoading] = useState(initialHostels === null);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [savedSlugs, setSavedSlugs] = useState<Set<string>>(new Set());
-  const [favoriteStateReady, setFavoriteStateReady] = useState(
-    accountUser?.role !== "STUDENT",
-  );
-  const [favoriteError, setFavoriteError] = useState<string | null>(null);
-  const [favoriteReload, setFavoriteReload] = useState(0);
+  const {
+    savedSlugs,
+    favoriteStateReady,
+    favoriteError,
+    updateFavorite,
+    reloadFavorites,
+  } = useSavedHostels(accountUser?.role);
   const [searchReload, setSearchReload] = useState(0);
   // Which tab (and retry count) the listings on screen answer. A ref that the skip below
   // never changes, so React's development double-run of effects behaves like production.
@@ -159,41 +95,6 @@ export default function ProductHome({
     return () => controller.abort();
   }, [category, searchReload]);
 
-  useEffect(() => {
-    if (accountUser?.role !== "STUDENT") {
-      setFavoriteStateReady(true);
-      setFavoriteError(null);
-      setSavedSlugs(new Set());
-      return;
-    }
-
-    const controller = new AbortController();
-
-    async function loadFavorites() {
-      setFavoriteStateReady(false);
-      setFavoriteError(null);
-
-      try {
-        const slugs = await fetchSavedHostelSlugs(controller.signal);
-        if (!controller.signal.aborted) {
-          setSavedSlugs(slugs);
-        }
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        setFavoriteError(
-          describeRequestError(error, "Could not load your saved hostels."),
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setFavoriteStateReady(true);
-        }
-      }
-    }
-
-    void loadFavorites();
-    return () => controller.abort();
-  }, [accountUser?.role, favoriteReload]);
-
   function openSearch({
     destination,
     moveInDate,
@@ -226,18 +127,6 @@ export default function ProductHome({
     const query = params.toString();
     router.push(`/search${query ? `?${query}` : ""}`);
     return true;
-  }
-
-  function updateFavorite(slug: string, saved: boolean) {
-    setSavedSlugs((current) => {
-      const next = new Set(current);
-      if (saved) {
-        next.add(slug);
-      } else {
-        next.delete(slug);
-      }
-      return next;
-    });
   }
 
   const hostelsByCity = new Map<string, HostelListing[]>();
@@ -310,7 +199,7 @@ export default function ProductHome({
                 {favoriteError}{" "}
                 <button
                   className="cursor-pointer border-0 bg-transparent p-0 font-bold underline underline-offset-[2px]"
-                  onClick={() => setFavoriteReload((current) => current + 1)}
+                  onClick={reloadFavorites}
                   type="button"
                 >
                   Try again

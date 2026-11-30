@@ -5,7 +5,9 @@ import {
   getResponseState,
   parseBookingsPage,
   readActionMessage,
+  summarizePendingRequests,
   type OwnerBooking,
+  type OwnerBookingsPage,
 } from "./ownerBookings";
 
 const apiBooking = {
@@ -93,5 +95,67 @@ describe("readActionMessage", () => {
   it("prefers the API message", () => {
     expect(readActionMessage({ message: "Booking confirmed." }, "x")).toBe("Booking confirmed.");
     expect(readActionMessage(null, "fallback")).toBe("fallback");
+  });
+});
+
+describe("summarizePendingRequests", () => {
+  const HOUR = 60 * 60 * 1000;
+  const due = (iso: string) => booking({ ownerResponseDueAt: iso });
+  const page = (data: OwnerBooking[], overrides: Partial<OwnerBookingsPage> = {}): OwnerBookingsPage => ({
+    data,
+    total: data.length,
+    page: 1,
+    hasMore: false,
+    ...overrides,
+  });
+  const now = Date.parse("2026-11-03T00:00:00.000Z");
+
+  it("reports nothing to do for an empty list", () => {
+    expect(summarizePendingRequests(page([]), now)).toEqual({ count: 0, soonest: null });
+  });
+
+  it("counts requests and reports the most urgent deadline when all are loaded", () => {
+    const summary = summarizePendingRequests(
+      page([due("2026-11-03T20:00:00.000Z"), due("2026-11-03T03:00:00.000Z")]),
+      now,
+    );
+
+    expect(summary.count).toBe(2);
+    expect(summary.soonest).toMatchObject({ kind: "open", urgent: true });
+    expect(summary.soonest).toMatchObject({ label: expect.stringContaining("3h") });
+  });
+
+  it("flags an ended response window", () => {
+    expect(
+      summarizePendingRequests(page([due("2026-11-02T20:00:00.000Z")]), now).soonest,
+    ).toEqual({ kind: "expired" });
+  });
+
+  it("uses the server's total and no deadline when more pages are waiting", () => {
+    // Only some pending requests are loaded, so the earliest one here may not be the earliest.
+    const summary = summarizePendingRequests(
+      page([due("2026-11-03T20:00:00.000Z")], { total: 45, hasMore: true }),
+      now,
+    );
+
+    expect(summary).toEqual({ count: 45, soonest: null });
+  });
+
+  it("does not mistake non-pending bookings for requests awaiting a response", () => {
+    const summary = summarizePendingRequests(
+      page([booking({ status: "CONFIRMED" })], { total: 1 }),
+      now,
+    );
+
+    expect(summary).toEqual({ count: 1, soonest: null });
+  });
+
+  it("is not urgent with plenty of time left", () => {
+    const summary = summarizePendingRequests(
+      page([due(new Date(now + 20 * HOUR).toISOString())]),
+      now,
+    );
+
+    expect(summary.soonest).toMatchObject({ kind: "open", urgent: false });
   });
 });

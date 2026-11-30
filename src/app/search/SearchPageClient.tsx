@@ -21,6 +21,8 @@ import { ScrollAwareSurface } from "@/components/layout/ScrollAwareSurface";
 import type { BrowseAccountUser } from "@/components/auth/BrowseAccountMenu";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import { HostelCardImage } from "@/components/HostelCardImage";
+import { HostelFavoriteControl } from "@/components/home/HostelRow";
+import { useSavedHostels } from "@/components/home/useSavedHostels";
 import { NEARBY_COORDINATES_SESSION_KEY, type NearbyCoordinates } from "@/lib/nearby-search";
 import { buildSearchAvailabilityAlertHref } from "@/lib/availability-alert-links";
 import {
@@ -115,73 +117,95 @@ function HostelCard({
   hostel,
   isFirst,
   priority,
+  accountRole,
+  isSaved,
+  favoriteStateReady,
+  favoriteError,
+  onFavoriteChange,
 }: {
   hostel: HostelSearchResult;
   isFirst: boolean;
   priority: boolean;
+  accountRole: BrowseAccountUser["role"] | null;
+  isSaved: boolean;
+  favoriteStateReady: boolean;
+  favoriteError: string | null;
+  onFavoriteChange: (slug: string, saved: boolean) => void;
 }) {
   const image = hostel.coverImage || hostel.images[0];
 
   return (
-    <Link
-      aria-labelledby={`search-hostel-title-${hostel.id}`}
-      className="search-result-card hostel-card-link group block min-w-0 rounded-xl text-inherit"
-      href={`/hostels/${hostel.id}`}
-    >
-      <div className="search-result-image relative aspect-[1.28] overflow-hidden rounded-xl bg-surface-muted [@media(max-width:520px)]:aspect-[1.35]">
-        <HostelCardImage
-          alt={hostel.name}
-          className={hostelCardImageClassName}
-          fetchPriority={isFirst ? "high" : "auto"}
-          loading={priority ? "eager" : "lazy"}
-          sizes="(max-width: 720px) 90vw, (max-width: 1100px) 35vw, 25vw"
-          src={image}
-        />
-      </div>
-      <div className="search-result-details pt-[9px]">
-        <div className="search-result-title-row flex items-baseline justify-between gap-2">
-          <h2
-            className="m-0 overflow-hidden text-label font-semibold leading-[1.35] tracking-[-0.01em] line-clamp-2 [@media(min-width:521px)]:min-h-[2.7em] [@media(max-width:520px)]:text-body"
-            id={`search-hostel-title-${hostel.id}`}
-            title={hostel.name}
-          >
-            {hostel.name}
-          </h2>
-          <span
-            aria-label={
-              hostel.reviewCount > 0
-                ? `Rated ${hostel.rating.toFixed(1)} out of 5`
-                : "No ratings yet"
-            }
-            className="search-result-rating inline-flex shrink-0 items-center gap-1 text-meta font-semibold text-ink [@media(max-width:520px)]:text-label"
-            role="img"
-          >
-            {hostel.reviewCount > 0 ? (
-              <>
-                <Star
-                  aria-hidden="true"
-                  className="text-[#a66a18]"
-                  fill="currentColor"
-                  size={14}
-                />
-                {hostel.rating.toFixed(1)}
-              </>
-            ) : (
-              "New"
-            )}
-          </span>
+    <div className="hostel-card @container/hostel-card relative min-w-0">
+      <Link
+        aria-labelledby={`search-hostel-title-${hostel.id}`}
+        className="search-result-card hostel-card-link group block min-w-0 rounded-xl text-inherit"
+        href={`/hostels/${hostel.id}`}
+      >
+        <div className="search-result-image relative aspect-[1.28] overflow-hidden rounded-xl bg-surface-muted [@media(max-width:520px)]:aspect-[1.35]">
+          <HostelCardImage
+            alt={hostel.name}
+            className={hostelCardImageClassName}
+            fetchPriority={isFirst ? "high" : "auto"}
+            loading={priority ? "eager" : "lazy"}
+            sizes="(max-width: 720px) 90vw, (max-width: 1100px) 35vw, 25vw"
+            src={image}
+          />
         </div>
-        <p className="search-result-area mt-[3px] mb-0 overflow-hidden text-meta text-muted line-clamp-2 [@media(max-width:520px)]:text-label">
-          {hostel.area ? `${hostel.area}, ${hostel.city}` : hostel.city}
-        </p>
-        <p className="search-result-price mt-2 mb-0 text-label [@media(max-width:520px)]:text-body">
-          <strong className="font-bold text-ink">
-            PKR {hostel.pricePerMonth.toLocaleString("en-PK")}
-          </strong>
-          <span className="text-muted"> / month</span>
-        </p>
-      </div>
-    </Link>
+        <div className="search-result-details pt-[9px]">
+          <div className="search-result-title-row flex items-baseline justify-between gap-2">
+            <h2
+              className="m-0 overflow-hidden text-label font-semibold leading-[1.35] tracking-[-0.01em] line-clamp-2 [@media(min-width:521px)]:min-h-[2.7em] [@media(max-width:520px)]:text-body"
+              id={`search-hostel-title-${hostel.id}`}
+              title={hostel.name}
+            >
+              {hostel.name}
+            </h2>
+            <span
+              aria-label={
+                hostel.reviewCount > 0
+                  ? `Rated ${hostel.rating.toFixed(1)} out of 5`
+                  : "No ratings yet"
+              }
+              className="search-result-rating inline-flex shrink-0 items-center gap-1 text-meta font-semibold text-ink [@media(max-width:520px)]:text-label"
+              role="img"
+            >
+              {hostel.reviewCount > 0 ? (
+                <>
+                  <Star
+                    aria-hidden="true"
+                    className="text-[#a66a18]"
+                    fill="currentColor"
+                    size={14}
+                  />
+                  {hostel.rating.toFixed(1)}
+                </>
+              ) : (
+                "New"
+              )}
+            </span>
+          </div>
+          <p className="search-result-area mt-[3px] mb-0 overflow-hidden text-meta text-muted line-clamp-2 [@media(max-width:520px)]:text-label">
+            {hostel.area ? `${hostel.area}, ${hostel.city}` : hostel.city}
+          </p>
+          <p className="search-result-price mt-2 mb-0 text-label [@media(max-width:520px)]:text-body">
+            <strong className="font-bold text-ink">
+              PKR {hostel.pricePerMonth.toLocaleString("en-PK")}
+            </strong>
+            <span className="text-muted"> / month</span>
+          </p>
+        </div>
+      </Link>
+      {hostel.slug ? (
+        <HostelFavoriteControl
+          accountRole={accountRole}
+          favoriteError={favoriteError}
+          favoriteStateReady={favoriteStateReady}
+          hostel={{ slug: hostel.slug, name: hostel.name }}
+          isSaved={isSaved}
+          onFavoriteChange={onFavoriteChange}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -258,6 +282,7 @@ export default function SearchPageClient({
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
   const [filterError, setFilterError] = useState<string | null>(null);
   const [page, setPage] = useState(initialPage);
+  const saved = useSavedHostels(accountUser?.role);
   const { hostels, totalHostels, isLoading, searchError, retry } = useHostelSearch(
     {
       query: appliedQuery,
@@ -955,12 +980,29 @@ export default function SearchPageClient({
             )}
             {!isLoading && !searchError && hostels.length > 0 && (
               <>
+                {saved.favoriteError && accountUser?.role === "STUDENT" ? (
+                  <p className="mt-0 mb-3 text-label leading-[1.4] text-danger" role="alert">
+                    {saved.favoriteError}{" "}
+                    <button
+                      className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 font-bold underline underline-offset-[2px]"
+                      onClick={saved.reloadFavorites}
+                      type="button"
+                    >
+                      Try again
+                    </button>
+                  </p>
+                ) : null}
                 <div className="search-result-grid grid grid-cols-2 gap-x-[18px] gap-y-6 [@media(max-width:520px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:520px)]:gap-y-[22px]">
                   {hostels.map((hostel, index) => (
                     <HostelCard
+                      accountRole={accountUser?.role ?? null}
+                      favoriteError={saved.favoriteError}
+                      favoriteStateReady={saved.favoriteStateReady}
                       hostel={hostel}
                       isFirst={index === 0}
+                      isSaved={hostel.slug ? saved.savedSlugs.has(hostel.slug) : false}
                       key={hostel.id}
+                      onFavoriteChange={saved.updateFavorite}
                       priority={index < 4}
                     />
                   ))}

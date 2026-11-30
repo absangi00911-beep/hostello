@@ -1,5 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/link", () => ({
+  default: ({ children, href, ...rest }: { children: React.ReactNode; href: string }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 import {
   AdminOverviewContent,
   type AdminOverviewContentProps,
@@ -43,5 +51,31 @@ describe("AdminOverviewContent", () => {
     const error = render({ stats: null, loadError: "Forbidden" });
     expect(error).toContain("Forbidden");
     expect(error).toContain("Try again");
+  });
+
+  it("links only the counts whose destination lists exactly those items", () => {
+    const markup = render();
+    const linked = [...markup.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
+
+    // Pending review and Incomplete (a subset of pending) open the pending-review list.
+    expect(linked).toEqual([
+      ["Pending review", "/admin/listings"],
+      ["Incomplete", "/admin/listings"],
+    ]);
+    // These would open a list that does not match the number, so they stay plain.
+    expect(markup).not.toMatch(/<a[^>]*>Total listings<\/a>/);
+    expect(markup).not.toMatch(/<a[^>]*>Newly live<\/a>/);
+  });
+
+  it("makes the whole card the click target while keeping a real link for keyboards", () => {
+    const markup = render();
+
+    expect(markup).toContain("after:absolute after:inset-0");
+    expect(markup).toContain("focus-within:outline-2");
+  });
+
+  it("shows no links while loading or after an error", () => {
+    expect(render({ isLoading: true, stats: null })).not.toContain("<a ");
+    expect(render({ stats: null, loadError: "Forbidden" })).not.toContain('href="/admin/listings"');
   });
 });

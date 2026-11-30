@@ -32,14 +32,14 @@ test("login_can_switch_between_one_time_code_and_password", async ({ page }) => 
   await expect(page.getByText("Enter your email to receive a one-time login code.")).toBeVisible();
   await page.getByRole("button", { name: "Use password" }).click();
 
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
     "href",
     "/forgot-password",
   );
   await page.getByRole("button", { name: "Use one-time code" }).click();
 
-  await expect(page.getByLabel("Password")).toHaveCount(0);
+  await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Enter your email to receive a one-time login code.")).toBeVisible();
 });
 
@@ -96,7 +96,7 @@ test("password_login_uses_credentials_and_closes_the_dialog_on_success", async (
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: "Use password" }).click();
   await page.getByLabel("Email").fill("student@example.com");
-  await page.getByLabel("Password").fill("correct-horse");
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse");
   await page.getByRole("button", { name: "Log in" }).click();
 
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -120,7 +120,7 @@ test("password_login_shows_a_generic_error_when_credentials_are_rejected", async
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: "Use password" }).click();
   await page.getByLabel("Email").fill("student@example.com");
-  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await page.getByRole("button", { name: "Log in" }).click();
 
   await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(

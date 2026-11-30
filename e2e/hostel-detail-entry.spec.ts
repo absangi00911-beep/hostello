@@ -1037,7 +1037,7 @@ test("signed-in students navigate to the returned conversation after delivery", 
 
   await page.goto("/login?callbackUrl=%2Fmessages%3FpendingInquiry%3D1");
   await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Password").fill(password!);
+  await page.getByLabel("Password", { exact: true }).fill(password!);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/messages?pendingInquiry=1");
 

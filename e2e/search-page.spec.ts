@@ -156,9 +156,10 @@ test("search_results_keep_the_tailwind_layout_at_desktop_tablet_and_mobile_width
   const currentPage = page.getByRole("button", { name: "Page 1" });
   await expect(currentPage).toHaveAttribute("aria-current", "page");
   await expect(currentPage).toHaveCSS("background-color", "rgb(15, 23, 42)");
-  await expect(
-    page.getByRole("button", { name: "Previous page" }),
-  ).toHaveCSS("color", "rgb(160, 169, 162)");
+  // Disabled pagination uses the muted text token at half opacity (it was a one-off grey).
+  const previousPage = page.getByRole("button", { name: "Previous page" });
+  await expect(previousPage).toHaveCSS("color", "rgb(88, 101, 121)");
+  await expect(previousPage).toHaveCSS("opacity", "0.5");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(currentPage).toHaveCSS("scroll-behavior", "auto");
   await expect(currentPage).toHaveCSS("transition-duration", "0s");

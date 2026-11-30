@@ -9,6 +9,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn() }),
 }));
 
+vi.mock("@/components/auth/LoginDialogProvider", () => ({
+  useLoginDialog: () => ({ openLogin: vi.fn() }),
+}));
+
 vi.mock("@/components/auth/BrowseAccountActions", () => ({
   BrowseAccountActions: () => null,
 }));
@@ -271,5 +275,73 @@ describe("SearchPageClient availability alert prompt", () => {
       expect(markup).not.toContain("Want to know when a matching hostel has space");
       expect(markup).not.toContain("Create availability alert");
     }
+  });
+
+  describe("saving a hostel from the results", () => {
+    const results = {
+      hostels: [
+        { id: "h1", slug: "green-view", name: "Green View Hostel", city: "Lahore", area: "Gulberg", pricePerMonth: 12000, coverImage: null, images: [], rating: 4.5, reviewCount: 3 },
+        { id: "h2", name: "No Slug Hostel", city: "Lahore", area: null, pricePerMonth: 9000, coverImage: null, images: [], rating: 0, reviewCount: 0 },
+      ],
+      total: 2,
+    };
+
+    function render(accountUser: Parameters<typeof SearchPageClient>[0]["accountUser"]) {
+      return renderToStaticMarkup(
+        <SearchPageClient
+          accountUser={accountUser}
+          initialQuery=""
+          initialCity="Lahore"
+          initialNearby={false}
+          initialNearbyCoordinates={null}
+          initialMoveInDate=""
+          initialCheckOut=""
+          initialGuests={1}
+          initialFilters={{ gender: "", minPrice: "", maxPrice: "", amenities: [], verified: false, sort: "newest" }}
+          initialPage={1}
+          initialResults={results}
+        />,
+      );
+    }
+
+    it("never nests the save button inside the card link", () => {
+      const markup = render({ role: "STUDENT" });
+      const links = [...markup.matchAll(/<a[^>]*search-result-card[^>]*>.*?<\/a>/gs)].map((m) => m[0]);
+
+      expect(links.length).toBe(2);
+      for (const link of links) expect(link).not.toContain("<button");
+    });
+
+    it("lets a student save, but only once their saved list has loaded", () => {
+      const markup = render({ role: "STUDENT" });
+
+      expect(markup).toMatch(
+        /<button[^>]*aria-label="Save Green View Hostel to Wishlists"[^>]*>/,
+      );
+      // The saved list is still loading on first render, so saving is held back.
+      expect(markup).toMatch(
+        /<button[^>]*disabled=""[^>]*aria-label="Save Green View Hostel to Wishlists"|<button[^>]*aria-label="Save Green View Hostel to Wishlists"[^>]*disabled=""/,
+      );
+    });
+
+    it("asks a visitor to sign in instead of saving", () => {
+      const markup = render(null);
+
+      expect(markup).toContain('aria-label="Sign in to save Green View Hostel to Wishlists"');
+    });
+
+    it("shows no save control to owners and admins, who have no wishlist", () => {
+      for (const role of ["OWNER", "ADMIN"] as const) {
+        const markup = render({ role });
+        expect(markup).not.toContain("to Wishlists");
+      }
+    });
+
+    it("omits the heart for a result without a slug rather than guessing one", () => {
+      const markup = render(null);
+
+      expect(markup).not.toContain("No Slug Hostel to Wishlists");
+      expect(markup.match(/to Wishlists/g)?.length).toBe(1);
+    });
   });
 });

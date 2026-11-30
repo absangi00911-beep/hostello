@@ -28,4 +28,22 @@ describe("validateSignupPassword", () => {
     expect(validateSignupPassword("Password1")).toMatch(/too common/);
     expect(validateSignupPassword("P@ssw0rd")).toMatch(/too common/);
   });
+
+  it("links the policies in a new tab so a half-filled form is not lost", () => {
+    const markup = renderToStaticMarkup(<SignupForm initialRole="STUDENT" />);
+
+    for (const [href, name] of [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"]]) {
+      const link = new RegExp(`<a[^>]*href="${href}"[^>]*>${name}<span class="sr-only"> \\(opens in a new tab\\)</span></a>`).exec(markup)?.[0] ?? "";
+      expect(link, `${name} link`).toContain('target="_blank"');
+      expect(link).toContain('rel="noopener noreferrer"');
+    }
+  });
+
+  it("does not claim agreement: nothing records consent yet", () => {
+    const markup = renderToStaticMarkup(<SignupForm initialRole="STUDENT" />);
+
+    expect(markup).toContain("Before you sign up, you can read our");
+    expect(markup).not.toMatch(/you agree|by (signing|creating)|i agree|accept/i);
+    expect(markup).not.toContain('type="checkbox"');
+  });
 });

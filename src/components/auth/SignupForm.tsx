@@ -215,6 +215,28 @@ export function SignupForm({ initialRole }: { initialRole: SignupRole }) {
           value={confirmPassword}
         />
 
+        <p className="m-0 text-label text-muted">
+          Before you sign up, you can read our{" "}
+          <Link
+            className={authLinkClassName}
+            href="/terms"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Terms of Service<span className="sr-only"> (opens in a new tab)</span>
+          </Link>{" "}
+          and{" "}
+          <Link
+            className={authLinkClassName}
+            href="/privacy"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+          </Link>
+          .
+        </p>
+
         <button
           className={authButtonClassName}
           disabled={isSubmitting}
