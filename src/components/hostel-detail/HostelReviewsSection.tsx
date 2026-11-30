@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { AvatarImage } from "@/components/AvatarImage";
 import { CheckCircle2, Star } from "@/components/icons/HostelloIcons";
 
 interface HostelReview {
@@ -122,23 +122,21 @@ export function HostelReviewsSection({
             return (
               <li className="hostel-review min-w-0" key={review.id}>
                 <div className="hostel-review-author mb-3 flex items-center gap-3">
-                  {review.user.avatar ? (
-                    <Image
-                      alt=""
-                      className="hostel-review-avatar h-10 w-10 flex-none rounded-full object-cover"
-                      height={40}
-                      src={review.user.avatar}
-                      unoptimized
-                      width={40}
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="hostel-review-avatar grid h-10 w-10 flex-none place-items-center rounded-full bg-surface-muted text-label font-bold text-ink"
-                    >
-                      {getReviewerInitials(review.user.name)}
-                    </span>
-                  )}
+                  <AvatarImage
+                    alt=""
+                    className="hostel-review-avatar h-10 w-10 flex-none rounded-full object-cover"
+                    fallback={
+                      <span
+                        aria-hidden="true"
+                        className="hostel-review-avatar grid h-10 w-10 flex-none place-items-center rounded-full bg-surface-muted text-label font-bold text-ink"
+                      >
+                        {getReviewerInitials(review.user.name)}
+                      </span>
+                    }
+                    height={40}
+                    src={review.user.avatar}
+                    width={40}
+                  />
                   <div>
                     <p className="hostel-review-author-name m-0 text-label font-bold text-ink">
                       {reviewerName}

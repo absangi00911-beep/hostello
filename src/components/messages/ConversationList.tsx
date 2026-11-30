@@ -3,7 +3,7 @@ import {
   displayMessageDate,
   participantName,
 } from "@/lib/messages-inbox";
-import Image from "next/image";
+import { AvatarImage } from "@/components/AvatarImage";
 import { Search, Settings } from "@/components/icons/HostelloIcons";
 import { useState } from "react";
 import type {
@@ -289,18 +289,14 @@ export function ConversationList({
                     aria-hidden="true"
                     className="grid h-[38px] w-[38px] flex-none place-items-center rounded-full bg-brand-soft text-body font-black text-brand-dark"
                   >
-                    {otherParticipant?.user.avatar ? (
-                      <Image
-                        alt=""
-                        className="h-[38px] w-[38px] rounded-full object-cover"
-                        height={38}
-                        src={otherParticipant.user.avatar}
-                        unoptimized
-                        width={38}
-                      />
-                    ) : (
-                      otherName.slice(0, 1).toUpperCase()
-                    )}
+                    <AvatarImage
+                      alt=""
+                      className="h-[38px] w-[38px] rounded-full object-cover"
+                      fallback={otherName.slice(0, 1).toUpperCase()}
+                      height={38}
+                      src={otherParticipant?.user.avatar}
+                      width={38}
+                    />
                   </span>
                   <span className="grid min-w-0 flex-1 gap-[2px]">
                     <span className="flex min-w-0 items-baseline justify-between gap-2">

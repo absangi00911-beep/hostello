@@ -10,12 +10,9 @@ import { describe, expect, it } from "vitest";
  * deliberate: adding a file here is a decision, not an accident.
  */
 const ALLOWED_UNOPTIMIZED = new Set([
-  // Avatars
-  "src/components/auth/BrowseAccountMenu.tsx",
-  "src/components/hostel-detail/HostelHostSection.tsx",
-  "src/components/hostel-detail/HostelReviewsSection.tsx",
-  "src/components/messages/ConversationList.tsx",
-  "src/components/student/ProfilePage.tsx",
+  // Avatars: every profile photo goes through this one component, so this is the only avatar
+  // exception (it also gives each photo a fallback when its image fails to load)
+  "src/components/AvatarImage.tsx",
   // Admin review: moderators need the original photos and verification documents
   "src/components/admin/AdminListingsPage.tsx",
   "src/components/admin/AdminVerificationsPage.tsx",

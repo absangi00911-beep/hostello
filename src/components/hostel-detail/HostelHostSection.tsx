@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { AvatarImage } from "@/components/AvatarImage";
 import {
   MapPin,
   Star,
@@ -84,29 +84,27 @@ export function HostelHostSection({
             role="group"
           >
             <div className="hostel-host-card-identity grid min-w-0 justify-items-center gap-2 text-center">
-              {host.avatar ? (
-                <Image
-                  alt={host.name}
-                  className="hostel-host-avatar h-[88px] w-[88px] rounded-full object-cover"
-                  height={88}
-                  src={host.avatar}
-                  unoptimized
-                  width={88}
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="hostel-host-avatar-fallback grid h-[88px] w-[88px] place-items-center rounded-full bg-brand-soft text-title font-bold text-brand-dark"
-                >
-                  {host.name
-                    .trim()
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((part) => part[0])
-                    .join("")
-                    .toUpperCase()}
-                </span>
-              )}
+              <AvatarImage
+                alt={host.name}
+                className="hostel-host-avatar h-[88px] w-[88px] rounded-full object-cover"
+                fallback={
+                  <span
+                    aria-hidden="true"
+                    className="hostel-host-avatar-fallback grid h-[88px] w-[88px] place-items-center rounded-full bg-brand-soft text-title font-bold text-brand-dark"
+                  >
+                    {host.name
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0])
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+                }
+                height={88}
+                src={host.avatar}
+                width={88}
+              />
               <div className="hostel-host-identity min-w-0">
                 <h3 className="m-0 text-title font-[650] leading-[1.15] [overflow-wrap:anywhere]">
                   {host.name}

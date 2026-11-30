@@ -1,7 +1,7 @@
 "use client";
 
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import Image from "next/image";
+import { AvatarImage } from "@/components/AvatarImage";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -75,18 +75,14 @@ export function BrowseAccountMenu({
           aria-hidden="true"
           className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-label font-bold text-white"
         >
-          {user.avatar ? (
-            <Image
-              alt=""
-              className="h-full w-full rounded-full object-cover"
-              height={32}
-              src={user.avatar}
-              unoptimized
-              width={32}
-            />
-          ) : (
-            initial
-          )}
+          <AvatarImage
+            alt=""
+            className="h-full w-full rounded-full object-cover"
+            fallback={initial}
+            height={32}
+            src={user.avatar}
+            width={32}
+          />
           {unreadCount > 0 && (
             <span
               className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full border-2 border-white bg-danger px-[3px] text-meta font-bold leading-[14px] text-white"

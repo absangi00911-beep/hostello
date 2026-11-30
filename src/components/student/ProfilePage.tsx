@@ -11,7 +11,7 @@ import {
   MapPin,
   Message,
 } from "@/components/icons/HostelloIcons";
-import Image from "next/image";
+import { AvatarImage } from "@/components/AvatarImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { describeRequestError } from "@/lib/request-errors";
@@ -216,23 +216,21 @@ function StudentCard({ profile }: { profile: StudentProfile }) {
       </div>
 
       <div className="flex items-center gap-4">
-        {profile.avatar ? (
-          <Image
-            alt=""
-            className="h-[88px] w-[72px] flex-none rounded-lg object-cover ring-1 ring-white/10 sm:h-[104px] sm:w-[88px]"
-            height={104}
-            src={profile.avatar}
-            unoptimized
-            width={88}
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="grid h-[88px] w-[72px] flex-none place-items-center rounded-lg bg-white text-headline font-bold text-ink sm:h-[104px] sm:w-[88px] sm:text-display"
-          >
-            {initials(profile.name)}
-          </span>
-        )}
+        <AvatarImage
+          alt=""
+          className="h-[88px] w-[72px] flex-none rounded-lg object-cover ring-1 ring-white/10 sm:h-[104px] sm:w-[88px]"
+          fallback={
+            <span
+              aria-hidden="true"
+              className="grid h-[88px] w-[72px] flex-none place-items-center rounded-lg bg-white text-headline font-bold text-ink sm:h-[104px] sm:w-[88px] sm:text-display"
+            >
+              {initials(profile.name)}
+            </span>
+          }
+          height={104}
+          src={profile.avatar}
+          width={88}
+        />
         <div className="min-w-0">
           <h2 className="line-clamp-2 break-words text-headline font-semibold leading-[1.15] tracking-[-0.02em]">
             {profile.name}
