@@ -9,10 +9,11 @@ import {
   releaseSeatHolds,
 } from "@/lib/room-availability-service";
 import { reevaluateAvailabilityAlertsForHostel } from "@/lib/availability-alerts";
+import { UNPAID_BOOKING_HOLD_MS } from "@/lib/payment-window";
 
 export const maxDuration = 60;
 const BATCH_SIZE = 100;
-const ABANDONED_AFTER_MS = 30 * 60 * 1000;
+const ABANDONED_AFTER_MS = UNPAID_BOOKING_HOLD_MS;
 
 export async function POST(req: NextRequest) {
   try {

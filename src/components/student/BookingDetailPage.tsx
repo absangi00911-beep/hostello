@@ -17,6 +17,7 @@ import {
   type CancellationPolicy,
 } from "@/lib/cancellation-policy";
 import { describeRequestError } from "@/lib/request-errors";
+import { unpaidHoldNote } from "@/lib/payment-window";
 
 const bookingStatuses = {
   PENDING: "Pending",
@@ -517,6 +518,12 @@ export function BookingDetailPage({
               ? ` by ${dateFormatter.format(new Date(booking.ownerResponseDueAt))}`
               : ""}
             . If they decline or don't respond, you're refunded in full.
+          </p>
+        ) : null}
+        {!awaitingConfirmation && unpaidHoldNote(booking.status, booking.paymentStatus) ? (
+          <p className="mb-0 mt-4 text-label text-muted">
+            Your request goes to the host once your payment is received.{" "}
+            {unpaidHoldNote(booking.status, booking.paymentStatus)}
           </p>
         ) : null}
       </section>

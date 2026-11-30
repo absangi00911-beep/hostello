@@ -15,6 +15,7 @@ import { useHostelDateSelection } from "./HostelDateSelectionProvider";
 import { trackOnce } from "@/lib/analytics/client";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
 import { formatDateOnlyForDisplay } from "@/lib/format-date-only";
+import { bookingOutcomeHeading, unpaidHoldNote } from "@/lib/payment-window";
 
 interface BookableRoom {
   id: string;
@@ -727,10 +728,17 @@ export function HostelBookingCard({
               className="grid gap-2 rounded-lg border border-line bg-surface-muted p-3 text-label"
               role="status"
             >
-              <p className="m-0 font-semibold">Booking request received</p>
+              <p className="m-0 font-semibold">
+                {bookingOutcomeHeading(bookingOutcome.status, bookingOutcome.paymentStatus)}
+              </p>
               <p className="m-0">Booking status: {bookingStatusLabels[bookingOutcome.status]}</p>
               <p className="m-0">Payment status: {paymentStatusLabels[bookingOutcome.paymentStatus]}</p>
               <p className="m-0">Total: PKR {formatPrice(bookingOutcome.total)}</p>
+              {unpaidHoldNote(bookingOutcome.status, bookingOutcome.paymentStatus) && (
+                <p className="m-0">
+                  {unpaidHoldNote(bookingOutcome.status, bookingOutcome.paymentStatus)}
+                </p>
+              )}
               <a
                 className="inline-flex min-h-11 items-center text-brand-dark underline underline-offset-2"
                 href={`/bookings/${encodeURIComponent(bookingOutcome.id)}`}
