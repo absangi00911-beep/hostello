@@ -39,7 +39,7 @@ export function renderHostelShareImage(
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#ff385c",
+          background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)",
           color: "#ffffff",
         }}
       >

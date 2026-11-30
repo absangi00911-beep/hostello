@@ -88,14 +88,14 @@ describe("HostelRow favorite action", () => {
     expect(markup).toContain("focus-visible:outline-2!");
   });
 
-  it("uses a 14px radius on the hostel card and its image", () => {
+  it("uses a 16px radius on the hostel card and its image", () => {
     const markup = renderRow();
 
     expect(markup).toContain(
-      'class="hostel-card-link group block min-w-0 rounded-[14px]',
+      'class="hostel-card-link group block min-w-0 rounded-[16px]',
     );
     expect(markup).toContain(
-      'class="hostel-card-image relative aspect-[1.05] overflow-hidden rounded-[14px]',
+      'class="hostel-card-image relative aspect-[1.05] overflow-hidden rounded-[16px]',
     );
   });
 

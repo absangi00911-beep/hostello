@@ -1,61 +1,238 @@
 ---
-version: alpha
-name: Airbnb
-description: A warm, photography-led student hostel marketplace with a white canvas, near-black ink, and coral Rausch accents.
-
+name: HostelLo
+description: A student-first hostel marketplace with a quiet, accessible blue-accented interface.
 colors:
-  primary: "#ff385c"
-  primary-active: "#e00b41"
-  ink: "#222222"
-  body: "#3f3f3f"
-  muted: "#6a6a6a"
-  canvas: "#ffffff"
-  surface-soft: "#f7f7f7"
-  surface-strong: "#f2f2f2"
-  hairline: "#dddddd"
-  hairline-soft: "#ebebeb"
-  on-primary: "#ffffff"
+  canvas: "#f6f8fb"
+  surface: "#ffffff"
+  surface-muted: "#f1f5f9"
+  ink: "#0f172a"
+  muted: "#586579"
+  line: "#e2e8f0"
+  line-strong: "#cbd5e1"
+  control-border: "#7d8ba1"
+  brand: "#2563eb"
+  brand-dark: "#1d4ed8"
+  brand-soft: "#e0e7ff"
+  warm: "#f59e0b"
   danger: "#c13515"
-
+  danger-hover: "#a52c10"
+  danger-pressed: "#8f240d"
+  warn-ink: "#583c13"
+  warn-soft: "#fbf4e6"
+typography:
+  display:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "clamp(1.875rem, 4vw, 3rem)"
+    fontWeight: 700
+    lineHeight: 1.1
+  headline:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.35
+  body:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  metadata:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.35
 rounded:
-  sm: 8px
-  md: 14px
-  xl: 32px
-  full: 9999px
-
+  sm: "0.375rem"
+  md: "0.5rem"
+  lg: "0.75rem"
+  xl: "1rem"
+  full: "9999px"
 spacing:
-  sm: 8px
-  md: 12px
-  base: 16px
-  lg: 24px
-  xl: 32px
-  xxl: 48px
-  section: 64px
+  xs: "0.25rem"
+  sm: "0.5rem"
+  md: "0.75rem"
+  base: "1rem"
+  lg: "1.5rem"
+  xl: "2rem"
+  xxl: "3rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0.625rem 1rem"
+  button-secondary:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0.625rem 1rem"
+  text-input:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0.625rem 0.75rem"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "1.5rem"
+  status-danger:
+    backgroundColor: "{colors.warn-soft}"
+    textColor: "{colors.danger}"
+    rounded: "{rounded.md}"
+  status-warning:
+    backgroundColor: "{colors.warn-soft}"
+    textColor: "{colors.warn-ink}"
+    rounded: "{rounded.md}"
 ---
 
-# Airbnb Design System
+# Design System: HostelLo
 
-## Direction
+## Overview
 
-- Use a pure white canvas, near-black ink, and one coral brand voltage: `#ff385c`.
-- Keep the product listings-first and photography-led.
-- Use modest type weights and generous whitespace; let images carry visual weight.
-- Favor 8px controls, 14px cards, 32px circles, and pill-shaped search surfaces.
-- Use a single soft elevation tier on floated surfaces and preserve flat, white page bands.
+**Creative North Star: "Clear, trustworthy student utility."**
+
+HostelLo is a listings-first web marketplace. Its visual character is restrained and scanable: pale blue-gray surroundings, white content surfaces, dark slate text, fine borders, and blue reserved for clear actions and orientation. The interface should feel dependable rather than promotional.
+
+Keep discovery and real listing data at the center. Use typography, spacing, and contrast to establish hierarchy instead of decorative effects or oversized marketing treatments.
+
+**Key Characteristics:**
+- Blue is the primary action and focus color.
+- White cards and surfaces sit on a pale blue-gray canvas.
+- Dark slate text and explicit secondary text keep hierarchy clear.
+- Fine borders separate compact operational regions.
+- Primary actions use a subtle press and depth treatment; most surfaces remain flat.
+
+## Colors
+
+The palette is cool, neutral, and utility-focused. Blue supplies brand recognition and action emphasis; warm and red tones are reserved for status and warning feedback.
+
+### Primary
+- **Action Blue** (`{colors.brand}` — #2563eb): Primary buttons, active controls, links, focus rings, and selected states.
+- **Pressed Blue** (`{colors.brand-dark}` — #1d4ed8): Hovered or active blue controls.
+- **Blue Tint** (`{colors.brand-soft}` — #e0e7ff): Selected backgrounds and low-emphasis blue state surfaces.
+
+### Secondary
+- **Warm Amber** (`{colors.warm}` — #f59e0b): Sparse status accents only.
+- **Warning Ink** (`{colors.warn-ink}` — #583c13): Text on warm warning surfaces.
+- **Warning Surface** (`{colors.warn-soft}` — #fbf4e6): Informational, pending, or caution panels.
+- **Danger** (`{colors.danger}` — #c13515): Validation and destructive-feedback text.
+
+### Neutral
+- **Canvas** (`{colors.canvas}` — #f6f8fb): Page background.
+- **Surface** (`{colors.surface}` — #ffffff): Cards, dialogs, inputs, headers, and raised content regions.
+- **Muted Surface** (`{colors.surface-muted}` — #f1f5f9): Tinted controls and subdued sections.
+- **Ink** (`{colors.ink}` — #0f172a): Headings and primary text.
+- **Muted Text** (`{colors.muted}` — #586579): Secondary text and metadata.
+- **Line** (`{colors.line}` — #e2e8f0): Default borders and dividers.
+- **Strong Line** (`{colors.line-strong}` — #cbd5e1): Stronger structural boundaries.
+- **Control Border** (`{colors.control-border}` — #7d8ba1): Higher-contrast idle border for form controls to meet WCAG 1.4.11.
+- **Danger Hover** (`{colors.danger-hover}` — #a52c10) and **Danger Pressed** (`{colors.danger-pressed}` — #8f240d): Destructive-action states.
+
+**The Blue Scarcity Rule.** Use brand blue for actions, selection, and focus. Do not turn decorative areas or status text into blue accents.
 
 ## Typography
 
-- Primary typeface: Airbnb Cereal VF, with Circular and a system sans-serif fallback.
-- Display: 20–28px, weight 500–700.
-- Card and section titles: 16px, weight 500–600.
-- Body: 14–16px, weight 400.
-- Navigation: 16px, weight 600.
+**Display and Heading Font:** Inter, loaded through Next.js font/self-hosting support.
+**Body Font:** The system sans-serif stack (`-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, sans-serif).
 
-## Core Components
+The type pairing separates task-oriented headings from comfortable interface copy. Inter carries hierarchy and emphasized values; the system stack keeps body controls native and legible across devices.
 
-- Primary CTA: coral fill, white text, 8px radius, 48px height.
-- Secondary CTA: white fill, ink text, 1px hairline or ink border, 8px radius.
-- Search: white pill with divided fields and a coral circular search button.
-- Property card: photo-first, 14px image radius, heart control, compact meta.
-- Category navigation: understated labels with a 2px ink active underline.
-- Reservation and host cards: white surface, hairline border, 14px radius.
+### Hierarchy
+- **Display:** 30–48px responsive, 700 weight, 1.1 line-height, for major page titles.
+- **Headline:** 24px, 700 weight, 1.25 line-height, for page and section headings.
+- **Title:** 18px, 700 weight, 1.35 line-height, for cards and subsection labels.
+- **Body:** 16px, 400 weight, 1.55 line-height, for paragraphs and form copy.
+- **Label:** 14px, 600 weight, 1.25 line-height, for buttons and compact controls.
+- **Metadata:** 12px, 400 weight, 1.35 line-height, in `{colors.muted}` for secondary facts and supporting text. Use the label role when metadata needs 14px for readability.
+
+Use the matching semantic utilities from [globals.css](./src/app/globals.css): `text-display`, `text-headline`, `text-title`, `text-body`, `text-label`, and `text-meta`. Keep responsive overrides only where a specific surface requires them; do not introduce new one-off font sizes.
+
+Keep line length near 65–75 characters for paragraphs. Left-align interface copy; avoid centered layouts unless the component is inherently modal or empty-state oriented.
+
+## Layout
+
+The interface uses responsive flex and CSS grid layouts with Tailwind utility spacing. Desktop pages use broad but controlled containers; dense data views preserve stable table or card columns instead of stretching text across the viewport.
+
+The page gutter uses a total 128px desktop allowance, 64px at tablet widths, and 40px on mobile. On compact screens, stack right rails below primary content and keep the main task within a single column.
+
+Use a tight 4px-based rhythm:
+- 4px (`xs`) for icon and label gaps.
+- 8px (`sm`) for compact controls and row spacing.
+- 12px (`md`) for related groups.
+- 16px (`base`) for component gutters.
+- 24px (`lg`) for card and section separation.
+- 32px (`xl`) for major groups.
+- 48px (`xxl`) for large page sections.
+
+The browsing and detail surfaces stay listings-first: images, listing facts, and actions remain more prominent than explanatory chrome.
+
+## Elevation & Depth
+
+Depth is structural and restrained. Surfaces are usually flat; tonal color separation and 1px borders carry hierarchy instead of large shadow systems.
+
+Primary blue buttons receive a short soft shadow, a light inset highlight, and a reduced, inset press state. Secondary controls receive a slight inset highlight and a small resting shadow. Both include a visible blue focus ring.
+
+**The State-Depth Rule.** Do not add shadows to static cards solely for decoration. Depth should communicate action, pressed state, or a floating control.
+
+## Shapes
+
+HostelLo uses moderate corners rather than pill-shaped app chrome. Cards commonly use 12px radius, buttons and inputs use 8px radius, and compact icon controls or avatars use full rounding.
+
+Keep borders 1px wide and use `{colors.line}` by default. Interactive form controls use a stronger edge where border contrast is needed. Avoid decorative gradients, hard edges, glass effects, and oversized rounded containers.
+
+## Components
+
+### Buttons
+- **Primary:** `{colors.brand}` fill, `{colors.surface}` text, 8px radius, 10–16px vertical/horizontal padding, and the global primary depth treatment.
+- **Secondary:** `{colors.surface}` fill, `{colors.ink}` text, 1px `{colors.line-strong}` or project-defined border, 8px radius, and a quiet raised or pressed state.
+- **Destructive:** `{colors.danger}` fill with `{colors.danger-hover}` hover and `{colors.danger-pressed}` pressed states; use the shared `btn-danger` treatment.
+- **Text and link actions:** No filled surface; use `{colors.brand}` or `{colors.ink}` according to context.
+- **Disabled:** Reduced opacity or disabled fill; preserve readable text and clear not-allowed behavior.
+- **Focus:** 2–3px blue outline with 2–4px offset.
+
+### Inputs
+- White surface, ink text, 8px radius, and 10–12px internal padding.
+- Default 1px edge; use `{colors.control-border}` for the stronger 1.4.11-compatible edge treatment on fields.
+- Keep labels adjacent and explicit; do not rely on placeholder text.
+- Keep mobile text controls at least 16px to prevent Safari zoom.
+
+### Cards and Containers
+- `{colors.surface}` surface, ink text, 12px radius, and 24px internal padding for substantial panels.
+- Use `{colors.line}` for 1px borders.
+- Mobile listings may become denser and image-led; keep title, price, location, and save action independently scanable.
+
+### Dialogs
+- Centered white surface over a dimmed backdrop.
+- Keep close controls and keyboard focus discoverable.
+- Preserve the page context where the dialog is secondary to the task.
+- Use no marketing copy or third-party branding inside HostelLo account flows.
+
+### Status and Feedback
+- **Danger:** `{colors.danger}` text on `{colors.warn-soft}` surfaces.
+- **Warning:** `{colors.warn-ink}` text on `{colors.warn-soft}` surfaces.
+- **Success and selection:** Use `{colors.brand}` or `{colors.brand-soft}` for positive selection states; do not replace all status semantics with a single color.
+
+## Do's and Don'ts
+
+- **Do** use the tokens in [globals.css](./src/app/globals.css) as the source of truth.
+- **Do** keep the listings-first, student-oriented hierarchy.
+- **Do** preserve accessible contrast, focus states, keyboard operation, and reduced-motion behavior.
+- **Do** use Inter for headings and emphasized values where already established.
+- **Do** stack dense two-column layouts cleanly on mobile.
+- **Do not** introduce third-party marketplace branding, copy, logos, or visual patterns.
+- **Do not** replace the palette with red, pink, purple, or pill-heavy Airbnb styling.
+- **Do not** add marketing hero sections to core discovery pages.
+- **Do not** expose exact student or listing-location data outside approved product flows.

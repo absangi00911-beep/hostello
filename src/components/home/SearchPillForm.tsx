@@ -52,7 +52,7 @@ export function SearchPillForm({
 
   return (
     <form
-      className={`relative mx-auto grid min-h-16 w-[min(640px,100%)] grid-cols-3 items-stretch gap-0 rounded-[32px] border border-line bg-surface p-1 shadow-[0_4px_16px_rgb(0_0_0/8%)] transition-colors duration-[180ms] [@media(max-width:960px)]:w-[min(640px,100%)] [@media(max-width:720px)]:grid-cols-2${inDialog ? " [@media(max-width:720px)]:mx-0" : " [@media(max-width:720px)]:hidden"}`}
+      className={`relative mx-auto grid min-h-16 w-[min(640px,100%)] grid-cols-3 items-stretch gap-0 rounded-xl border border-line bg-surface p-1 transition-colors duration-[180ms] [@media(max-width:960px)]:w-[min(640px,100%)] [@media(max-width:720px)]:grid-cols-2${inDialog ? " [@media(max-width:720px)]:mx-0" : " [@media(max-width:720px)]:hidden"}`}
       onKeyDown={onKeyDown}
       onSubmit={onSubmit}
       role="search"
@@ -122,7 +122,7 @@ export function SearchPillForm({
         </button>
         <button
           aria-label="Search hostels"
-          className="search-pill-submit grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-brand text-white transition-[background-color,transform] duration-[160ms] hover:scale-[1.04] hover:bg-brand-dark active:scale-[0.94] [@media(max-width:720px)]:h-11 [@media(max-width:720px)]:w-11 motion-reduce:hover:transform-none! motion-reduce:active:transform-none!"
+          className="search-pill-submit grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-brand text-white transition-[background-color,transform] duration-[160ms] hover:scale-[1.04] hover:bg-brand-dark active:scale-[0.94] [@media(max-width:720px)]:h-11 [@media(max-width:720px)]:w-10 motion-reduce:hover:transform-none! motion-reduce:active:transform-none!"
           type="submit"
         >
           <Search aria-hidden="true" size={18} />
