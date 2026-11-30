@@ -17,6 +17,7 @@ import {
   refundStateLabel,
   type RefundBooking,
 } from "./adminRefunds";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 50;
 
@@ -411,7 +412,7 @@ export function AdminRefundsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load bookings.",
+          describeRequestError(error, "Could not load bookings."),
         );
       })
       .finally(() => {
@@ -433,9 +434,7 @@ export function AdminRefundsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error
-          ? error.message
-          : "Could not load more bookings.",
+        describeRequestError(error, "Could not load more bookings."),
       );
     } finally {
       setIsLoadingMore(false);

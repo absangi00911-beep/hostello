@@ -17,6 +17,7 @@ import {
   type OwnerSubscription,
   type SubscriptionReturnState,
 } from "./ownerSubscription";
+import { describeRequestError } from "@/lib/request-errors";
 
 const currencyFormatter = new Intl.NumberFormat("en-PK", {
   style: "currency",
@@ -259,9 +260,7 @@ export function OwnerSubscriptionPage({
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : "Could not load your subscription.",
+          describeRequestError(error, "Could not load your subscription."),
         );
       })
       .finally(() => {

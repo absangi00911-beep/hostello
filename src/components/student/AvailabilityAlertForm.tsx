@@ -10,6 +10,7 @@ import {
   type AvailabilityAlertFormInitial,
   type AvailabilityAlertFormValues,
 } from "@/components/student/availability-alert-form-model";
+import { describeRequestError } from "@/lib/request-errors";
 
 type Props = {
   initial?: AvailabilityAlertFormInitial;
@@ -63,9 +64,7 @@ export function AvailabilityAlertForm({
       input = buildAvailabilityAlertInput(values);
     } catch (validationError) {
       setError(
-        validationError instanceof Error
-          ? validationError.message
-          : "Check the alert details and try again.",
+        describeRequestError(validationError, "Check the alert details and try again."),
       );
       return;
     }

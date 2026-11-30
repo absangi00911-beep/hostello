@@ -14,6 +14,7 @@ import {
   type AdminBooking,
   type AdminBookingStatusFilter,
 } from "./adminBookings";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 25;
 
@@ -254,7 +255,7 @@ export function AdminBookingsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load bookings.",
+          describeRequestError(error, "Could not load bookings."),
         );
       })
       .finally(() => {
@@ -291,9 +292,7 @@ export function AdminBookingsPage() {
         },
         onError: (error) => {
           setMoreError(
-            error instanceof Error
-              ? error.message
-              : "Could not load more bookings.",
+            describeRequestError(error, "Could not load more bookings."),
           );
         },
         onFinally: () => setIsLoadingMore(false),

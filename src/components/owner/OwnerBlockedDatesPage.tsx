@@ -20,6 +20,7 @@ import {
   type BlockedRange,
   type BlockedRangeInput,
 } from "./ownerBlockedDates";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -370,7 +371,7 @@ export function OwnerBlockedDatesPage({
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load blocked dates.",
+          describeRequestError(error, "Could not load blocked dates."),
         );
       })
       .finally(() => {
@@ -393,7 +394,7 @@ export function OwnerBlockedDatesPage({
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more blocked dates.",
+        describeRequestError(error, "Could not load more blocked dates."),
       );
     } finally {
       setIsLoadingMore(false);

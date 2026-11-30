@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
+import { describeRequestError } from "@/lib/request-errors";
 
 const bookingStatuses = {
   PENDING: "Pending",
@@ -315,9 +316,7 @@ export function TripsPage() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setError(
-            cause instanceof Error
-              ? cause.message
-              : "Could not load your trips. Please try again.",
+            describeRequestError(cause, "Could not load your trips. Please try again."),
           );
         }
       })
@@ -338,9 +337,7 @@ export function TripsPage() {
       setHasMore(result.hasMore);
     } catch (cause) {
       setError(
-        cause instanceof Error
-          ? cause.message
-          : "Could not load more trips. Please try again.",
+        describeRequestError(cause, "Could not load more trips. Please try again."),
       );
     } finally {
       setIsLoadingMore(false);

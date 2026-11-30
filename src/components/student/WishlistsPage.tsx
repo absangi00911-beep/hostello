@@ -10,6 +10,7 @@ import type { HostelListing } from "@/components/home/HostelRow";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import { HostelCardImage } from "@/components/HostelCardImage";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
+import { describeRequestError } from "@/lib/request-errors";
 
 interface FavoritesPage {
   data: HostelListing[];
@@ -329,9 +330,7 @@ export function WishlistsPage() {
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setError(
-            cause instanceof Error
-              ? cause.message
-              : "Could not load your saved hostels. Please try again.",
+            describeRequestError(cause, "Could not load your saved hostels. Please try again."),
           );
         }
       })
@@ -352,9 +351,7 @@ export function WishlistsPage() {
       setHasMore(result.hasMore);
     } catch (cause) {
       setError(
-        cause instanceof Error
-          ? cause.message
-          : "Could not load more saved hostels. Please try again.",
+        describeRequestError(cause, "Could not load more saved hostels. Please try again."),
       );
     } finally {
       setIsLoadingMore(false);

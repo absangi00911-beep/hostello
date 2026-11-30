@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from "react";
 import { formatPrice } from "@hostello/shared";
+import { describeRequestError } from "@/lib/request-errors";
 
 export interface RoommatePost {
   id: string;
@@ -156,9 +157,7 @@ export function RoommatesPage({
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : "Could not load roommate posts.",
+          describeRequestError(error, "Could not load roommate posts."),
         );
       })
       .finally(() => {
@@ -219,7 +218,7 @@ export function RoommatesPage({
       setMoveIn("");
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not save your post.",
+        describeRequestError(error, "Could not save your post."),
       );
     } finally {
       setIsBusy(false);
@@ -246,7 +245,7 @@ export function RoommatesPage({
       setNotice("Your post was deleted.");
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not delete your post.",
+        describeRequestError(error, "Could not delete your post."),
       );
     } finally {
       setIsBusy(false);
@@ -286,7 +285,7 @@ export function RoommatesPage({
       setNotice("Thanks. Your report was sent to the HostelLo team.");
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not send your report.",
+        describeRequestError(error, "Could not send your report."),
       );
     } finally {
       setIsBusy(false);

@@ -18,6 +18,7 @@ import {
   primaryButtonClassName,
   secondaryButtonClassName,
 } from "./ListingFormFields";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -419,7 +420,7 @@ export function OwnerBookingsPage() {
     } catch (error: unknown) {
       if (signal?.aborted) return;
       setLoadError(
-        error instanceof Error ? error.message : "Could not load your bookings.",
+        describeRequestError(error, "Could not load your bookings."),
       );
     } finally {
       if (!signal?.aborted) setIsLoading(false);
@@ -446,7 +447,7 @@ export function OwnerBookingsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more bookings.",
+        describeRequestError(error, "Could not load more bookings."),
       );
     } finally {
       setIsLoadingMore(false);

@@ -32,6 +32,7 @@ import {
   type ModerationAction,
   type VerificationChecks,
 } from "./adminListings";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -347,7 +348,7 @@ function ListingReviewCard({
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         setDetailError(
-          cause instanceof Error ? cause.message : "Could not load the details.",
+          describeRequestError(cause, "Could not load the details."),
         );
       })
       .finally(() => {
@@ -690,7 +691,7 @@ export function AdminListingsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load listings.",
+          describeRequestError(error, "Could not load listings."),
         );
       })
       .finally(() => {
@@ -713,7 +714,7 @@ export function AdminListingsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error ? error.message : "Could not load more listings.",
+        describeRequestError(error, "Could not load more listings."),
       );
     } finally {
       setIsLoadingMore(false);

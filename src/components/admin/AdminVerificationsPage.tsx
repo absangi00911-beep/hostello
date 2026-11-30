@@ -23,6 +23,7 @@ import {
   type AdminVerificationStatus,
   type VerificationDecision,
 } from "./adminVerifications";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 20;
 
@@ -490,9 +491,7 @@ export function AdminVerificationsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : "Could not load verification requests.",
+          describeRequestError(error, "Could not load verification requests."),
         );
       })
       .finally(() => {
@@ -515,9 +514,7 @@ export function AdminVerificationsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error
-          ? error.message
-          : "Could not load more verification requests.",
+        describeRequestError(error, "Could not load more verification requests."),
       );
     } finally {
       setIsLoadingMore(false);

@@ -9,6 +9,7 @@ import {
   readAdminError,
   type AdminListingStats,
 } from "./adminListings";
+import { describeRequestError } from "@/lib/request-errors";
 
 function StatCard({
   label,
@@ -120,7 +121,7 @@ export function AdminOverviewPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load the overview.",
+          describeRequestError(error, "Could not load the overview."),
         );
       })
       .finally(() => {

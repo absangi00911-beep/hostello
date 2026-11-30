@@ -12,6 +12,7 @@ import { INITIAL_HOME_CATEGORY, isHostelSearchResponse } from "./home-listings";
 import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
 import { isLoadedResultsCurrent, type LoadedResults } from "@/lib/loaded-results";
 import { NEARBY_COORDINATES_SESSION_KEY } from "@/lib/nearby-search";
+import { describeRequestError } from "@/lib/request-errors";
 
 interface FavoritePage {
   data: { slug: string }[];
@@ -180,9 +181,7 @@ export default function ProductHome({
       } catch (error) {
         if (controller.signal.aborted) return;
         setFavoriteError(
-          error instanceof Error
-            ? error.message
-            : "Could not load your saved hostels.",
+          describeRequestError(error, "Could not load your saved hostels."),
         );
       } finally {
         if (!controller.signal.aborted) {

@@ -26,6 +26,7 @@ import {
   validateTracker,
   type AdminPaymentEvent,
 } from "./adminPaymentEvents";
+import { describeRequestError } from "@/lib/request-errors";
 
 const PAGE_SIZE = 25;
 
@@ -450,9 +451,7 @@ export function AdminPaymentEventsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setLoadError(
-          error instanceof Error
-            ? error.message
-            : "Could not load payment events.",
+          describeRequestError(error, "Could not load payment events."),
         );
       })
       .finally(() => {
@@ -475,9 +474,7 @@ export function AdminPaymentEventsPage() {
       setHasMore(result.hasMore);
     } catch (error) {
       setMoreError(
-        error instanceof Error
-          ? error.message
-          : "Could not load more payment events.",
+        describeRequestError(error, "Could not load more payment events."),
       );
     } finally {
       setIsLoadingMore(false);

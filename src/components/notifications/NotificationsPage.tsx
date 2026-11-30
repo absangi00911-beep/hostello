@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { announceUnreadCount } from "./useUnreadNotificationCount";
 import { buildAvailabilityAlertSearchResultsHref } from "@/lib/availability-alert-links";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
+import { describeRequestError } from "@/lib/request-errors";
 
 type AvailabilityAlertNotificationData = {
   type: "HOSTEL" | "SEARCH";
@@ -216,7 +217,7 @@ export function NotificationsPage({ role }: { role: Role }) {
       } catch (error) {
         if (signal?.aborted) return;
         setLoadError(
-          error instanceof Error ? error.message : "Could not load notifications.",
+          describeRequestError(error, "Could not load notifications."),
         );
       } finally {
         if (!signal?.aborted) setIsLoading(false);
@@ -279,7 +280,7 @@ export function NotificationsPage({ role }: { role: Role }) {
         }.`,
       );
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "Could not load more.");
+      setActionError(describeRequestError(error, "Could not load more."));
       setRetryAction({
         label: "Load more notifications",
         run: () => loadMore(),
@@ -307,7 +308,7 @@ export function NotificationsPage({ role }: { role: Role }) {
       setAnnouncement("Notification marked as read.");
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not mark as read.",
+        describeRequestError(error, "Could not mark as read."),
       );
       setRetryAction({
         label: "Mark notification as read",
@@ -335,7 +336,7 @@ export function NotificationsPage({ role }: { role: Role }) {
       setAnnouncement("Notification deleted.");
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not delete notification.",
+        describeRequestError(error, "Could not delete notification."),
       );
       setRetryAction({
         label: "Delete notification",
@@ -364,7 +365,7 @@ export function NotificationsPage({ role }: { role: Role }) {
       setAnnouncement("All notifications marked as read.");
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Could not mark all as read.",
+        describeRequestError(error, "Could not mark all as read."),
       );
       setRetryAction({
         label: "Mark all notifications as read",
