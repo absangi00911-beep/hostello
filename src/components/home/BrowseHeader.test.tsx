@@ -42,8 +42,10 @@ describe("BrowseHeader", () => {
       /<header class="bg-surface.*sticky top-0 z-30[^"]*" data-scrolled="false">/,
     );
     expect(header).not.toContain("border-b");
-    expect(markup).toContain('alt="Hostello logo"');
-    expect(markup).toContain("<span>hostello</span>");
+    expect(markup).not.toContain('alt="Hostello logo"');
+    expect(markup).toContain('font-[Bai_Jamjuree]');
+    expect(markup).toContain("text-[48px]");
+    expect(markup).toContain("hostello</span>");
   });
 
   it("hides the brand on mobile when the owner header remains visible", () => {

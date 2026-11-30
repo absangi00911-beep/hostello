@@ -129,7 +129,7 @@ function thread(
 }
 
 describe("MessagesInbox header", () => {
-  it("shows the Hostello logo with its wordmark", () => {
+  it("shows the bold Hostello wordmark without the logo", () => {
     const markup = renderToStaticMarkup(
       <MessagesInbox
         currentUser={{ role: "STUDENT" }}
@@ -137,8 +137,10 @@ describe("MessagesInbox header", () => {
       />,
     );
 
-    expect(markup).toContain('alt="Hostello logo"');
-    expect(markup).toContain("<span>hostello</span>");
+    expect(markup).not.toContain('alt="Hostello logo"');
+    expect(markup).toContain("font-[Bai_Jamjuree]");
+    expect(markup).toContain("text-[48px]");
+    expect(markup).toContain("hostello</span>");
     const header = markup.match(/<header\b[^>]*>/)?.[0];
     expect(header).toContain('data-scrolled="false"');
     expect(header).toContain("sticky top-0 z-30");
