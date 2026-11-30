@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FallbackImage } from "@/components/FallbackImage";
 
 interface HostelRoom {
   id: string;
@@ -35,23 +35,22 @@ export function HostelRoomSection({ rooms }: { rooms: HostelRoom[] }) {
             return (
               <li className="hostel-room-card min-w-0" key={room.id}>
                 <div className="hostel-room-photo relative aspect-[1.45] overflow-hidden rounded-lg bg-surface-muted">
-                  {photo ? (
-                    <Image
-                      alt={`${room.name} room`}
-                      className="object-cover"
-                      fill
-                      sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw"
-                      src={photo}
-                    />
-                  ) : (
-                    <div
-                      aria-label={`No photo available for ${room.name}`}
-                      className="hostel-room-photo-fallback grid h-full w-full place-items-center text-label text-muted"
-                      role="img"
-                    >
-                      Room photo unavailable
-                    </div>
-                  )}
+                  <FallbackImage
+                    alt={`${room.name} room`}
+                    className="object-cover"
+                    fallback={
+                      <div
+                        aria-label={`No photo available for ${room.name}`}
+                        className="hostel-room-photo-fallback grid h-full w-full place-items-center text-label text-muted"
+                        role="img"
+                      >
+                        Room photo unavailable
+                      </div>
+                    }
+                    fill
+                    sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 25vw"
+                    src={photo}
+                  />
                 </div>
                 <div className="hostel-room-info pt-2.5">
                   <h3 className="m-0 text-body font-semibold leading-[1.35] text-ink [overflow-wrap:anywhere]">

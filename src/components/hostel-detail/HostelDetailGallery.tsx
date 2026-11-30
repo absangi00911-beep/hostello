@@ -1,7 +1,7 @@
 "use client";
 
 import { requestFavoriteChange } from "@/lib/hostel-favorite";
-import Image from "next/image";
+import { FallbackImage } from "@/components/FallbackImage";
 import { LoginDialogTrigger } from "@/components/auth/LoginDialogTrigger";
 import {
   ArrowLeft,
@@ -59,6 +59,19 @@ const HERO_PHOTO_SIZES = "(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 34
 
 // The "all photos" dialog: one column on phones, two on larger screens.
 const DIALOG_PHOTO_SIZES = "(max-width: 720px) 100vw, 50vw";
+
+/** What a photo shows when its file cannot be loaded: the same quiet tile a missing photo gets. */
+function PhotoUnavailable({ alt, className = "h-full" }: { alt: string; className?: string }) {
+  return (
+    <div
+      aria-label={`Photo unavailable: ${alt}`}
+      className={`grid w-full place-items-center bg-surface-muted px-3 text-center text-meta font-medium text-muted ${className}`}
+      role="img"
+    >
+      Photo unavailable
+    </div>
+  );
+}
 
 export function HostelDetailGallery({
   slug,
@@ -179,9 +192,10 @@ export function HostelDetailGallery({
                 }`}
                 key={`${photo.src}-${index}`}
               >
-                <Image
+                <FallbackImage
                   alt={photo.alt}
                   className="object-cover"
+                  fallback={<PhotoUnavailable alt={photo.alt} />}
                   fill
                   priority={index === 0}
                   sizes={HERO_PHOTO_SIZES}
@@ -224,9 +238,10 @@ export function HostelDetailGallery({
                 key={`${photo.src}-mobile-${index}`}
                 role="group"
               >
-                <Image
+                <FallbackImage
                   alt={photo.alt}
                   className="object-cover"
+                  fallback={<PhotoUnavailable alt={photo.alt} />}
                   fill
                   priority={index === 0}
                   sizes={HERO_PHOTO_SIZES}
@@ -328,9 +343,10 @@ export function HostelDetailGallery({
           </div>
           <div className="hostel-detail-dialog-photos grid max-h-[calc(90dvh-100px)] grid-cols-2 gap-3 overflow-auto [@media(max-width:720px)]:grid-cols-1">
             {photos.map((photo, index) => (
-              <Image
+              <FallbackImage
                 alt={photo.alt}
                 className="h-auto w-full rounded-lg object-cover"
+                fallback={<PhotoUnavailable alt={photo.alt} className="aspect-[4/3] rounded-lg" />}
                 height={720}
                 key={`${photo.src}-all-${index}`}
                 sizes={DIALOG_PHOTO_SIZES}

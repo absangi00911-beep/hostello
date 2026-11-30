@@ -2,7 +2,7 @@
 
 import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { StatusBadge, bookingStatusTone } from "@/components/ui/StatusBadge";
-import Image from "next/image";
+import { FallbackImage } from "@/components/FallbackImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
@@ -228,17 +228,14 @@ export function TripsPageContent({
                     className="group relative block min-h-[150px] overflow-hidden rounded-[10px] bg-brand-soft"
                     href={`/hostels/${booking.hostel.slug}`}
                   >
-                    {booking.hostel.coverImage ? (
-                      <Image
-                        alt={booking.hostel.name}
-                        className={hostelCardImageClassName}
-                        fill
-                        sizes="(max-width: 720px) 36vw, 220px"
-                        src={booking.hostel.coverImage}
-                      />
-                    ) : (
-                      <span className="flex h-full w-full bg-brand-soft" />
-                    )}
+                    <FallbackImage
+                      alt={booking.hostel.name}
+                      className={hostelCardImageClassName}
+                      fallback={<span className="flex h-full w-full bg-brand-soft" />}
+                      fill
+                      sizes="(max-width: 720px) 36vw, 220px"
+                      src={booking.hostel.coverImage}
+                    />
                   </Link>
                   <div className="min-w-0 self-center py-1 md:px-1">
                     <p className="m-0 mb-2 text-label text-muted">

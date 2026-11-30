@@ -7,7 +7,7 @@ import {
   bookingStatusTone,
   paymentStatusTone,
 } from "@/components/ui/StatusBadge";
-import Image from "next/image";
+import { FallbackImage } from "@/components/FallbackImage";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { formatPrice } from "@hostello/shared";
@@ -434,15 +434,14 @@ export function BookingDetailPage({
 
       <section className="mt-4 grid gap-5 overflow-hidden rounded-xl border border-line bg-surface p-3 md:grid-cols-[minmax(180px,260px)_minmax(0,1fr)]">
         <div className="relative min-h-[170px] overflow-hidden rounded-[10px] bg-brand-soft">
-          {booking.hostel.coverImage ? (
-            <Image
-              alt={booking.hostel.name}
-              className="object-cover"
-              fill
-              sizes="(max-width: 720px) 90vw, 260px"
-              src={booking.hostel.coverImage}
-            />
-          ) : null}
+          <FallbackImage
+            alt={booking.hostel.name}
+            className="object-cover"
+            fallback={null}
+            fill
+            sizes="(max-width: 720px) 90vw, 260px"
+            src={booking.hostel.coverImage}
+          />
         </div>
         <div className="min-w-0 self-center py-1">
           <p className="m-0 mb-1 text-label text-muted">{place}</p>

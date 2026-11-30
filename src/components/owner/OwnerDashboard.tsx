@@ -2,7 +2,7 @@
 
 import { PendingRequestsCallout } from "./PendingRequestsCallout";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
-import Image from "next/image";
+import { FallbackImage } from "@/components/FallbackImage";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -69,15 +69,14 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
   return (
     <li className="flex gap-4 rounded-xl border border-line bg-surface p-3 sm:p-4">
       <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-[10px] bg-surface-muted sm:h-28 sm:w-36">
-        {listing.coverImage ? (
-          <Image
-            alt=""
-            className="object-cover"
-            fill
-            sizes="144px"
-            src={listing.coverImage}
-          />
-        ) : null}
+        <FallbackImage
+          alt=""
+          className="object-cover"
+          fallback={null}
+          fill
+          sizes="144px"
+          src={listing.coverImage}
+        />
       </div>
       <div className="grid min-w-0 flex-1 content-start gap-1">
         <div className="flex flex-wrap items-center gap-2">
