@@ -72,7 +72,7 @@ test("search_results_use_a_two_column_listing_and_map_layout", async ({
   await expect(firstImage).toHaveCSS("transform", "none");
 });
 
-test("search_results_show_an_accessible_fallback_when_a_photo_fails", async ({
+test("search_results_show_a_decorative_fallback_when_a_photo_fails", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -87,12 +87,13 @@ test("search_results_show_an_accessible_fallback_when_a_photo_fails", async ({
   await expect(
     page.getByRole("heading", { name: "Campus Stay 1", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("img", {
-      name: "No photo available for Campus Stay 1",
-      exact: true,
-    }),
-  ).toBeVisible();
+  // Card photos are decorative (the card text names the hostel), so the
+  // placeholder is shown but hidden from assistive technology.
+  const card = page.locator(".search-result-card", { hasText: "Campus Stay 1" }).first();
+  const fallback = card.locator(".hostel-image-fallback");
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveText("Photo unavailable");
+  await expect(fallback).toHaveAttribute("aria-hidden", "true");
 });
 
 test("search_results_keep_the_tailwind_layout_at_desktop_tablet_and_mobile_widths", async ({
