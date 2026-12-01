@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildExactAvailabilityUrl,
+  getMissingSelection,
   parseExactAvailability,
   parseBookingOutcome,
   HostelBookingCard,
@@ -197,6 +198,33 @@ describe("HostelBookingCard", () => {
 
     expect(markup).toContain("PKR 8,500");
     expect(markup).not.toContain("From </span>");
+  });
+
+  it("says why Review booking is disabled and offers no empty Guests field", () => {
+    const markup = renderToStaticMarkup(
+      <HostelDateSelectionProvider>
+        <HostelBookingCard
+          hasCancellationPolicy
+          hostelId="hostel-1"
+          maxStay={null}
+          minStay={1}
+          rooms={[
+            { id: "room-1", name: "Twin room", pricePerMonth: 8500, capacity: 2 },
+          ]}
+        />
+      </HostelDateSelectionProvider>,
+    );
+
+    expect(markup).toContain('aria-describedby="booking-missing-selection"');
+    expect(markup).toContain("Choose a room to continue.");
+    expect(markup).toMatch(/<option[^>]*>Choose a room first<\/option>/);
+  });
+
+  it("names the next missing selection in order", () => {
+    expect(getMissingSelection(false, "", "")).toBe("Choose a room to continue.");
+    expect(getMissingSelection(true, "", "")).toBe("Choose a move-in date to continue.");
+    expect(getMissingSelection(true, "2099-03-10", "")).toBe("Choose a move-out date to continue.");
+    expect(getMissingSelection(true, "2099-03-10", "2099-04-10")).toBeNull();
   });
 
   it("requests exact availability only for a valid whole-month term", () => {

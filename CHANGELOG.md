@@ -2,6 +2,13 @@
 
 Revision history of the HostelLo system design document and repository audits. Entries 1.4 to 3.127 were moved verbatim from `SYSTEM.md` §19 on October 20, 2026; rows 3.127, 3.115 and 3.114 were out of order in the original and are preserved as found. From version 4.0 on, add new entries at the top.
 
+## Unreleased (December 1, 2026)
+
+Remaining Phase 0 UI punch-list fixes.
+
+- **Student profile:** one column with consistent activity rows and a sign-out button.
+- **Hostel detail:** the booking card says which selection is missing and Guests waits for a room; the header lines up with the content; gallery tiles stay distinct when photos fail.
+
 ## Unreleased (November 9, 2026)
 
 Project-health remediation follow-up (G-001, G-005, G-007, G-008–G-011).

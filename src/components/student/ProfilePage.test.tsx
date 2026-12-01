@@ -44,7 +44,7 @@ describe("ProfilePage", () => {
     expect(markup).not.toContain("03001234567");
   });
 
-  it("keeps the membership card footer readable on narrow phones", () => {
+  it("gives every activity row a hint, including reviews", () => {
     const markup = renderToStaticMarkup(
       <ProfilePageContent
         error={null}
@@ -59,24 +59,11 @@ describe("ProfilePage", () => {
         isLoading={false}
       />,
     );
-    // The card is only ~230-300px wide on a phone. "November 2026" plus the
-    // status label wrapped onto two lines each, so the date is a short month,
-    // neither text may wrap, and the footer may drop the status to its own row.
-    const footer = markup.match(
-      /<div class="([^"]*border-t border-white\/10[^"]*)">/,
-    )?.[1];
-    const date = markup.match(
-      /Member since<\/p><p class="([^"]*)">([^<]*)<\/p>/,
-    );
-    const status = markup.match(
-      /<span class="([^"]*)">Not verified<\/span>/,
-    )?.[1];
 
-    expect(date?.[2]).toBe("Nov 2026");
-    expect(date?.[1]).toContain("whitespace-nowrap");
-    expect(status).toContain("whitespace-nowrap");
-    expect(footer).toContain("flex-wrap");
-    expect(markup).not.toContain("November 2026");
+    expect(markup).toContain("Member since");
+    expect(markup).toContain("Nov 2026");
+    expect(markup).toContain("Reviews you have written");
+    expect(markup).toContain(">Sign out</button>");
   });
 
   it("shows a profile retry action after an API error", () => {

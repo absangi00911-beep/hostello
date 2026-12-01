@@ -176,7 +176,7 @@ export function HostelDetailGallery({
           </div>
         </div>
         <div
-          className="hostel-detail-gallery relative mt-[14px] grid h-[min(38vw,432px)] grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))] grid-rows-[repeat(2,minmax(0,1fr))] gap-[5px] overflow-hidden rounded-xl bg-surface-muted [@media(max-width:720px)]:hidden"
+          className="hostel-detail-gallery relative mt-[14px] grid h-[min(38vw,432px)] grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))] grid-rows-[repeat(2,minmax(0,1fr))] gap-[5px] overflow-hidden rounded-xl bg-white [@media(max-width:720px)]:hidden"
           data-photo-count={photoCount}
         >
           {mosaicPhotos.length > 0 ? (
@@ -206,7 +206,7 @@ export function HostelDetailGallery({
           ) : (
             <div
               aria-label="Photos are not available for this hostel yet."
-              className="hostel-detail-photo-fallback col-span-full row-span-full grid place-items-center p-6 text-center text-label text-muted [@media(max-width:720px)]:col-start-1 [@media(max-width:720px)]:row-start-1"
+              className="hostel-detail-photo-fallback col-span-full row-span-full grid place-items-center bg-surface-muted p-6 text-center text-label text-muted [@media(max-width:720px)]:col-start-1 [@media(max-width:720px)]:row-start-1"
               role="img"
             >
               Photos are not available for this hostel yet.

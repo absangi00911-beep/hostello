@@ -199,6 +199,22 @@ function maxGuestsFor(room: BookableRoom | undefined): number {
   return room ? Math.min(4, room.capacity) : 0;
 }
 
+/**
+ * What is still missing before "Review booking" can be used. Other reasons it
+ * can be disabled (stay length, availability, cancellation terms) already have
+ * their own message on the card.
+ */
+export function getMissingSelection(
+  hasRoom: boolean,
+  checkIn: string,
+  checkOut: string,
+): string | null {
+  if (!hasRoom) return "Choose a room to continue.";
+  if (!checkIn) return "Choose a move-in date to continue.";
+  if (!checkOut) return "Choose a move-out date to continue.";
+  return null;
+}
+
 export function HostelBookingCard({
   hostelId,
   minStay,
@@ -273,6 +289,10 @@ export function HostelBookingCard({
       : checkIn && checkOut
           ? "Choose another room"
           : "Choose dates";
+  const missingSelection =
+    hasCancellationPolicy && !bookingOutcome && !submissionUncertain
+      ? getMissingSelection(Boolean(room), checkIn, checkOut)
+      : null;
   const availabilityAlertHref = buildHostelAvailabilityAlertHref({
     hostelId,
     checkIn,
@@ -609,14 +629,19 @@ export function HostelBookingCard({
             <span className="text-label font-[650] text-ink">Guests</span>
             <select
               className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-[9px] py-[7px] text-label text-ink focus-visible:outline-brand"
-              disabled={Boolean(bookingOutcome) || submissionUncertain || showReview}
+              disabled={!room || Boolean(bookingOutcome) || submissionUncertain || showReview}
               onChange={(event) => {
                 setGuests(Number(event.target.value));
                 setShowReview(false);
                 setMessage("");
               }}
-              value={guests}
+              value={room ? guests : ""}
             >
+              {!room && (
+                <option disabled value="">
+                  Choose a room first
+                </option>
+              )}
               {Array.from({ length: maxGuestsFor(room) }, (_, index) => index + 1).map(
                 (count) => (
                   <option key={count} value={count}>
@@ -768,6 +793,7 @@ export function HostelBookingCard({
             </p>
           )}
           <button
+            aria-describedby={missingSelection ? "booking-missing-selection" : undefined}
             className="min-h-11 cursor-pointer rounded-lg border-0 bg-brand text-label font-[650] text-white hover:enabled:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 [@media(max-width:720px)]:hidden"
             disabled={!canBook || isSubmitting || isStartingPayment}
             type="submit"
@@ -778,6 +804,14 @@ export function HostelBookingCard({
                 ? "Request booking"
                 : "Review booking"}
           </button>
+          {missingSelection && (
+            <p
+              className="m-0 text-label font-semibold text-ink [@media(max-width:720px)]:hidden"
+              id="booking-missing-selection"
+            >
+              {missingSelection}
+            </p>
+          )}
           <p className="m-0 text-label leading-[1.5] text-muted">
             You'll pay through Safepay to send your request. The host has 24 hours to confirm. If they decline or don't respond, you're refunded in full.
           </p>

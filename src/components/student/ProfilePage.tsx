@@ -13,6 +13,7 @@ import {
 } from "@/components/icons/HostelloIcons";
 import { AvatarImage } from "@/components/AvatarImage";
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { describeRequestError } from "@/lib/request-errors";
 
@@ -188,146 +189,133 @@ const shortcuts: { label: string; hint: string; href: string; icon: HostelloIcon
     },
   ];
 
-const cardStatus: Record<VerificationStatus, string> = {
-  NONE: "Not verified",
-  PENDING: "In review",
-  APPROVED: "Verified",
-  REJECTED: "Not verified",
-};
+const cardClassName = "rounded-xl border border-line bg-surface";
 
-const HERO_SHELL =
-  "overflow-hidden rounded-xl border border-line bg-surface lg:grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]";
-
-function StudentCard({ profile }: { profile: StudentProfile }) {
-  const status = profile.verificationStatus ?? "NONE";
-
+function ProfileIdentity({ profile }: { profile: StudentProfile }) {
   return (
-    <section
-      aria-label="Profile summary"
-      className="relative flex min-h-[236px] w-full max-w-[420px] flex-col justify-between gap-5 overflow-hidden rounded-xl bg-ink p-5 pt-8 text-white md:p-6 md:pt-9"
-    >
-      <span
-        aria-hidden="true"
-        className="absolute left-1/2 top-3 h-1.5 w-14 -translate-x-1/2 rounded-full bg-surface-muted"
-      />
-      <div className="flex items-center justify-between text-label">
-        <span className="font-semibold tracking-[-0.01em]">Hostello</span>
-        <span className="text-white/60">Student</span>
-      </div>
-
+    <section aria-label="Profile summary" className={`${cardClassName} p-5`}>
       <div className="flex items-center gap-4">
         <AvatarImage
           alt=""
-          className="h-[88px] w-[72px] flex-none rounded-lg object-cover ring-1 ring-white/10 sm:h-[104px] sm:w-[88px]"
+          className="size-16 flex-none rounded-full object-cover"
           fallback={
             <span
               aria-hidden="true"
-              className="grid h-[88px] w-[72px] flex-none place-items-center rounded-lg bg-white text-headline font-bold text-ink sm:h-[104px] sm:w-[88px] sm:text-display"
+              className="grid size-16 flex-none place-items-center rounded-full bg-brand-soft text-title font-bold text-brand-dark"
             >
               {initials(profile.name)}
             </span>
           }
-          height={104}
+          height={64}
           src={profile.avatar}
-          width={88}
+          width={64}
         />
         <div className="min-w-0">
-          <h2 className="line-clamp-2 break-words text-headline font-semibold leading-[1.15] tracking-[-0.02em]">
+          <h2 className="m-0 break-words text-title font-semibold text-ink">
             {profile.name}
           </h2>
           {profile.city ? (
-            <p className="mt-1 flex items-center gap-1.5 text-body text-white/70">
-              <MapPin aria-hidden="true" className="flex-none" size={15} />
+            <p className="m-0 mt-0.5 flex items-center gap-1.5 text-label text-muted">
+              <MapPin aria-hidden="true" className="flex-none" size={14} />
               {profile.city}
+            </p>
+          ) : null}
+          <p className="m-0 mt-0.5 text-label text-muted">
+            Member since{" "}
+            {memberSinceFormatter.format(new Date(profile.createdAt))}
+          </p>
+          {profile.verificationStatus === "APPROVED" ? (
+            <p className="m-0 mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-brand-soft px-2 py-0.5 text-meta font-semibold text-brand-dark">
+              <ShieldCheck aria-hidden="true" size={13} />
+              Verified student
             </p>
           ) : null}
         </div>
       </div>
-
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-t border-white/10 pt-3.5">
-        <div>
-          <p className="text-meta text-white/50">Member since</p>
-          <p className="whitespace-nowrap text-body font-medium">
-            {memberSinceFormatter.format(new Date(profile.createdAt))}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span className="whitespace-nowrap text-label font-medium text-white/85">
-            {cardStatus[status]}
-          </span>
-          {status === "APPROVED" ? (
-            <span
-              aria-label="Verified student"
-              className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink"
-              role="img"
-            >
-              <ShieldCheck aria-hidden="true" size={20} strokeWidth={2} />
-            </span>
-          ) : (
-            <span
-              aria-hidden="true"
-              className="grid h-10 w-10 place-items-center rounded-full border border-dashed border-white/40 text-white/60"
-            >
-              {status === "PENDING" ? <Clock size={18} /> : null}
-            </span>
-          )}
-        </div>
-      </div>
+      {profile.bio ? (
+        <p className="m-0 mt-4 text-body leading-[1.55] text-ink">
+          {profile.bio}
+        </p>
+      ) : null}
     </section>
   );
 }
 
-function LedgerRow({
+function ActivityRow({
   count,
   hint,
   href,
   label,
 }: {
   count: number;
-  hint?: string;
+  hint: string;
   href?: string;
   label: string;
 }) {
   const content = (
     <>
-      <strong className="text-display font-semibold leading-none tracking-[-0.04em] tabular-nums text-ink md:text-display">
+      <span className="min-w-0 flex-1">
+        <span className="block text-body font-semibold text-ink">{label}</span>
+        <span className="block text-label text-muted">{hint}</span>
+      </span>
+      <strong className="text-title font-semibold tabular-nums text-ink">
         {count}
       </strong>
-      <span className="min-w-0">
-        <span className="block text-body font-semibold text-ink">
-          {label}
-        </span>
-        {hint ? (
-          <span className="mt-0.5 block text-label text-muted">{hint}</span>
-        ) : null}
+      {/* Rows without a destination keep the chevron's space so counts align. */}
+      <span aria-hidden="true" className="w-[18px] flex-none text-muted">
+        {href ? <ChevronRight size={18} /> : null}
       </span>
-      {href ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="flex-none text-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-          size={18}
-        />
-      ) : (
-        <span />
-      )}
     </>
   );
-  const layout =
-    "grid grid-cols-[minmax(3.5rem,auto)_minmax(0,1fr)_auto] items-center gap-x-4 py-5";
+  const layout = "flex min-h-16 items-center gap-4 px-5 py-3";
 
   return (
     <li>
       {href ? (
         <Link
-          className={`group -mx-3 rounded-xl px-3 ${layout} hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
+          className={`${layout} hover:bg-surface-muted focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-brand!`}
           href={href}
         >
           {content}
         </Link>
       ) : (
-        <div className={`-mx-3 px-3 ${layout}`}>{content}</div>
+        <div className={layout}>{content}</div>
       )}
     </li>
+  );
+}
+
+function SignOutButton() {
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    setFailed(false);
+    try {
+      await signOut({ redirectTo: "/" });
+    } catch {
+      setFailed(true);
+      setIsSigningOut(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-2">
+      {failed ? (
+        <p className="m-0 text-label text-danger" role="alert">
+          We couldn&apos;t sign you out. Please try again.
+        </p>
+      ) : null}
+      <button
+        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-white px-4 text-label font-semibold text-ink btn-secondary disabled:cursor-wait disabled:opacity-60"
+        disabled={isSigningOut}
+        onClick={() => void handleSignOut()}
+        type="button"
+      >
+        {isSigningOut ? "Signing out…" : "Sign out"}
+      </button>
+    </div>
   );
 }
 
@@ -335,18 +323,10 @@ function ProfileSkeleton() {
   return (
     <section aria-busy="true" role="status">
       <p className="sr-only">Loading profile...</p>
-      <div
-        aria-hidden="true"
-        className={`${HERO_SHELL} motion-safe:animate-pulse`}
-      >
-        <div className="bg-surface-muted p-6 md:p-8">
-          <div className="h-[236px] max-w-[420px] rounded-xl bg-line" />
-        </div>
-        <div className="grid content-start gap-4 p-6 md:p-8">
-          {[0, 1, 2].map((key) => (
-            <div className="h-16 rounded-xl bg-surface-muted" key={key} />
-          ))}
-        </div>
+      <div aria-hidden="true" className="grid gap-4 motion-safe:animate-pulse">
+        {["h-28", "h-24", "h-48"].map((height) => (
+          <div className={`${cardClassName} ${height}`} key={height} />
+        ))}
       </div>
     </section>
   );
@@ -358,104 +338,89 @@ function ProfileDetails({ profile }: { profile: StudentProfile }) {
   const { bookings, favorites, reviews } = profile.counts;
 
   return (
-    <>
-      <div className={HERO_SHELL}>
-        <div className="grid content-start gap-6 bg-surface-muted p-6 md:p-8">
-          <StudentCard profile={profile} />
-          {profile.bio ? (
-            <p className="m-0 max-w-[420px] text-body leading-[1.55] text-ink">
-              {profile.bio}
+    <div className="grid gap-4">
+      <ProfileIdentity profile={profile} />
+
+      <section
+        aria-label="Student verification"
+        className={`${cardClassName} flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center sm:gap-6`}
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={`grid h-10 w-10 flex-none place-items-center rounded-full ${verification.tone}`}
+          >
+            <VerificationIcon size={20} strokeWidth={1.9} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="m-0 text-body font-semibold text-ink">
+              {verification.title}
+            </h2>
+            <p className="mt-0.5 m-0 text-label text-muted">
+              {verification.body}
             </p>
-          ) : null}
-          <section
-            aria-label="Student verification"
-            className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center sm:gap-6"
-          >
-            <div className="flex min-w-0 items-start gap-3">
-              <span
-                aria-hidden="true"
-                className={`grid h-10 w-10 flex-none place-items-center rounded-full ${verification.tone}`}
+          </div>
+        </div>
+        <Link
+          className="inline-flex min-h-11 flex-none items-center justify-center rounded-lg border border-line bg-white px-4 text-label font-semibold text-ink btn-secondary"
+          href="/profile/verification"
+        >
+          {verification.action}
+        </Link>
+      </section>
+
+      <section aria-label="Your activity" className={`${cardClassName} overflow-hidden`}>
+        <ul className="m-0 list-none divide-y divide-line p-0">
+          <ActivityRow
+            count={bookings}
+            hint={bookings ? "See your trips" : "Find your first hostel"}
+            href={bookings ? "/trips" : "/search"}
+            label="Bookings"
+          />
+          <ActivityRow
+            count={favorites}
+            hint={favorites ? "See your wishlists" : "Save hostels as you browse"}
+            href={favorites ? "/wishlists" : "/search"}
+            label="Saved hostels"
+          />
+          <ActivityRow count={reviews} hint="Reviews you have written" label="Reviews" />
+        </ul>
+      </section>
+
+      <nav
+        aria-label="Account shortcuts"
+        className={`${cardClassName} overflow-hidden`}
+      >
+        <ul className="m-0 grid list-none divide-y divide-line p-0">
+          {shortcuts.map(({ label, hint, href, icon: Icon }) => (
+            <li key={href}>
+              <Link
+                className="flex min-h-16 items-center gap-4 px-5 py-3 hover:bg-surface-muted focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-brand!"
+                href={href}
               >
-                <VerificationIcon size={20} strokeWidth={1.9} />
-              </span>
-              <div className="min-w-0">
-                <h2 className="m-0 text-body font-semibold text-ink">
-                  {verification.title}
-                </h2>
-                <p className="mt-0.5 m-0 text-body text-muted">
-                  {verification.body}
-                </p>
-              </div>
-            </div>
-            <Link
-              className="inline-flex min-h-11 flex-none items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 font-semibold text-ink btn-secondary"
-              href="/profile/verification"
-            >
-              {verification.action}
-            </Link>
-          </section>
-        </div>
+                <span
+                  aria-hidden="true"
+                  className="grid h-10 w-10 flex-none place-items-center rounded-full bg-surface-muted text-ink"
+                >
+                  <Icon size={19} strokeWidth={1.9} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{label}</span>
+                  <span className="block text-label text-muted">{hint}</span>
+                </span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="flex-none text-muted"
+                  size={18}
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-        <div className="p-6 md:p-8">
-          <section aria-label="Your activity">
-            <ul className="m-0 list-none divide-y divide-line p-0">
-              <LedgerRow
-                count={bookings}
-                hint={bookings ? "See your trips" : "Find your first hostel"}
-                href={bookings ? "/trips" : "/search"}
-                label="Bookings"
-              />
-              <LedgerRow
-                count={favorites}
-                hint={
-                  favorites ? "See your wishlists" : "Save hostels as you browse"
-                }
-                href={favorites ? "/wishlists" : "/search"}
-                label="Saved hostels"
-              />
-              <LedgerRow count={reviews} label="Reviews" />
-            </ul>
-          </section>
-
-          <nav
-            aria-label="Account shortcuts"
-            className="mt-2 border-t border-line pt-3"
-          >
-            <ul className="-mx-3 grid list-none p-0">
-              {shortcuts.map(({ label, hint, href, icon: Icon }) => (
-                <li key={href}>
-                  <Link
-                    className="flex min-h-14 items-center gap-4 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-surface-muted"
-                    href={href}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="grid h-10 w-10 flex-none place-items-center rounded-full bg-surface-muted text-ink"
-                    >
-                      <Icon size={19} strokeWidth={1.9} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-ink">
-                        {label}
-                      </span>
-                      <span className="block text-label text-muted">
-                        {hint}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      aria-hidden="true"
-                      className="flex-none text-muted"
-                      size={18}
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-      </div>
-
-    </>
+      <SignOutButton />
+    </div>
   );
 }
 
@@ -485,10 +450,10 @@ export function ProfilePageContent({
   return (
     <main
       id="main-content"
-      className="min-h-dvh bg-canvas pt-8 pb-28 md:py-14"
+      className="flex-1 bg-canvas pt-8 pb-28 md:py-14"
     >
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]">
-        <header className="mb-6 md:mb-8">
+      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)]">
+        <header className="mb-6">
           <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
             Profile
           </h1>
