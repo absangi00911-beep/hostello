@@ -52,7 +52,7 @@ export function AdminBookingDetailContent({
           Admin console
         </Link>
       </div>
-      <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
+      <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
         Booking detail
       </h1>
       {isLoading ? (

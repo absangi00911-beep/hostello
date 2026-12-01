@@ -118,13 +118,13 @@ export function AdminBookingsContent({
   return (
     <main id="main-content" className="grid w-full max-w-5xl gap-5 pb-16 pt-8 md:pt-10">
       <Link
-        className="text-label font-semibold text-brand hover:underline"
+        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
         href="/admin"
       >
         ← Back to admin console
       </Link>
       <header>
-        <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
+        <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
           Bookings
         </h1>
         <p className="mb-0 mt-2 text-body text-muted">

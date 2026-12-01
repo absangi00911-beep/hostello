@@ -58,7 +58,7 @@ export default async function EditListingRoute({
         >
           ← Back to dashboard
         </Link>
-        <h1 className="mb-0 mt-3 text-display font-semibold tracking-[-0.035em] text-ink">
+        <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
           Edit listing
         </h1>
         <p className="mb-6 mt-2 text-body text-muted">

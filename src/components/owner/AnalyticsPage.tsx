@@ -228,7 +228,7 @@ export function AnalyticsPageContent({
     <main id="main-content" className="min-h-dvh bg-canvas py-12 md:py-16">
       <div className="w-full max-w-5xl">
         <header className="mb-8 md:mb-10">
-          <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
+          <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
             Analytics
           </h1>
           <p className="mt-2 m-0 text-body text-muted">

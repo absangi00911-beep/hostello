@@ -495,7 +495,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
               ? "Save and submit for review"
               : "Submit for review"}
         </button>
-        <Link className="text-label font-semibold text-brand hover:underline" href="/owner">
+        <Link className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline" href="/owner">
           Cancel
         </Link>
       </div>

@@ -45,6 +45,8 @@
   --color-control-border: var(--control-border);
   --text-display: var(--font-size-display);
   --text-display--line-height: 1.1;
+  --text-page-title: var(--font-size-page-title);
+  --text-page-title--line-height: 1.15;
   --text-headline: var(--font-size-headline);
   --text-headline--line-height: 1.25;
   --text-title: var(--font-size-title);
@@ -76,6 +78,7 @@
   --warn-soft: #fbf4e6;
   --control-border: #7d8ba1;
   --font-size-display: clamp(1.875rem, 4vw, 3rem);
+  --font-size-page-title: clamp(1.75rem, 3vw, 2.25rem);
   --font-size-headline: 1.5rem;
   --font-size-title: 1.125rem;
   --font-size-body: 1rem;

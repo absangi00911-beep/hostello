@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClassName } from "@/components/ui/buttonStyles";
 import { PendingRequestsCallout } from "./PendingRequestsCallout";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import { FallbackImage } from "@/components/FallbackImage";
@@ -97,10 +98,10 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
             : ""}
         </p>
         <StatusNote status={listing.status} />
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           {listing.status !== "SUSPENDED" ? (
             <Link
-              className="text-label font-semibold text-brand hover:underline"
+              className={buttonClassName("secondary")}
               href={`/owner/listings/${encodeURIComponent(listing.id)}/edit`}
             >
               Edit
@@ -108,7 +109,7 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
           ) : null}
           {listing.status !== "SUSPENDED" ? (
             <Link
-              className="text-label font-semibold text-brand hover:underline"
+              className={buttonClassName("link")}
               href={`/owner/listings/${encodeURIComponent(listing.id)}/blocked-dates`}
             >
               Blocked dates
@@ -116,7 +117,7 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
           ) : null}
           {listing.status === "ACTIVE" ? (
             <Link
-              className="text-label font-semibold text-brand hover:underline"
+              className={buttonClassName("link")}
               href={`/hostels/${encodeURIComponent(listing.slug)}`}
             >
               View public listing
@@ -160,7 +161,7 @@ export function OwnerDashboardContent({
   return (
     <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
       <header className="mb-6">
-        <h1 className="m-0 text-display font-semibold tracking-[-0.035em] text-ink">
+        <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
           Host dashboard
         </h1>
         <p className="mb-0 mt-2 text-body text-muted">
