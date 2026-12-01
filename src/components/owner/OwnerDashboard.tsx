@@ -68,53 +68,59 @@ function StatusNote({ status }: { status: ListingStatus }) {
 function ListingCard({ listing }: { listing: OwnerListing }) {
   const location = [listing.area, listing.city].filter(Boolean).join(", ");
   return (
-    <li className="flex gap-4 rounded-xl border border-line bg-surface p-3 sm:p-4">
-      <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-[10px] bg-surface-muted sm:h-28 sm:w-36">
+    <li className="grid grid-cols-[4rem_minmax(0,1fr)] content-start items-start gap-x-3 gap-y-2 rounded-xl border border-line bg-surface p-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-4 sm:p-4">
+      <div className="relative h-16 w-16 overflow-hidden rounded-[10px] bg-surface-muted sm:row-span-3 sm:h-28 sm:w-36">
         <FallbackImage
           alt=""
           className="object-cover"
           fallback={null}
           fill
-          sizes="144px"
+          sizes="(max-width: 639px) 64px, 144px"
           src={listing.coverImage}
         />
       </div>
-      <div className="grid min-w-0 flex-1 content-start gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="m-0 min-w-0 text-body font-semibold text-ink">
-            {listing.name}
-          </h3>
+      <div className="grid min-w-0 content-start gap-1">
+        <h3 className="m-0 min-w-0 text-body font-semibold text-ink">
+          {listing.name}
+        </h3>
+        <p className="m-0 text-label text-muted">{location}</p>
+      </div>
+      <div className="col-span-2 grid min-w-0 gap-1 sm:col-span-1 sm:col-start-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink">
+          <strong className="whitespace-nowrap font-semibold">
+            {currencyFormatter.format(listing.pricePerMonth)} / month
+          </strong>
+          <span className="whitespace-nowrap">
+            {listing.rooms} {listing.rooms === 1 ? "room" : "rooms"}
+          </span>
+          <span className="whitespace-nowrap">
+            {listing.capacity} {listing.capacity === 1 ? "bed" : "beds"}
+          </span>
+          {listing.reviewCount > 0 ? (
+            <span className="whitespace-nowrap">
+              {`★ ${listing.rating.toFixed(1)} (${listing.reviewCount})`}
+            </span>
+          ) : null}
           <StatusBadge tone={listingStatusTone[listing.status]}>
             {getListingStatusLabel(listing.status)}
           </StatusBadge>
         </div>
-        <p className="m-0 text-label text-muted">{location}</p>
-        <p className="m-0 text-label text-ink">
-          {currencyFormatter.format(listing.pricePerMonth)} / month ·{" "}
-          {listing.rooms} {listing.rooms === 1 ? "room" : "rooms"} ·{" "}
-          {listing.capacity} {listing.capacity === 1 ? "bed" : "beds"}
-          {listing.reviewCount > 0
-            ? ` · ★ ${listing.rating.toFixed(1)} (${listing.reviewCount})`
-            : ""}
-        </p>
         <StatusNote status={listing.status} />
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {listing.status !== "SUSPENDED" ? (
-            <Link
-              className={buttonClassName("secondary")}
-              href={`/owner/listings/${encodeURIComponent(listing.id)}/edit`}
-            >
-              Edit
-            </Link>
-          ) : null}
-          {listing.status !== "SUSPENDED" ? (
-            <Link
-              className={buttonClassName("link")}
-              href={`/owner/listings/${encodeURIComponent(listing.id)}/blocked-dates`}
-            >
-              Blocked dates
-            </Link>
-          ) : null}
+      </div>
+      {listing.status !== "SUSPENDED" ? (
+        <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1 sm:col-start-2">
+          <Link
+            className={buttonClassName("secondary")}
+            href={`/owner/listings/${encodeURIComponent(listing.id)}/edit`}
+          >
+            Edit
+          </Link>
+          <Link
+            className={buttonClassName("link")}
+            href={`/owner/listings/${encodeURIComponent(listing.id)}/blocked-dates`}
+          >
+            Blocked dates
+          </Link>
           {listing.status === "ACTIVE" ? (
             <Link
               className={buttonClassName("link")}
@@ -124,7 +130,7 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
             </Link>
           ) : null}
         </div>
-      </div>
+      ) : null}
     </li>
   );
 }

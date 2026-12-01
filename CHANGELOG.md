@@ -8,6 +8,7 @@ Remaining Phase 0 UI punch-list fixes.
 
 - **Student profile:** one column with consistent activity rows and a sign-out button.
 - **Hostel detail:** the booking card says which selection is missing and Guests waits for a room; the header lines up with the content; gallery tiles stay distinct when photos fail.
+- **Owner:** "Add a listing" left the workspace navigation in favour of the dashboard button; listing cards use a mobile-first layout; analytics shows tiles in two columns on phones and hides the monthly table when there is no activity; the listing form has larger choices and a sticky submit bar.
 
 ## Unreleased (November 9, 2026)
 

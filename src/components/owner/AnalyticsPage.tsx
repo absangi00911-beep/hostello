@@ -121,19 +121,19 @@ function MetricsCard({
 }) {
   return (
     <article
-      className={`rounded-xl border border-line bg-surface p-5 ${className}`}
+      className={`rounded-xl border border-line bg-surface p-4 sm:p-5 ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-label font-medium text-muted">{label}</span>
-          <span className="mt-2 text-headline font-bold leading-tight tabular-nums text-ink">
+          <span className="mt-1 break-words text-title font-bold leading-tight tabular-nums text-ink sm:text-headline">
             {value}
           </span>
           {trend && (
             <span className="mt-2 text-label text-brand">{trend}</span>
           )}
         </div>
-        <div aria-hidden="true" className="flex-none rounded-lg bg-brand-soft p-2.5">
+        <div aria-hidden="true" className="hidden flex-none rounded-lg bg-brand-soft p-2.5 sm:block lg:hidden xl:block">
           <Icon className="h-5 w-5 text-brand-dark" />
         </div>
       </div>
@@ -165,50 +165,52 @@ function MonthlyChart({
           ? "Bookings and revenue for each of the last months. Bar length compares bookings with your busiest month."
           : "No bookings or revenue in this period yet."}
       </p>
-      <table className="mt-4 w-full border-collapse text-left text-label">
-        <caption className="sr-only">
-          Bookings and revenue by month
-        </caption>
-        <thead>
-          <tr className="border-b border-line text-muted">
-            <th className="py-2 pr-3 font-semibold" scope="col">
-              Month
-            </th>
-            <th className="px-3 py-2 text-right font-semibold" scope="col">
-              Bookings
-            </th>
-            <th className="px-3 py-2 text-right font-semibold" scope="col">
-              Revenue
-            </th>
-            <th className="hidden w-[35%] py-2 pl-3 sm:table-cell" scope="col">
-              <span className="sr-only">Bookings compared with busiest month</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((month) => (
-            <tr className="border-b border-line last:border-b-0" key={month.key}>
-              <th className="py-3 pr-3 font-medium text-ink" scope="row">
-                {month.label}
+      {hasActivity ? (
+        <table className="mt-4 w-full border-collapse text-left text-label">
+          <caption className="sr-only">
+            Bookings and revenue by month
+          </caption>
+          <thead>
+            <tr className="border-b border-line text-muted">
+              <th className="py-2 pr-3 font-semibold" scope="col">
+                Month
               </th>
-              <td className="px-3 py-3 text-right tabular-nums text-ink">
-                {numberFormatter.format(month.bookings)}
-              </td>
-              <td className="px-3 py-3 text-right tabular-nums text-ink">
-                {currencyFormatter.format(month.revenue)}
-              </td>
-              <td aria-hidden="true" className="hidden py-3 pl-3 sm:table-cell">
-                <div className="relative h-2 rounded-full bg-surface-muted">
-                  <div
-                    className="absolute left-0 top-0 h-2 rounded-full bg-brand transition-all duration-500 ease-out motion-reduce:transition-none"
-                    style={{ width: `${(month.bookings / maxBookings) * 100}%` }}
-                  />
-                </div>
-              </td>
+              <th className="px-3 py-2 text-right font-semibold" scope="col">
+                Bookings
+              </th>
+              <th className="px-3 py-2 text-right font-semibold" scope="col">
+                Revenue
+              </th>
+              <th className="hidden w-[35%] py-2 pl-3 sm:table-cell" scope="col">
+                <span className="sr-only">Bookings compared with busiest month</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((month) => (
+              <tr className="border-b border-line last:border-b-0" key={month.key}>
+                <th className="py-3 pr-3 font-medium text-ink" scope="row">
+                  {month.label}
+                </th>
+                <td className="px-3 py-3 text-right tabular-nums text-ink">
+                  {numberFormatter.format(month.bookings)}
+                </td>
+                <td className="px-3 py-3 text-right tabular-nums text-ink">
+                  {currencyFormatter.format(month.revenue)}
+                </td>
+                <td aria-hidden="true" className="hidden py-3 pl-3 sm:table-cell">
+                  <div className="relative h-2 rounded-full bg-surface-muted">
+                    <div
+                      className="absolute left-0 top-0 h-2 rounded-full bg-brand transition-all duration-500 ease-out motion-reduce:transition-none"
+                      style={{ width: `${(month.bookings / maxBookings) * 100}%` }}
+                    />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
     </section>
   );
 }
@@ -225,7 +227,7 @@ export function AnalyticsPageContent({
   onRetry: () => void;
 }) {
   return (
-    <main id="main-content" className="min-h-dvh bg-canvas py-12 md:py-16">
+    <main id="main-content" className="min-h-dvh bg-canvas pb-16 pt-8 md:pt-10">
       <div className="w-full max-w-5xl">
         <header className="mb-8 md:mb-10">
           <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
@@ -250,7 +252,7 @@ export function AnalyticsPageContent({
           <>
             <section
               aria-label="Key metrics"
-              className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+              className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3"
             >
               <MetricsCard
                 icon={Eye}
@@ -276,7 +278,7 @@ export function AnalyticsPageContent({
                 icon={Banknote}
                 label="Total Revenue"
                 value={currencyFormatter.format(analytics.totalRevenue)}
-                className="md:col-span-2 lg:col-span-1"
+                className="col-span-2"
               />
             </section>
 

@@ -89,6 +89,7 @@ describe("AnalyticsPageContent", () => {
     );
 
     expect(markup).toContain("No bookings or revenue in this period yet.");
+    expect(markup).not.toContain("<table");
   });
 
   it("disables monthly-bar transition for reduced-motion users", () => {

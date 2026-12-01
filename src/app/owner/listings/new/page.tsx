@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { ListingForm } from "@/components/owner/ListingForm";
@@ -22,7 +23,7 @@ export default async function NewListingRoute() {
 
   return (
     <WorkspaceShell
-      activeHref="/owner/listings/new"
+      activeHref="/owner"
       navigation={OWNER_WORKSPACE_NAVIGATION}
       header={
         <OwnerPageHeader
@@ -36,7 +37,13 @@ export default async function NewListingRoute() {
       }
     >
       <main id="main-content" className="w-full max-w-3xl pb-20 pt-8 md:pt-10">
-        <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
+        <Link
+          className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
+          href="/owner"
+        >
+          ← Back to dashboard
+        </Link>
+        <h1 className="mb-0 mt-1 text-page-title font-semibold tracking-[-0.03em] text-ink">
           Add a listing
         </h1>
         <p className="mb-6 mt-2 text-body text-muted">

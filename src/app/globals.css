@@ -105,6 +105,18 @@ html {
   }
 }
 
+/* A pinned form action bar must not cover the field that has keyboard focus (WCAG 2.4.11). */
+html:has(.sticky-form-actions) {
+  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* The edit form's two actions wrap onto a second row on narrow phones. */
+@media (max-width: 400px) {
+  html:has(.sticky-form-actions) {
+    scroll-padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+}
+
 body {
   margin: 0;
   font-family:

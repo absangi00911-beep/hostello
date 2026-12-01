@@ -45,6 +45,11 @@ const AMENITY_CATEGORIES: ReadonlyArray<{
   { id: "comfort", label: "Comfort" },
 ];
 
+/** A radio or checkbox drawn as a tappable chip: the whole 44px label toggles it. */
+const choiceClassName =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-body text-ink has-[:checked]:border-brand has-[:checked]:bg-brand-soft";
+const choiceInputClassName = "size-5 shrink-0 accent-brand";
+
 function readErrorMessage(payload: unknown, fallback: string): string {
   return typeof payload === "object" &&
     payload !== null &&
@@ -198,7 +203,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
     <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
       <nav
         aria-label="Listing form sections"
-        className="flex flex-wrap gap-2"
+        className="flex gap-2 overflow-x-auto p-1 [scrollbar-width:thin]"
       >
         {[
           ["Basics", "listing-basics"],
@@ -209,7 +214,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
           ["Cancellation", "listing-cancellation"],
         ].map(([label, id]) => (
           <a
-            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-3 text-label font-semibold text-ink hover:bg-surface-muted"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-label font-semibold text-ink hover:bg-surface-muted focus-visible:outline-offset-[-2px]!"
             href={`#${id}`}
             key={id}
           >
@@ -280,10 +285,11 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
           <legend className="mb-1 p-0 text-label font-semibold text-ink">
             Who is it for?
           </legend>
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-2">
             {GENDER_OPTIONS.map(({ value, label }) => (
-              <label className="inline-flex items-center gap-2 text-body text-ink" key={value}>
+              <label className={choiceClassName} key={value}>
                 <input
+                  className={choiceInputClassName}
                   checked={values.gender === value}
                   name="gender"
                   onChange={() => set("gender", value)}
@@ -361,14 +367,12 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
               <p className="m-0 text-label font-semibold uppercase tracking-wide text-muted">
                 {category.label}
               </p>
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <div className="flex flex-wrap gap-2">
                 {AMENITY_OPTIONS.filter((amenity) => amenity.category === category.id).map(
                   (amenity) => (
-                    <label
-                      className="inline-flex items-center gap-2 text-body text-ink"
-                      key={amenity.id}
-                    >
+                    <label className={choiceClassName} key={amenity.id}>
                       <input
+                        className={choiceInputClassName}
                         checked={values.amenities.includes(amenity.id)}
                         onChange={() => toggleAmenity(amenity.id)}
                         type="checkbox"
@@ -462,7 +466,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
               >
                 <input
                   checked={values.cancellationPolicy === policy}
-                  className="mt-1"
+                  className={`mt-0.5 ${choiceInputClassName}`}
                   name="cancellationPolicy"
                   onChange={() => set("cancellationPolicy", policy)}
                   type="radio"
@@ -485,7 +489,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
         </fieldset>
       </FormSection>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="sticky-form-actions sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-4 border-t border-line bg-canvas px-1 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <button className={primaryButtonClassName} disabled={isSubmitting} type="submit">
           {isSubmitting
             ? isEdit
