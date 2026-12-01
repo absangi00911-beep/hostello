@@ -97,6 +97,21 @@ const dateFormatter = new Intl.DateTimeFormat("en-PK", {
   year: "numeric",
 });
 
+/**
+ * "Budget PKR 8,000/month · Move-in 20 Dec 2026" for a post, or null when it has
+ * neither, so the page doesn't draw an empty line. Used for every post on the
+ * page, including your own, so you can see what you published.
+ */
+export function describePostDetails(
+  post: Pick<RoommatePost, "budget" | "moveIn">,
+): string | null {
+  const parts = [
+    post.budget !== null ? `Budget ${formatPrice(post.budget)}/month` : null,
+    post.moveIn ? `Move-in ${dateFormatter.format(new Date(post.moveIn))}` : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 const inputClassName =
   "min-h-[44px] w-full rounded-[8px] border border-muted bg-white px-3 text-body text-ink focus-visible:border-brand! focus-visible:outline-brand!";
 const buttonClassName =
@@ -353,6 +368,11 @@ export function RoommatesPage({
             {ownPost ? (
               <div className="mb-4 rounded-[10px] bg-surface-muted p-3">
                 <p className="m-0 text-ink">{ownPost.bio}</p>
+                {describePostDetails(ownPost) ? (
+                  <p className="mb-0 mt-2 text-label text-muted">
+                    {describePostDetails(ownPost)}
+                  </p>
+                ) : null}
                 <p className="mb-0 mt-2 text-label text-muted">
                   Expires {dateFormatter.format(new Date(ownPost.expiresAt))}
                 </p>
@@ -487,15 +507,11 @@ export function RoommatesPage({
                     ) : null}
                   </p>
                   <p className="mb-0 mt-2 text-ink">{post.bio}</p>
-                  <p className="mb-0 mt-2 text-label text-muted">
-                    {post.budget !== null
-                      ? `Budget ${formatPrice(post.budget)}/month`
-                      : null}
-                    {post.budget !== null && post.moveIn ? " · " : null}
-                    {post.moveIn
-                      ? `Move-in ${dateFormatter.format(new Date(post.moveIn))}`
-                      : null}
-                  </p>
+                  {describePostDetails(post) ? (
+                    <p className="mb-0 mt-2 text-label text-muted">
+                      {describePostDetails(post)}
+                    </p>
+                  ) : null}
 
                   {reportingId === post.id ? (
                     <form

@@ -1,7 +1,9 @@
+import { formatPrice } from "@hostello/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   RoommatesPage,
+  describePostDetails,
   parsePosts,
   validatePostInput,
   validateReportReason,
@@ -39,6 +41,27 @@ describe("parsePosts", () => {
     expect(parsePosts(null)).toBeNull();
     expect(parsePosts({ data: "x" })).toBeNull();
     expect(parsePosts({ data: [{ ...post, user: null }] })).toBeNull();
+  });
+});
+
+describe("describePostDetails", () => {
+  it("joins the budget and move-in date", () => {
+    expect(describePostDetails({ budget: 12000, moveIn: "2026-12-01T00:00:00.000Z" })).toBe(
+      `Budget ${formatPrice(12000)}/month · Move-in 1 Dec 2026`,
+    );
+  });
+
+  it("shows whichever of the two the student filled in", () => {
+    expect(describePostDetails({ budget: 9000, moveIn: null })).toBe(
+      `Budget ${formatPrice(9000)}/month`,
+    );
+    expect(describePostDetails({ budget: null, moveIn: "2027-01-10T00:00:00.000Z" })).toBe(
+      "Move-in 10 Jan 2027",
+    );
+  });
+
+  it("returns null when neither is set, so no empty line is drawn", () => {
+    expect(describePostDetails({ budget: null, moveIn: null })).toBeNull();
   });
 });
 
