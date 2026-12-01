@@ -231,7 +231,9 @@ describe("WishlistsPage", () => {
       /<a[^>]*href="\/hostels\/gulberg-student-stay"[^>]*>[\s\S]*?<\/a>/,
     )?.[0];
 
-    expect(link).toContain('aria-labelledby="wishlist-hostel-title-hostel-1"');
+    // No explicit label: the link is named from its visible text, so the name
+    // always contains what sighted users read (WCAG 2.5.3).
+    expect(link).not.toContain("aria-labelledby");
     expect(link).toContain('id="wishlist-hostel-title-hostel-1"');
     expect(link).toContain("Gulberg Student Stay");
     expect(link).not.toContain(

@@ -208,13 +208,12 @@ export function WishlistsPageContent({
                     key={hostel.id}
                   >
                     <Link
-                      aria-labelledby={`wishlist-hostel-title-${hostel.id}`}
                       className="hostel-card-link group block min-w-0 text-inherit"
                       href={`/hostels/${hostel.slug}`}
                     >
                       <div className="hostel-card-image relative aspect-[1.18] overflow-hidden bg-brand-soft">
                         <HostelCardImage
-                          alt={hostel.name}
+                          alt=""
                           className={hostelCardImageClassName}
                           sizes="(max-width: 720px) 90vw, (max-width: 1100px) 45vw, 25vw"
                           src={image}

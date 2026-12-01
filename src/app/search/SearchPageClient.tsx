@@ -137,13 +137,12 @@ function HostelCard({
   return (
     <div className="hostel-card @container/hostel-card relative min-w-0">
       <Link
-        aria-labelledby={`search-hostel-title-${hostel.id}`}
         className="search-result-card hostel-card-link group block min-w-0 rounded-xl text-inherit"
         href={`/hostels/${hostel.id}`}
       >
         <div className="search-result-image relative aspect-[1.28] overflow-hidden rounded-xl bg-surface-muted [@media(max-width:520px)]:aspect-[1.35]">
           <HostelCardImage
-            alt={hostel.name}
+            alt=""
             className={hostelCardImageClassName}
             fetchPriority={isFirst ? "high" : "auto"}
             loading={priority ? "eager" : "lazy"}
@@ -592,7 +591,7 @@ export default function SearchPageClient({
           />
 
           <button
-            aria-label="Edit search"
+            aria-label={`Edit search: ${summaryWhere} ${summaryWhen}, ${summaryGuests}`}
             ref={summaryButtonRef}
             className="col-span-full col-start-1 row-start-2 mb-3 hidden min-h-12 w-full cursor-pointer items-center gap-3 rounded-full border border-line bg-white px-4 text-left shadow-[0_2px_8px_rgb(15_23_42_/_8%)] [@media(max-width:520px)]:flex"
             onClick={() => {
@@ -605,7 +604,7 @@ export default function SearchPageClient({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-label font-semibold text-ink">
                 {summaryWhere}
-              </span>
+              </span>{" "}
               <span className="block truncate text-label text-muted">
                 {summaryWhen}, {summaryGuests}
               </span>

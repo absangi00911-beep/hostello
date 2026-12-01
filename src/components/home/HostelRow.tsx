@@ -211,13 +211,12 @@ export function HostelRow({
               key={hostel.id}
             >
               <Link
-                aria-labelledby={`hostel-title-${hostel.id}`}
                 className="hostel-card-link group block min-w-0 rounded-[16px] text-inherit transition-transform duration-[160ms] active:scale-[0.99] motion-reduce:active:transform-none!"
                 href={`/hostels/${hostel.id}`}
               >
                 <div className="hostel-card-image relative aspect-[1.05] overflow-hidden rounded-[16px] bg-brand-soft">
                   <HostelCardImage
-                    alt={hostel.name}
+                    alt=""
                     className={hostelCardImageClassName}
                     loading={isAboveFold && index < EAGER_CARD_IMAGES ? "eager" : "lazy"}
                     sizes="(max-width: 720px) 40vw, (max-width: 1100px) 23vw, 12vw"

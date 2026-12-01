@@ -201,12 +201,14 @@ describe("HostelRow image loading", () => {
 
     expect(cardImages(markup)).toHaveLength(10);
     expect(eager(markup)).toHaveLength(4);
-    expect(eager(markup).map((tag) => /alt="([^"]*)"/.exec(tag)?.[1])).toEqual([
-      "Hostel 0",
-      "Hostel 1",
-      "Hostel 2",
-      "Hostel 3",
-    ]);
+    // Card photos are decorative (alt=""), so check position rather than alt text:
+    // the eager images must be the first four in the row.
+    const all: string[] = cardImages(markup);
+    const eagerPositions = all.flatMap((tag, index) =>
+      tag.includes('loading="lazy"') ? [] : [index],
+    );
+    expect(eagerPositions).toEqual([0, 1, 2, 3]);
+    expect(all.every((tag) => tag.includes('alt=""'))).toBe(true);
   });
 
   it("loads nothing eagerly in a row below the fold", () => {
