@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import {
+  EmailPreferences,
   parseProfile,
   ProfilePage,
   ProfilePageContent,
@@ -26,6 +27,7 @@ describe("ProfilePage", () => {
           avatar: null,
           city: "Lahore",
           createdAt: "2024-06-10T00:00:00.000Z",
+          emailNotifications: true,
           counts: { bookings: 2, favorites: 5, reviews: 1 },
         }}
         isLoading={false}
@@ -54,6 +56,7 @@ describe("ProfilePage", () => {
           avatar: null,
           city: "Lahore",
           createdAt: "2026-11-15T00:00:00.000Z",
+          emailNotifications: true,
           counts: { bookings: 0, favorites: 0, reviews: 0 },
         }}
         isLoading={false}
@@ -114,6 +117,7 @@ describe("ProfilePage", () => {
           bio: "Final-year CS student.",
           verificationStatus: "APPROVED",
           createdAt: "2024-06-10T00:00:00.000Z",
+          emailNotifications: true,
           counts: { bookings: 2, favorites: 5, reviews: 1 },
         }}
         isLoading={false}
@@ -136,6 +140,7 @@ describe("ProfilePage", () => {
           city: null,
           verificationStatus: "REJECTED",
           createdAt: "2024-06-10T00:00:00.000Z",
+          emailNotifications: true,
           counts: { bookings: 0, favorites: 0, reviews: 0 },
         }}
         isLoading={false}
@@ -175,6 +180,7 @@ describe("ProfilePage", () => {
           avatar: null,
           city: null,
           createdAt: "2024-06-10T00:00:00.000Z",
+          emailNotifications: true,
           counts: { bookings: 0, favorites: 0, reviews: 0 },
         }}
       />,
@@ -197,6 +203,7 @@ describe("ProfilePage", () => {
           avatar: null,
           city: "Lahore",
           createdAt: "2024-06-10T00:00:00.000Z",
+          emailNotifications: true,
           counts: { bookings: 2, favorites: 5, reviews: 1 },
         }}
       />,
@@ -226,7 +233,33 @@ describe("ProfilePage", () => {
       avatar: null,
       city: "Lahore",
       createdAt: "2024-06-10T00:00:00.000Z",
+      emailNotifications: true,
       counts: { bookings: 2, favorites: 5, reviews: 1 },
     });
+  });
+
+  it("treats email notifications as on unless the account turned them off", () => {
+    const base = {
+      name: "Alex Student",
+      avatar: null,
+      city: null,
+      createdAt: "2024-06-10T00:00:00.000Z",
+      _count: { bookings: 0, favorites: 0, reviews: 0 },
+    };
+
+    expect(parseProfile({ data: base })?.emailNotifications).toBe(true);
+    expect(parseProfile({ data: { ...base, emailNotifications: true } })?.emailNotifications).toBe(true);
+    expect(parseProfile({ data: { ...base, emailNotifications: false } })?.emailNotifications).toBe(false);
+  });
+
+  it("shows the price alert email setting, checked or not to match the account", () => {
+    const on = renderToStaticMarkup(<EmailPreferences initial />);
+    const off = renderToStaticMarkup(<EmailPreferences initial={false} />);
+
+    expect(on).toContain('aria-label="Email preferences"');
+    expect(on).toContain("Price alert emails");
+    expect(on).toContain("Booking and account");
+    expect(on).toMatch(/<input[^>]*type="checkbox"[^>]*checked=""|<input[^>]*checked=""[^>]*type="checkbox"/);
+    expect(off).not.toMatch(/checked=""/);
   });
 });

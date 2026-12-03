@@ -25,6 +25,18 @@ describe("sendEmail", () => {
     vi.useRealTimers();
   });
 
+  it("passes extra headers to the provider only when given", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test_key");
+
+    await sendEmail({ ...message, headers: { "List-Unsubscribe": "<https://hostello.pk/u>" } });
+    await sendEmail(message);
+
+    expect(sendMock.mock.calls[0][0]).toMatchObject({
+      headers: { "List-Unsubscribe": "<https://hostello.pk/u>" },
+    });
+    expect(sendMock.mock.calls[1][0]).not.toHaveProperty("headers");
+  });
+
   it("reports failure in production when the Resend key is missing", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("RESEND_API_KEY", "");

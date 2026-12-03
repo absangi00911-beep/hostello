@@ -32,6 +32,8 @@ interface StudentProfile {
   city: string | null;
   bio?: string;
   verificationStatus?: VerificationStatus;
+  /** Price alert emails. On unless the user has turned them off. */
+  emailNotifications: boolean;
   createdAt: string;
   counts: {
     bookings: number;
@@ -88,6 +90,7 @@ export function parseProfile(value: unknown): StudentProfile | null {
     city: value.data.city,
     bio,
     verificationStatus,
+    emailNotifications: value.data.emailNotifications !== false,
     createdAt: value.data.createdAt,
     counts: { bookings, favorites, reviews },
   };
@@ -285,6 +288,64 @@ function ActivityRow({
   );
 }
 
+export function EmailPreferences({ initial }: { initial: boolean }) {
+  const [enabled, setEnabled] = useState(initial);
+  const [isSaving, setIsSaving] = useState(false);
+  const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
+
+  async function handleChange(next: boolean) {
+    setEnabled(next);
+    setIsSaving(true);
+    setStatus("idle");
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ emailNotifications: next }),
+      });
+      if (!response.ok) throw new Error("Request failed");
+      setStatus("saved");
+    } catch {
+      setEnabled(!next);
+      setStatus("failed");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section aria-label="Email preferences" className={`${cardClassName} p-5`}>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3">
+        <input
+          checked={enabled}
+          className="mt-1 size-5 flex-none cursor-pointer accent-brand disabled:cursor-wait"
+          disabled={isSaving}
+          onChange={(event) => void handleChange(event.currentTarget.checked)}
+          type="checkbox"
+        />
+        <span className="min-w-0">
+          <span className="block text-body font-semibold text-ink">Price alert emails</span>
+          <span className="block text-label text-muted">
+            Get an email when a hostel drops below a price you set. Booking and account
+            emails are always sent.
+          </span>
+        </span>
+      </label>
+      <p
+        aria-live="polite"
+        className={`m-0 text-label ${status === "failed" ? "mt-2 text-danger" : status === "saved" ? "mt-2 text-muted" : ""}`}
+        role="status"
+      >
+        {status === "saved"
+          ? "Saved."
+          : status === "failed"
+            ? "We couldn\u2019t save that. Please try again."
+            : ""}
+      </p>
+    </section>
+  );
+}
+
 function SignOutButton() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -418,6 +479,8 @@ function ProfileDetails({ profile }: { profile: StudentProfile }) {
           ))}
         </ul>
       </nav>
+
+      <EmailPreferences initial={profile.emailNotifications} />
 
       <SignOutButton />
     </div>

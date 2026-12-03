@@ -70,7 +70,14 @@ async function checkPriceAlerts(
               emailPreferencesUrl,
             });
 
-            const delivery = await sendEmail({ to: alert.user.email, subject, html });
+            const delivery = await sendEmail({
+              to: alert.user.email,
+              subject,
+              html,
+              // Lets mail apps show their own "Unsubscribe" button. Both links open a page
+              // that asks for confirmation, so this is the plain header, not the one-click form.
+              headers: { "List-Unsubscribe": `<${emailPreferencesUrl ?? unsubscribeUrl}>` },
+            });
             if (!delivery.success) {
               failed++;
               logOperationalEvent("warn", "notification.email.dispatch_failed", {

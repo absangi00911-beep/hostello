@@ -58,7 +58,8 @@ export function emailLayout(content: string, previewText = "") {
               <p style="margin:0;font-size:12px;color:${emailTheme.muted};">
                 © ${new Date().getFullYear()} HostelLo &nbsp;·&nbsp;
                 <a href="${APP_URL}/privacy" style="color:${emailTheme.muted};">Privacy</a> &nbsp;·&nbsp;
-                <a href="${APP_URL}/terms" style="color:${emailTheme.muted};">Terms</a>
+                <a href="${APP_URL}/terms" style="color:${emailTheme.muted};">Terms</a> &nbsp;·&nbsp;
+                <a href="${APP_URL}/contact" style="color:${emailTheme.muted};">Contact</a>
               </p>
             </td>
           </tr>

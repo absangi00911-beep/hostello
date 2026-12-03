@@ -21,6 +21,8 @@ interface SendEmailOptions {
   to: string;
   subject: string;
   html: string;
+  /** Extra message headers, for example `List-Unsubscribe` on optional emails. */
+  headers?: Record<string, string>;
 }
 
 interface SendEmailDeliveryOptions {
@@ -37,7 +39,7 @@ interface SendEmailDeliveryOptions {
  * Errors are caught and logged — a failed email never crashes the API route.
  */
 export async function sendEmail(
-  { to, subject, html }: SendEmailOptions,
+  { to, subject, html, headers }: SendEmailOptions,
   deliveryOptions: SendEmailDeliveryOptions = {},
 ) {
   // Without a real API key, nothing can be sent. In development that is fine
@@ -70,6 +72,7 @@ export async function sendEmail(
         to,
         subject,
         html,
+        ...(headers ? { headers } : {}),
       }, {
         signal: controller.signal,
         ...(deliveryOptions.idempotencyKey ? { idempotencyKey: deliveryOptions.idempotencyKey } : {}),

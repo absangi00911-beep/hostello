@@ -55,7 +55,12 @@ describe("checkPriceAlerts", () => {
     const result = await checkPriceAlerts("https://hostello.test/");
 
     expect(result).toMatchObject({ success: true, emailsSent: 1, alertsChecked: 1, failed: 0 });
-    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "student@example.com" }));
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({
+      to: "student@example.com",
+      headers: {
+        "List-Unsubscribe": "<https://hostello.test/api/email/unsubscribe?token=signed-preferences-token>",
+      },
+    }));
     expect(createEmailUnsubscribeToken).toHaveBeenCalledWith(
       "user-1",
       "student@example.com",

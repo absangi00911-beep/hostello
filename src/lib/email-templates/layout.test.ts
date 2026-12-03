@@ -13,6 +13,14 @@ describe("email design tokens", () => {
     expect(html).not.toContain("#0D3B2E");
   });
 
+  it("links Privacy, Terms and Contact in the footer of every email", () => {
+    const html = emailLayout("<p>Content</p>");
+
+    expect(html).toMatch(/href="[^"]*\/privacy"[^>]*>Privacy</);
+    expect(html).toMatch(/href="[^"]*\/terms"[^>]*>Terms</);
+    expect(html).toMatch(/href="[^"]*\/contact"[^>]*>Contact</);
+  });
+
   it("uses shared colors for email actions and detail rows", () => {
     expect(emailButton("Continue", "https://hostello.pk")).toContain(
       `background:${emailTheme.action}`,
