@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { ListingForm } from "@/components/owner/ListingForm";
 import { ListingStatusActions } from "@/components/owner/ListingStatusActions";
-import { OwnerPageHeader } from "@/components/owner/OwnerPageHeader";
+import { OwnerShell } from "@/components/owner/OwnerShell";
 import { getListingStatusLabel } from "@/components/owner/ownerListings";
-import { OWNER_WORKSPACE_NAVIGATION } from "@/components/owner/ownerNavigation";
 import { auth } from "@/lib/auth/config";
 import { getOwnerListingForEdit } from "@/lib/owner-listing";
 
@@ -37,19 +35,13 @@ export default async function EditListingRoute({
   }
 
   return (
-    <WorkspaceShell
-      activeHref="/owner"
-      navigation={OWNER_WORKSPACE_NAVIGATION}
-      header={
-        <OwnerPageHeader
-          user={{
+    <OwnerShell
+      user={{
             name: session.user.name,
             email: session.user.email,
             avatar: session.user.image,
             role: session.user.role,
           }}
-        />
-      }
     >
       <main id="main-content" className="w-full max-w-3xl pb-20 pt-8 md:pt-10">
         <Link
@@ -82,6 +74,6 @@ export default async function EditListingRoute({
           </>
         )}
       </main>
-    </WorkspaceShell>
+    </OwnerShell>
   );
 }

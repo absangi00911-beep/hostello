@@ -1,7 +1,7 @@
 "use client";
 
+import { PageHeader, SkeletonBlock } from "./ownerUi";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BankDetailsCard } from "./BankDetailsCard";
 import { FormSection, secondaryButtonClassName } from "./ListingFormFields";
@@ -43,26 +43,26 @@ const payoutStatusTone: Record<PayoutStatus, StatusTone> = {
 
 function PayoutRow({ payout }: { payout: OwnerPayout }) {
   return (
-    <li className="grid gap-1 rounded-xl border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-body font-semibold text-ink">
+    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0">
+      <div className="min-w-0">
+        <p className="m-0 text-body font-semibold tabular-nums text-ink">
           {currencyFormatter.format(payout.amount)}
-        </span>
-        <StatusBadge tone={payoutStatusTone[payout.status]}>
-          {PAYOUT_STATUS_LABELS[payout.status]}
-        </StatusBadge>
-      </div>
-      <p className="m-0 text-label text-muted">
-        Batch created {dateFormatter.format(new Date(payout.createdAt))}
-        {payout.status === "PAID" && payout.paidAt
-          ? ` · paid ${dateFormatter.format(new Date(payout.paidAt))}`
-          : ""}
-      </p>
-      {payout.reference ? (
-        <p className="m-0 text-label text-muted">
-          Reference: <span className="text-ink">{payout.reference}</span>
         </p>
-      ) : null}
+        <p className="m-0 mt-0.5 text-label text-muted">
+          Batch created {dateFormatter.format(new Date(payout.createdAt))}
+          {payout.status === "PAID" && payout.paidAt
+            ? ` · paid ${dateFormatter.format(new Date(payout.paidAt))}`
+            : ""}
+        </p>
+        {payout.reference ? (
+          <p className="m-0 mt-0.5 break-all text-label text-muted">
+            Reference: <span className="text-ink">{payout.reference}</span>
+          </p>
+        ) : null}
+      </div>
+      <StatusBadge tone={payoutStatusTone[payout.status]}>
+        {PAYOUT_STATUS_LABELS[payout.status]}
+      </StatusBadge>
     </li>
   );
 }
@@ -99,24 +99,23 @@ export function OwnerEarningsContent({
   onBankSaved,
 }: OwnerEarningsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/owner"
-      >
-        ← Back to dashboard
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Earnings
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Payouts are sent in batches by the HostelLo team after a stay ends.
-      </p>
+    <main id="main-content" className="w-full">
+      <PageHeader
+        description="Payouts are sent in batches by the HostelLo team after a stay ends."
+        title="Earnings"
+      />
 
       {isLoading ? (
-        <LoadingState className="text-muted" message="Loading earnings..." />
+        <>
+          <LoadingState className="sr-only" message="Loading earnings..." />
+          <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <SkeletonBlock className="h-40 w-full rounded-xl" />
+            <SkeletonBlock className="h-64 w-full rounded-xl lg:row-span-2 lg:col-start-2 lg:row-start-1" />
+            <SkeletonBlock className="h-48 w-full rounded-xl" />
+          </div>
+        </>
       ) : loadError ? (
-        <div className="rounded-xl bg-surface-muted p-4" role="alert">
+        <div className="rounded-xl border border-danger bg-surface p-5" role="alert">
           <p className="m-0 text-danger">{loadError}</p>
           <button
             className={`${secondaryButtonClassName} mt-3`}
@@ -127,74 +126,78 @@ export function OwnerEarningsContent({
           </button>
         </div>
       ) : (
-        <div className="grid gap-5">
-          <section
-            aria-labelledby="ready-for-payout"
-            className="grid gap-2 rounded-[16px] border border-line bg-surface p-5 sm:p-6"
-          >
-            <h2
-              className="m-0 text-label font-semibold text-muted"
-              id="ready-for-payout"
+        <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="grid min-w-0 gap-4 md:gap-6">
+            <section
+              aria-labelledby="ready-for-payout"
+              className="grid gap-1 rounded-xl border border-line bg-surface p-5 sm:p-6"
             >
-              Ready for payout
-            </h2>
-            <p className="m-0 text-display font-bold tracking-[-0.03em] text-ink">
-              {currencyFormatter.format(pendingBalance)}
-            </p>
-            <p className="m-0 text-label text-muted">
-              Confirmed, paid stays that have ended and aren&apos;t in a payout
-              batch yet.
-            </p>
-            {pendingBalance > 0 && !hasBankDetails ? (
-              <p
-                className="m-0 mt-1 rounded-[12px] bg-warn-soft px-3 py-2 text-label text-warn-ink"
-                role="note"
+              <h2
+                className="m-0 text-label font-semibold text-muted"
+                id="ready-for-payout"
               >
-                Add your bank details below so we can send this to you.
+                Ready for payout
+              </h2>
+              <p className="m-0 text-[2.25rem] font-bold leading-tight tabular-nums tracking-[-0.03em] text-ink md:text-[2.75rem]">
+                {currencyFormatter.format(pendingBalance)}
               </p>
-            ) : null}
-          </section>
-
-          <BankDetailsCard details={bankDetails} onSaved={onBankSaved} />
-
-          <FormSection title="Payout history">
-            {payouts.length === 0 ? (
-              <p className="m-0 text-body text-muted">
-                No payouts yet. They appear here once a batch is created for you.
+              <p className="m-0 max-w-prose text-label text-muted">
+                Confirmed, paid stays that have ended and aren&apos;t in a payout
+                batch yet.
               </p>
-            ) : (
-              <>
-                <p aria-live="polite" className="m-0 text-label text-muted">
-                  {payoutTotal} {payoutTotal === 1 ? "payout" : "payouts"}
-                </p>
-                <ul className="m-0 grid list-none gap-3 p-0">
-                  {payouts.map((payout) => (
-                    <PayoutRow key={payout.id} payout={payout} />
-                  ))}
-                </ul>
-              </>
-            )}
-            {moreError ? (
-              <p
-                className="m-0 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-danger"
-                role="alert"
-              >
-                {moreError}
-              </p>
-            ) : null}
-            {hasMore ? (
-              <div className="text-center">
-                <button
-                  className={secondaryButtonClassName}
-                  disabled={isLoadingMore}
-                  onClick={onLoadMore}
-                  type="button"
+              {pendingBalance > 0 && !hasBankDetails ? (
+                <p
+                  className="m-0 mt-3 rounded-lg border border-line bg-warn-soft px-3 py-2.5 text-label text-warn-ink"
+                  role="note"
                 >
-                  <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
-                </button>
-              </div>
-            ) : null}
-          </FormSection>
+                  Add your bank details below so we can send this to you.
+                </p>
+              ) : null}
+            </section>
+
+            <FormSection title="Payout history">
+              {payouts.length === 0 ? (
+                <p className="m-0 text-body text-muted">
+                  No payouts yet. They appear here once a batch is created for you.
+                </p>
+              ) : (
+                <>
+                  <p aria-live="polite" className="m-0 text-label text-muted">
+                    {payoutTotal} {payoutTotal === 1 ? "payout" : "payouts"}
+                  </p>
+                  <ul className="m-0 list-none divide-y divide-line p-0">
+                    {payouts.map((payout) => (
+                      <PayoutRow key={payout.id} payout={payout} />
+                    ))}
+                  </ul>
+                </>
+              )}
+              {moreError ? (
+                <p
+                  className="m-0 rounded-lg border border-danger px-4 py-3 text-label text-danger"
+                  role="alert"
+                >
+                  {moreError}
+                </p>
+              ) : null}
+              {hasMore ? (
+                <div className="flex justify-center">
+                  <button
+                    className={secondaryButtonClassName}
+                    disabled={isLoadingMore}
+                    onClick={onLoadMore}
+                    type="button"
+                  >
+                    <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
+                  </button>
+                </div>
+              ) : null}
+            </FormSection>
+          </div>
+
+          <div className="min-w-0 lg:sticky lg:top-24">
+            <BankDetailsCard details={bankDetails} onSaved={onBankSaved} />
+          </div>
         </div>
       )}
     </main>

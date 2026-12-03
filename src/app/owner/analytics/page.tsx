@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
 import { AnalyticsPage } from "@/components/owner/AnalyticsPage";
-import { OwnerPageHeader } from "@/components/owner/OwnerPageHeader";
-import { OWNER_WORKSPACE_NAVIGATION } from "@/components/owner/ownerNavigation";
+import { OwnerShell } from "@/components/owner/OwnerShell";
 import { auth } from "@/lib/auth/config";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -24,21 +22,15 @@ export default async function OwnerAnalyticsRoute() {
   }
 
   return (
-    <WorkspaceShell
-      activeHref="/owner/analytics"
-      navigation={OWNER_WORKSPACE_NAVIGATION}
-      header={
-        <OwnerPageHeader
-          user={{
+    <OwnerShell
+      user={{
             name: session.user.name,
             email: session.user.email,
             avatar: session.user.image,
             role: session.user.role,
           }}
-        />
-      }
     >
       <AnalyticsPage />
-    </WorkspaceShell>
+    </OwnerShell>
   );
 }

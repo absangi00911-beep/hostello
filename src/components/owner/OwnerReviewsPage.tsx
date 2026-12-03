@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { FilterTabs, PageHeader, Stat, StatStrip } from "./ownerUi";
 import { useCallback, useEffect, useState, useId, useRef } from "react";
 import {
   FormSection,
@@ -292,19 +292,11 @@ function StatsRow({ stats }: { stats: ReviewStats }) {
     },
   ];
   return (
-    <dl className="m-0 grid grid-cols-3 gap-3">
+    <StatStrip columns={3} label="Review summary">
       {items.map((item) => (
-        <div
-          className="grid gap-1 rounded-xl border border-line bg-surface p-4"
-          key={item.label}
-        >
-          <dt className="text-label font-semibold text-muted">{item.label}</dt>
-          <dd className="m-0 text-headline font-bold tracking-[-0.03em] text-ink">
-            {item.value}
-          </dd>
-        </div>
+        <Stat key={item.label} label={item.label} value={item.value} />
       ))}
-    </dl>
+    </StatStrip>
   );
 }
 
@@ -342,36 +334,21 @@ export function OwnerReviewsContent({
   onRemoveReply,
 }: OwnerReviewsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/owner"
-      >
-        ← Back to dashboard
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Reviews
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Replies are public and appear under the review on your listing.
-      </p>
+    <main id="main-content" className="w-full">
+      <PageHeader
+        description={"Replies are public and appear under the review on your listing."}
+        title="Reviews"
+      />
 
       <div className="grid gap-5">
         {stats ? <StatsRow stats={stats} /> : null}
 
-        <div aria-label="Filter reviews" className="flex flex-wrap gap-2" role="group">
-          {REVIEW_FILTERS.map((option) => (
-            <button
-              aria-pressed={filter === option.value}
-              className={`${secondaryButtonClassName} ${filter === option.value ? "border-brand! bg-brand-soft! text-brand-dark!" : ""}`}
-              key={option.value}
-              onClick={() => onFilterChange(option.value)}
-              type="button"
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <FilterTabs
+          label="Filter reviews"
+          onChange={onFilterChange}
+          options={REVIEW_FILTERS}
+          value={filter}
+        />
 
         <FormSection title="Reviews">
           {isLoading ? (

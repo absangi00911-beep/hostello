@@ -49,7 +49,7 @@ describe("OwnerEarningsContent", () => {
     expect(markup).toContain("Ready for payout");
     expect(markup).toContain("18,000");
     expect(markup).toContain("stays that have ended");
-    expect(markup).toContain('href="/owner"');
+    expect(markup).not.toContain("Back to dashboard");
   });
 
   it("shows loading and a recoverable error", () => {

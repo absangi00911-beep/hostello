@@ -1,11 +1,16 @@
 "use client";
 
-import { buttonClassName } from "@/components/ui/buttonStyles";
-import { PendingRequestsCallout } from "./PendingRequestsCallout";
-import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
 import { FallbackImage } from "@/components/FallbackImage";
+import { Plus } from "@/components/icons/HostelloIcons";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
+import { buttonClassName } from "@/components/ui/buttonStyles";
+import { describeRequestError } from "@/lib/request-errors";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { loadAnalytics, type AnalyticsData } from "./AnalyticsPage";
+import { PendingRequestsCallout } from "./PendingRequestsCallout";
 import {
   STATUS_FILTERS,
   getListingStatusLabel,
@@ -15,22 +20,19 @@ import {
   type ListingStatusFilter,
   type OwnerListing,
 } from "./ownerListings";
-import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import {
+  EmptyState,
+  FilterTabs,
+  PageHeader,
+  SkeletonBlock,
+  Stat,
+  StatStrip,
+  focusRing,
+  ownerCurrency,
+  ownerNumber,
+} from "./ownerUi";
 
 const PAGE_SIZE = 20;
-
-const currencyFormatter = new Intl.NumberFormat("en-PK", {
-  style: "currency",
-  currency: "PKR",
-  currencyDisplay: "code",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
-
-const secondaryButtonClassName =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[8px] border border-line bg-white px-4 text-label font-semibold text-ink no-underline shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 hover:border-line-strong hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2! focus-visible:outline-brand! btn-secondary";
 
 const listingStatusTone: Record<ListingStatus, StatusTone> = {
   ACTIVE: "info",
@@ -50,13 +52,13 @@ function StatusNote({ status }: { status: ListingStatus }) {
           : null;
   if (!note) return null;
   return (
-    <p className="m-0 text-label text-muted">
+    <p className="m-0 text-label leading-snug text-muted">
       {note}
       {status === "SUSPENDED" ? (
         <>
           {" "}
           <Link
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-brand-dark hover:underline"
             href="/contact"
           >
             Contact support
@@ -69,28 +71,43 @@ function StatusNote({ status }: { status: ListingStatus }) {
 
 function ListingCard({ listing }: { listing: OwnerListing }) {
   const location = [listing.area, listing.city].filter(Boolean).join(", ");
+  const editHref = `/owner/listings/${encodeURIComponent(listing.id)}/edit`;
   return (
-    <li className="grid grid-cols-[4rem_minmax(0,1fr)] content-start items-start gap-x-3 gap-y-2 rounded-xl border border-line bg-surface p-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-4 sm:p-4">
-      <div className="relative h-16 w-16 overflow-hidden rounded-[10px] bg-surface-muted sm:row-span-3 sm:h-28 sm:w-36">
-        <FallbackImage
-          alt=""
-          className="object-cover"
-          fallback={null}
-          fill
-          sizes="(max-width: 639px) 64px, 144px"
-          src={listing.coverImage}
-        />
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="grid grid-cols-[6rem_minmax(0,1fr)] sm:block">
+        <div className="relative aspect-square bg-surface-muted sm:aspect-[16/10]">
+          <FallbackImage
+            alt=""
+            className="object-cover"
+            fallback={null}
+            fill
+            sizes="(max-width: 639px) 96px, (max-width: 1279px) 50vw, 33vw"
+            src={listing.coverImage}
+          />
+          <span className="absolute left-2 top-2 hidden sm:inline-flex">
+            <StatusBadge tone={listingStatusTone[listing.status]}>
+              {getListingStatusLabel(listing.status)}
+            </StatusBadge>
+          </span>
+        </div>
+        <div className="grid min-w-0 content-start gap-1 p-3 sm:p-4">
+          <h3 className="m-0 min-w-0 truncate text-body font-semibold text-ink">
+            {listing.name}
+          </h3>
+          <p className="m-0 truncate text-label text-muted">{location}</p>
+          <div className="mt-1 sm:hidden">
+            <StatusBadge tone={listingStatusTone[listing.status]}>
+              {getListingStatusLabel(listing.status)}
+            </StatusBadge>
+          </div>
+        </div>
       </div>
-      <div className="grid min-w-0 content-start gap-1">
-        <h3 className="m-0 min-w-0 text-body font-semibold text-ink">
-          {listing.name}
-        </h3>
-        <p className="m-0 text-label text-muted">{location}</p>
-      </div>
-      <div className="col-span-2 grid min-w-0 gap-1 sm:col-span-1 sm:col-start-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink">
-          <strong className="whitespace-nowrap font-semibold">
-            {currencyFormatter.format(listing.pricePerMonth)} / month
+
+      <div className="grid flex-1 content-start gap-3 border-t border-line p-3 sm:p-4">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-label text-muted">
+          <strong className="whitespace-nowrap text-body font-bold tabular-nums text-ink">
+            {ownerCurrency.format(listing.pricePerMonth)}
+            <span className="font-normal text-muted"> / month</span>
           </strong>
           <span className="whitespace-nowrap">
             {listing.rooms} {listing.rooms === 1 ? "room" : "rooms"}
@@ -103,18 +120,13 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
               {`★ ${listing.rating.toFixed(1)} (${listing.reviewCount})`}
             </span>
           ) : null}
-          <StatusBadge tone={listingStatusTone[listing.status]}>
-            {getListingStatusLabel(listing.status)}
-          </StatusBadge>
         </div>
         <StatusNote status={listing.status} />
       </div>
+
       {listing.status !== "SUSPENDED" ? (
-        <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1 sm:col-start-2">
-          <Link
-            className={buttonClassName("secondary")}
-            href={`/owner/listings/${encodeURIComponent(listing.id)}/edit`}
-          >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-3 py-2 sm:px-4">
+          <Link className={buttonClassName("secondary")} href={editHref}>
             Edit
           </Link>
           <Link
@@ -125,7 +137,7 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
           </Link>
           {listing.status === "ACTIVE" ? (
             <Link
-              className={buttonClassName("link")}
+              className={`${buttonClassName("link")} xl:ml-auto`}
               href={`/hostels/${encodeURIComponent(listing.slug)}`}
             >
               View public listing
@@ -135,6 +147,81 @@ function ListingCard({ listing }: { listing: OwnerListing }) {
       ) : null}
     </li>
   );
+}
+
+function ListingSkeletons() {
+  return (
+    <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {[0, 1, 2].map((key) => (
+        <div className="overflow-hidden rounded-xl border border-line bg-surface" key={key}>
+          <SkeletonBlock className="aspect-[16/10] rounded-none" />
+          <div className="grid gap-2 p-4">
+            <SkeletonBlock className="h-5 w-2/3" />
+            <SkeletonBlock className="h-4 w-1/2" />
+            <SkeletonBlock className="mt-2 h-9 w-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export type OverviewState =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "ready"; data: AnalyticsData };
+
+export function OverviewStatsView({ state }: { state: OverviewState }) {
+  if (state.kind === "error") return null;
+
+  if (state.kind === "loading") {
+    return (
+      <div
+        aria-hidden="true"
+        className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4"
+      >
+        {[0, 1, 2, 3].map((key) => (
+          <div className="bg-surface px-4 py-4 sm:px-5" key={key}>
+            <SkeletonBlock className="h-4 w-20" />
+            <SkeletonBlock className="mt-3 h-7 w-24" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const { data } = state;
+  return (
+    <div className="mb-8">
+      <StatStrip columns="hero" label="Performance summary">
+        <Stat emphasis label="Revenue" value={ownerCurrency.format(data.totalRevenue)} />
+        <Stat label="Listing views" value={ownerNumber.format(data.totalViews)} />
+        <Stat label="Booking requests" value={ownerNumber.format(data.totalRequests)} />
+        <Stat
+          hint={`${data.conversionRate.toFixed(1)}% of requests`}
+          label="Confirmed"
+          value={ownerNumber.format(data.confirmedBookings)}
+        />
+      </StatStrip>
+    </div>
+  );
+}
+
+/** Headline numbers. Fails soft: if analytics is unavailable the listings below still work. */
+function OverviewStats() {
+  const [state, setState] = useState<OverviewState>({ kind: "loading" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadAnalytics(controller.signal)
+      .then((data) => setState({ kind: "ready", data }))
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ kind: "error" });
+      });
+    return () => controller.abort();
+  }, []);
+
+  return <OverviewStatsView state={state} />;
 }
 
 export interface OwnerDashboardContentProps {
@@ -167,29 +254,25 @@ export function OwnerDashboardContent({
   onRetry,
 }: OwnerDashboardContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <header className="mb-6">
-        <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
-          Host dashboard
-        </h1>
-        <p className="mb-0 mt-2 text-body text-muted">
-          Welcome back, {ownerName}. Manage your listings here.
-        </p>
-      </header>
-
-      <nav aria-label="Host tools" className="mb-8 flex flex-wrap gap-2">
-        <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-[8px] bg-brand px-4 text-label font-semibold text-white no-underline hover:bg-brand-dark focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-2!"
-          href="/owner/listings/new"
-        >
-          Add listing
-        </Link>
-      </nav>
+    <main id="main-content" className="w-full">
+      <PageHeader
+        actions={
+          <Link className={buttonClassName("primary")} href="/owner/listings/new">
+            <Plus aria-hidden="true" size={18} />
+            Add listing
+          </Link>
+        }
+        actionsClassName="hidden md:flex"
+        description={`Welcome back, ${ownerName}. Manage your listings here.`}
+        title="Host dashboard"
+      />
 
       <PendingRequestsCallout />
 
+      <OverviewStats />
+
       <section aria-labelledby="owner-listings-heading">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <div>
             <h2
               className="m-0 text-title font-semibold text-ink"
@@ -197,7 +280,7 @@ export function OwnerDashboardContent({
             >
               Your listings
             </h2>
-            <p aria-live="polite" className="mb-0 mt-1 text-label text-muted">
+            <p aria-live="polite" className="mb-0 mt-0.5 text-label text-muted">
               {isLoading
                 ? "Loading…"
                 : loadError
@@ -205,33 +288,24 @@ export function OwnerDashboardContent({
                   : `${total} ${total === 1 ? "listing" : "listings"}`}
             </p>
           </div>
-        </div>
-
-        <div
-          aria-label="Filter listings by status"
-          className="mb-5 flex flex-wrap gap-2"
-          role="group"
-        >
-          {STATUS_FILTERS.map(({ value, label }) => (
-            <button
-              aria-pressed={filter === value}
-              className="min-h-11 cursor-pointer rounded-full border border-line bg-white px-4 text-label font-semibold text-ink hover:bg-surface-muted aria-pressed:border-brand aria-pressed:bg-brand-soft aria-pressed:text-brand-dark focus-visible:outline-2! focus-visible:outline-brand! btn-secondary"
-              key={value}
-              onClick={() => onFilterChange(value)}
-              type="button"
-            >
-              {label}
-            </button>
-          ))}
+          <FilterTabs
+            label="Filter listings by status"
+            onChange={onFilterChange}
+            options={STATUS_FILTERS}
+            value={filter}
+          />
         </div>
 
         {isLoading ? (
-          <LoadingState className="text-muted" message="Loading listings..." />
+          <>
+            <LoadingState className="sr-only" message="Loading listings..." />
+            <ListingSkeletons />
+          </>
         ) : loadError ? (
-          <div className="rounded-xl bg-surface-muted p-4" role="alert">
+          <div className="rounded-xl border border-danger bg-surface p-5" role="alert">
             <p className="m-0 text-danger">{loadError}</p>
             <button
-              className={`${secondaryButtonClassName} mt-3`}
+              className={`${buttonClassName("secondary")} mt-3`}
               onClick={onRetry}
               type="button"
             >
@@ -239,13 +313,22 @@ export function OwnerDashboardContent({
             </button>
           </div>
         ) : items.length === 0 ? (
-          <p className="rounded-xl border border-line bg-surface p-6 text-center text-muted">
+          <EmptyState
+            action={
+              filter === "ALL" ? (
+                <Link className={buttonClassName("primary")} href="/owner/listings/new">
+                  Add listing
+                </Link>
+              ) : null
+            }
+            title={filter === "ALL" ? "No listings yet" : undefined}
+          >
             {filter === "ALL"
               ? "You don't have any listings yet. Use “Add listing” to create your first one."
               : `No ${getFilterNoun(filter)} listings.`}
-          </p>
+          </EmptyState>
         ) : (
-          <ul className="m-0 grid list-none gap-3 p-0">
+          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
@@ -254,7 +337,7 @@ export function OwnerDashboardContent({
 
         {moreError ? (
           <p
-            className="mt-4 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-danger"
+            className="mt-4 rounded-xl border border-danger bg-surface px-4 py-3 text-label text-danger"
             role="alert"
           >
             {moreError}
@@ -262,9 +345,9 @@ export function OwnerDashboardContent({
         ) : null}
 
         {hasMore && !isLoading && !loadError ? (
-          <div className="mt-5 text-center">
+          <div className="mt-6 flex justify-center">
             <button
-              className={secondaryButtonClassName}
+              className={buttonClassName("secondary")}
               disabled={isLoadingMore}
               onClick={onLoadMore}
               type="button"
@@ -274,6 +357,14 @@ export function OwnerDashboardContent({
           </div>
         ) : null}
       </section>
+
+      <Link
+        aria-label="Add listing"
+        className={`fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 grid size-14 place-items-center rounded-full bg-brand text-white no-underline shadow-[0_6px_16px_rgb(37_99_235/0.4)] md:hidden ${focusRing}`}
+        href="/owner/listings/new"
+      >
+        <Plus aria-hidden="true" size={24} />
+      </Link>
     </main>
   );
 }

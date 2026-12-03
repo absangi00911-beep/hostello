@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { WorkspaceShell } from "@/components/layout/WorkspaceShell";
-import { OwnerPageHeader } from "@/components/owner/OwnerPageHeader";
+import { OwnerShell } from "@/components/owner/OwnerShell";
 import { OwnerSubscriptionPage } from "@/components/owner/OwnerSubscriptionPage";
 import { parseReturnState } from "@/components/owner/ownerSubscription";
-import { OWNER_WORKSPACE_NAVIGATION } from "@/components/owner/ownerNavigation";
 import { auth } from "@/lib/auth/config";
 
 export const metadata: Metadata = { title: "Subscription" };
@@ -29,21 +27,15 @@ export default async function OwnerSubscriptionRoute({
   }
 
   return (
-    <WorkspaceShell
-      activeHref="/owner/subscription"
-      navigation={OWNER_WORKSPACE_NAVIGATION}
-      header={
-        <OwnerPageHeader
-          user={{
+    <OwnerShell
+      user={{
             name: session.user.name,
             email: session.user.email,
             avatar: session.user.image,
             role: session.user.role,
           }}
-        />
-      }
     >
       <OwnerSubscriptionPage returnState={parseReturnState(await searchParams)} />
-    </WorkspaceShell>
+    </OwnerShell>
   );
 }

@@ -23,14 +23,14 @@ describe("AnalyticsPageContent", () => {
         onRetry={() => {}}
       />,
     );
-    const cards = [...markup.matchAll(/<article class="([^"]*)">/g)];
+    const stats = markup.match(/<dl aria-label="Key metrics" class="([^"]*)"/);
 
-    expect(cards).toHaveLength(5);
-    for (const [, className] of cards) {
-      expect(className).not.toMatch(
-        /(?:transition|hover:|active:|cursor-pointer)/,
-      );
-    }
+    expect(stats).not.toBeNull();
+    expect(stats?.[1]).not.toMatch(
+      /(?:transition|hover:|active:|cursor-pointer)/,
+    );
+    expect(markup.match(/<dt\b/g)).toHaveLength(4);
+    expect(markup).toContain("Total revenue");
     expect(markup).not.toContain("<button");
     expect(markup).not.toContain('role="button"');
   });
@@ -48,7 +48,7 @@ describe("AnalyticsPageContent", () => {
     expect(markup).toContain("<table");
     expect(markup).toContain("<caption");
     expect(markup).toContain('scope="col"');
-    expect(markup).toContain('<th class="py-3 pr-3 font-medium text-ink" scope="row">Oct</th>');
+    expect(markup).toMatch(/<th class="[^"]*font-medium text-ink[^"]*" scope="row">Oct<\/th>/);
     const revenue = new Intl.NumberFormat("en-PK", {
       style: "currency",
       currency: "PKR",
@@ -58,7 +58,7 @@ describe("AnalyticsPageContent", () => {
     }).format(120_000);
     expect(revenue).toMatch(/^PKR\s/);
     expect(markup).toContain(`>${revenue}</td>`);
-    expect(markup).toContain('aria-labelledby="monthly-performance-title"');
+    expect(markup).toContain('aria-labelledby="monthly-performance-heading"');
   });
 
   it("uses flat solid surfaces rather than translucent blurred cards", () => {

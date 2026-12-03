@@ -138,7 +138,7 @@ describe("OwnerBookingsContent", () => {
     expect(markup).toMatch(/aria-pressed="true"[^>]*>Needs response</);
     expect(markup).toMatch(/aria-pressed="false"[^>]*>All</);
     expect(markup).toContain("Respond within 24 hours");
-    expect(markup).toContain('href="/owner"');
+    expect(markup).not.toContain("Back to dashboard");
   });
 
   it("shows loading, empty and recoverable error states", () => {

@@ -68,7 +68,7 @@ export function FormSection({
 }) {
   return (
     <section
-      className="grid scroll-mt-24 gap-4 rounded-[16px] border border-line bg-surface p-5 sm:p-6"
+      className="grid scroll-mt-24 gap-4 rounded-xl border border-line bg-surface p-4 sm:p-6"
       id={id}
     >
       <div>

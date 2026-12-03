@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({ auth: vi.fn(), getListing: vi.fn() }));
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/owner-listing", () => ({ getOwnerListingSummary: mocks.getListing }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/owner",
   useRouter: () => ({ refresh: vi.fn() }),
   redirect: (destination: string) => {
     throw new Error(`NEXT_REDIRECT:${destination}`);

@@ -22,7 +22,10 @@ export function PendingRequestsCalloutView({ state }: { state: CalloutState }) {
   if (state.kind === "error") {
     // Never stay silent when we could not check: silence would read as "nothing is waiting".
     return (
-      <p className="mb-6 mt-0 text-label text-muted" role="status">
+      <p
+        className="mb-6 mt-0 rounded-lg border border-line bg-surface px-4 py-3 text-label text-muted"
+        role="status"
+      >
         We couldn&apos;t check for booking requests.{" "}
         <Link className="font-semibold text-brand-dark hover:underline" href="/owner/bookings">
           View booking requests
@@ -45,10 +48,14 @@ export function PendingRequestsCalloutView({ state }: { state: CalloutState }) {
   return (
     <section
       aria-labelledby="pending-requests-heading"
-      className={`mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-warn-soft p-4 ${
+      className={`relative mb-6 flex flex-col gap-4 overflow-hidden rounded-xl border bg-warn-soft py-4 pl-5 pr-4 sm:flex-row sm:items-center sm:justify-between sm:pr-5 ${
         urgent ? "border-danger" : "border-line"
       }`}
     >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-0 left-0 w-1.5 ${urgent ? "bg-danger" : "bg-warm"}`}
+      />
       <div className="min-w-0">
         <h2
           className="m-0 text-title font-semibold text-ink"
@@ -57,13 +64,13 @@ export function PendingRequestsCalloutView({ state }: { state: CalloutState }) {
           {count} booking {count === 1 ? "request needs" : "requests need"} your response
         </h2>
         {detail ? (
-          <p className={`mb-0 mt-1 text-label ${urgent ? "text-danger" : "text-warn-ink"}`}>
+          <p className={`mb-0 mt-1 text-label ${urgent ? "font-semibold text-danger" : "text-warn-ink"}`}>
             {detail}
           </p>
         ) : null}
       </div>
       <Link
-        className="inline-flex min-h-11 items-center justify-center rounded-[8px] bg-brand px-4 text-label font-semibold text-white no-underline hover:bg-brand-dark"
+        className="inline-flex min-h-11 flex-none items-center justify-center rounded-lg bg-brand px-5 text-label font-semibold text-white no-underline hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         href="/owner/bookings"
       >
         Review requests

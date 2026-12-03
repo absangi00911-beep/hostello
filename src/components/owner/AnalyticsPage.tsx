@@ -2,17 +2,11 @@
 
 import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { useEffect, useState } from "react";
-import {
-  TrendingUp,
-  Users,
-  Eye,
-  Banknote,
-  BarChart3,
-} from "@/components/icons/HostelloIcons";
+import { Panel, PageHeader, SkeletonBlock, Stat, StatStrip } from "./ownerUi";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingState } from "@/components/ui/LoadingState";
 
-interface AnalyticsData {
+export interface AnalyticsData {
   totalViews: number;
   totalRequests: number;
   confirmedBookings: number;
@@ -81,7 +75,7 @@ function readApiError(value: unknown): string | null {
     : null;
 }
 
-async function loadAnalytics(signal: AbortSignal): Promise<AnalyticsData> {
+export async function loadAnalytics(signal: AbortSignal): Promise<AnalyticsData> {
   const response = await fetch("/api/owner/analytics", { signal });
   const payload: unknown = await response.json();
 
@@ -105,114 +99,124 @@ const currencyFormatter = new Intl.NumberFormat("en-PK", {
   maximumFractionDigits: 0,
 });
 
-const numberFormatter = new Intl.NumberFormat("en-PK");
+const compactCurrency = new Intl.NumberFormat("en-PK", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
-function MetricsCard({
-  icon: Icon,
-  label,
-  value,
-  trend,
-  className = "",
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-  trend?: string;
-  className?: string;
-}) {
-  return (
-    <article
-      className={`rounded-xl border border-line bg-surface p-4 sm:p-5 ${className}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-label font-medium text-muted">{label}</span>
-          <span className="mt-1 break-words text-title font-bold leading-tight tabular-nums text-ink sm:text-headline">
-            {value}
-          </span>
-          {trend && (
-            <span className="mt-2 text-label text-brand">{trend}</span>
-          )}
-        </div>
-        <div aria-hidden="true" className="hidden flex-none rounded-lg bg-brand-soft p-2.5 sm:block lg:hidden xl:block">
-          <Icon className="h-5 w-5 text-brand-dark" />
-        </div>
-      </div>
-    </article>
-  );
-}
+const numberFormatter = new Intl.NumberFormat("en-PK");
 
 function MonthlyChart({
   data,
 }: {
   data: AnalyticsData["byMonth"];
 }) {
+  const maxRevenue = Math.max(...data.map((d) => d.revenue), 0);
   const maxBookings = Math.max(...data.map((d) => d.bookings), 1);
   const hasActivity = data.some((d) => d.bookings > 0 || d.revenue > 0);
+  // Bars show revenue when there is any, otherwise bookings, so a month is never an empty bar.
+  const useRevenue = maxRevenue > 0;
 
   return (
-    <section
-      aria-labelledby="monthly-performance-title"
-      className="mt-6 rounded-xl border border-line bg-surface p-5 md:p-6"
+    <Panel
+      description={
+        hasActivity
+          ? useRevenue
+            ? "Revenue for each of the last months. The latest month is highlighted."
+            : "Bookings for each of the last months. The latest month is highlighted."
+          : "No bookings or revenue in this period yet."
+      }
+      id="monthly-performance"
+      title="Monthly performance"
     >
-      <h2
-        className="m-0 text-title font-semibold text-ink"
-        id="monthly-performance-title"
-      >
-        Monthly performance
-      </h2>
-      <p className="mt-1 mb-0 max-w-prose text-label text-muted">
-        {hasActivity
-          ? "Bookings and revenue for each of the last months. Bar length compares bookings with your busiest month."
-          : "No bookings or revenue in this period yet."}
-      </p>
       {hasActivity ? (
-        <table className="mt-4 w-full border-collapse text-left text-label">
-          <caption className="sr-only">
-            Bookings and revenue by month
-          </caption>
-          <thead>
-            <tr className="border-b border-line text-muted">
-              <th className="py-2 pr-3 font-semibold" scope="col">
-                Month
-              </th>
-              <th className="px-3 py-2 text-right font-semibold" scope="col">
-                Bookings
-              </th>
-              <th className="px-3 py-2 text-right font-semibold" scope="col">
-                Revenue
-              </th>
-              <th className="hidden w-[35%] py-2 pl-3 sm:table-cell" scope="col">
-                <span className="sr-only">Bookings compared with busiest month</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((month) => (
-              <tr className="border-b border-line last:border-b-0" key={month.key}>
-                <th className="py-3 pr-3 font-medium text-ink" scope="row">
-                  {month.label}
-                </th>
-                <td className="px-3 py-3 text-right tabular-nums text-ink">
-                  {numberFormatter.format(month.bookings)}
-                </td>
-                <td className="px-3 py-3 text-right tabular-nums text-ink">
-                  {currencyFormatter.format(month.revenue)}
-                </td>
-                <td aria-hidden="true" className="hidden py-3 pl-3 sm:table-cell">
-                  <div className="relative h-2 rounded-full bg-surface-muted">
-                    <div
-                      className="absolute left-0 top-0 h-2 rounded-full bg-brand transition-all duration-500 ease-out motion-reduce:transition-none"
-                      style={{ width: `${(month.bookings / maxBookings) * 100}%` }}
-                    />
+        <div className="grid gap-6">
+          <div aria-hidden="true" className="-mx-1 overflow-x-auto px-1 pb-1">
+            <div
+              className="flex h-48 min-w-[20rem] items-end gap-2 sm:gap-3 md:h-56"
+              style={{ minWidth: `${Math.max(data.length, 4) * 3.25}rem` }}
+            >
+              {data.map((month, index) => {
+                const ratio = useRevenue
+                  ? month.revenue / maxRevenue
+                  : month.bookings / maxBookings;
+                const latest = index === data.length - 1;
+                return (
+                  <div className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2" key={month.key}>
+                    <span className="truncate text-center text-meta font-semibold tabular-nums text-muted">
+                      {useRevenue
+                        ? compactCurrency.format(month.revenue)
+                        : numberFormatter.format(month.bookings)}
+                    </span>
+                    <div className="flex min-h-0 flex-1 items-end">
+                      <div
+                        className={`w-full rounded-t-md transition-all duration-500 ease-out motion-reduce:transition-none ${
+                          latest ? "bg-brand" : "bg-line-strong"
+                        }`}
+                        style={{ height: `${Math.max(ratio * 100, month.revenue || month.bookings ? 3 : 0.5)}%` }}
+                      />
+                    </div>
+                    <span className="truncate text-center text-meta font-medium text-muted">
+                      {month.label}
+                    </span>
                   </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="-mx-4 overflow-x-auto sm:-mx-5">
+            <table className="w-full min-w-[20rem] border-collapse text-left text-label">
+              <caption className="sr-only">Bookings and revenue by month</caption>
+              <thead>
+                <tr className="border-y border-line bg-canvas text-muted">
+                  <th className="px-4 py-2.5 font-semibold sm:px-5" scope="col">
+                    Month
+                  </th>
+                  <th className="px-3 py-2.5 text-right font-semibold" scope="col">
+                    Bookings
+                  </th>
+                  <th className="px-4 py-2.5 text-right font-semibold sm:px-5" scope="col">
+                    Revenue
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((month) => (
+                  <tr className="border-b border-line last:border-b-0" key={month.key}>
+                    <th className="px-4 py-3 font-medium text-ink sm:px-5" scope="row">
+                      {month.label}
+                    </th>
+                    <td className="px-3 py-3 text-right tabular-nums text-ink">
+                      {numberFormatter.format(month.bookings)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums text-ink sm:px-5">
+                      {currencyFormatter.format(month.revenue)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : null}
-    </section>
+    </Panel>
+  );
+}
+
+function AnalyticsSkeleton() {
+  return (
+    <div aria-hidden="true" className="grid gap-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
+        {[0, 1, 2, 3].map((key) => (
+          <div className="bg-surface px-5 py-4" key={key}>
+            <SkeletonBlock className="h-4 w-20" />
+            <SkeletonBlock className="mt-3 h-7 w-24" />
+          </div>
+        ))}
+      </div>
+      <SkeletonBlock className="h-72 w-full rounded-xl" />
+    </div>
   );
 }
 
@@ -228,70 +232,50 @@ export function AnalyticsPageContent({
   onRetry: () => void;
 }) {
   return (
-    <main id="main-content" className="bg-canvas pb-16 pt-8 md:pt-10">
-      <div className="w-full max-w-5xl">
-        <header className="mb-8 md:mb-10">
-          <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
-            Analytics
-          </h1>
-          <p className="mt-2 m-0 text-body text-muted">
-            Track your hostel performance and revenue.
-          </p>
-        </header>
+    <main id="main-content" className="w-full">
+      <PageHeader
+        description="Track your hostel performance and revenue."
+        title="Analytics"
+      />
 
-        {isLoading ? (
+      {isLoading ? (
+        <section aria-busy="true" role="status">
+          <LoadingState announce={false} className="sr-only" message="Loading analytics..." />
+          <AnalyticsSkeleton />
+        </section>
+      ) : error ? (
+        <LoadErrorPanel message={error} onRetry={onRetry} />
+      ) : analytics ? (
+        <div className="grid gap-4 md:gap-6">
+          <StatStrip label="Key metrics">
+            <Stat label="Total views" value={numberFormatter.format(analytics.totalViews)} />
+            <Stat label="Booking requests" value={numberFormatter.format(analytics.totalRequests)} />
+            <Stat label="Confirmed bookings" value={numberFormatter.format(analytics.confirmedBookings)} />
+            <Stat
+              hint="Requests that became bookings"
+              label="Conversion rate"
+              value={`${analytics.conversionRate.toFixed(1)}%`}
+            />
+          </StatStrip>
+
           <section
-            aria-busy="true"
-            className="py-8 text-label text-muted"
-            role="status"
+            aria-label="Total revenue"
+            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-xl border border-line bg-surface px-4 py-4 sm:px-5"
           >
-            <LoadingState announce={false} message="Loading analytics..." />
+            <p className="m-0 text-label font-medium text-muted">Total revenue</p>
+            <p className="m-0 text-[1.75rem] font-bold tabular-nums tracking-[-0.02em] text-ink md:text-[2rem]">
+              {currencyFormatter.format(analytics.totalRevenue)}
+            </p>
           </section>
-        ) : error ? (
-          <LoadErrorPanel message={error} onRetry={onRetry} />
-        ) : analytics ? (
-          <>
-            <section
-              aria-label="Key metrics"
-              className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3"
-            >
-              <MetricsCard
-                icon={Eye}
-                label="Total Views"
-                value={numberFormatter.format(analytics.totalViews)}
-              />
-              <MetricsCard
-                icon={Users}
-                label="Booking Requests"
-                value={numberFormatter.format(analytics.totalRequests)}
-              />
-              <MetricsCard
-                icon={TrendingUp}
-                label="Confirmed Bookings"
-                value={numberFormatter.format(analytics.confirmedBookings)}
-              />
-              <MetricsCard
-                icon={BarChart3}
-                label="Conversion Rate"
-                value={`${analytics.conversionRate.toFixed(1)}%`}
-              />
-              <MetricsCard
-                icon={Banknote}
-                label="Total Revenue"
-                value={currencyFormatter.format(analytics.totalRevenue)}
-                className="col-span-2"
-              />
-            </section>
 
-            <MonthlyChart data={analytics.byMonth} />
-          </>
-        ) : (
-          <LoadErrorPanel
-            message="Could not load analytics data. Please try again."
-            onRetry={onRetry}
-          />
-        )}
-      </div>
+          <MonthlyChart data={analytics.byMonth} />
+        </div>
+      ) : (
+        <LoadErrorPanel
+          message="Could not load analytics data. Please try again."
+          onRetry={onRetry}
+        />
+      )}
     </main>
   );
 }

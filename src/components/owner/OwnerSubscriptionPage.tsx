@@ -1,7 +1,7 @@
 "use client";
 
+import { PageHeader } from "./ownerUi";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PLANS } from "@/config/plans";
 import {
@@ -47,25 +47,39 @@ function PlanCard({
   const plan = PLANS[planKey];
   return (
     <div
-      className={`grid content-start gap-3 rounded-[16px] border p-5 ${current ? "border-brand bg-brand-soft" : "border-line bg-surface"}`}
+      className={`grid content-start gap-4 rounded-xl border bg-surface p-5 sm:p-6 ${
+        current ? "border-brand ring-1 ring-brand" : "border-line"
+      }`}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="m-0 text-body font-semibold text-ink">
-          {plan.label}
-        </h3>
-        {current ? (
-          <StatusBadge tone="info">Current plan</StatusBadge>
-        ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 text-title font-semibold text-ink">{plan.label}</h3>
+        {current ? <StatusBadge tone="info">Current plan</StatusBadge> : null}
       </div>
-      <p className="m-0 text-headline font-bold tracking-[-0.03em] text-ink">
+      <p className="m-0 text-[2rem] font-bold leading-none tabular-nums tracking-[-0.03em] text-ink">
         {plan.price === 0 ? "Free" : currencyFormatter.format(plan.price)}
         {plan.price > 0 ? (
-          <span className="text-label font-medium text-muted"> / month</span>
+          <span className="text-label font-medium tracking-normal text-muted"> / month</span>
         ) : null}
       </p>
-      <ul className="m-0 grid list-disc gap-1 pl-5 text-label text-ink">
+      <ul className="m-0 grid list-none gap-2.5 border-t border-line p-0 pt-4 text-label text-ink">
         {perks.map((perk) => (
-          <li key={perk}>{perk}</li>
+          <li className="flex items-start gap-2.5" key={perk}>
+            <svg
+              aria-hidden="true"
+              className="mt-0.5 flex-none text-brand"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.2"
+              viewBox="0 0 16 16"
+              width="16"
+            >
+              <path d="m3 8.5 3.2 3L13 4.5" />
+            </svg>
+            <span>{perk}</span>
+          </li>
         ))}
       </ul>
     </div>
@@ -97,19 +111,11 @@ export function OwnerSubscriptionContent({
   const limit = PLANS.FREE.maxListings;
 
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/owner"
-      >
-        ← Back to dashboard
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Subscription
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Choose the plan that fits how many listings you run.
-      </p>
+    <main id="main-content" className="w-full">
+      <PageHeader
+        description={"Choose the plan that fits how many listings you run."}
+        title="Subscription"
+      />
 
       {isLoading ? (
         <LoadingState className="text-muted" message="Loading subscription..." />
@@ -130,7 +136,7 @@ export function OwnerSubscriptionContent({
         <div className="grid gap-5">
           {returnState === "upgraded" && !isPro ? (
             <p
-              className="m-0 rounded-xl bg-warn-soft px-[13px] py-[11px] text-label text-warn-ink"
+              className="m-0 rounded-xl border border-line bg-warn-soft px-4 py-3 text-label text-warn-ink"
               role="status"
             >
               Thanks. We&apos;re waiting for the payment confirmation. Pro
@@ -146,7 +152,7 @@ export function OwnerSubscriptionContent({
           ) : null}
           {returnState === "upgraded" && isPro ? (
             <p
-              className="m-0 rounded-xl bg-brand-soft px-[13px] py-[11px] text-label text-brand-dark"
+              className="m-0 rounded-xl border border-brand bg-brand-soft px-4 py-3 text-label text-brand-dark"
               role="status"
             >
               Payment received. Your Pro plan is active.
@@ -154,7 +160,7 @@ export function OwnerSubscriptionContent({
           ) : null}
           {returnState === "cancelled" && !isPro ? (
             <p
-              className="m-0 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-muted"
+              className="m-0 rounded-xl border border-line bg-surface px-4 py-3 text-label text-muted"
               role="status"
             >
               Checkout was cancelled and you weren&apos;t charged. You can
@@ -191,7 +197,7 @@ export function OwnerSubscriptionContent({
             ) : null}
           </FormSection>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <PlanCard current={!isPro} perks={PLANS.FREE.perks} planKey="FREE" />
             <PlanCard current={isPro} perks={PLANS.PRO.perks} planKey="PRO" />
           </div>
@@ -200,14 +206,14 @@ export function OwnerSubscriptionContent({
             <div className="grid gap-3">
               {upgradeError ? (
                 <p
-                  className="m-0 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-danger"
+                  className="m-0 rounded-xl border border-danger bg-surface px-4 py-3 text-label text-danger"
                   role="alert"
                 >
                   {upgradeError}
                 </p>
               ) : null}
               <button
-                className={primaryButtonClassName}
+                className={`${primaryButtonClassName} w-full md:ml-auto md:w-auto`}
                 disabled={isUpgrading}
                 onClick={onUpgrade}
                 type="button"
@@ -216,7 +222,7 @@ export function OwnerSubscriptionContent({
                   ? "Redirecting to checkout…"
                   : `Upgrade to Pro for ${currencyFormatter.format(PLANS.PRO.price)}`}
               </button>
-              <p className="m-0 text-center text-label text-muted">
+              <p className="m-0 text-label text-muted md:text-right">
                 You&apos;ll pay securely with Safepay and come back here
                 afterwards.
               </p>
