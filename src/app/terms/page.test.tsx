@@ -9,8 +9,9 @@ vi.mock("@/lib/auth/header-user", () => ({
   getHeaderUser: async () => null,
 }));
 
-import PrivacyPage from "../privacy/page";
-import TermsPage from "./page";
+import PrivacyPage, { metadata as privacyMetadata } from "../privacy/page";
+import TermsPage, { metadata as termsMetadata } from "./page";
+import { STATIC_SITEMAP_PATHS } from "@/lib/sitemap";
 
 describe("legal placeholder pages", () => {
   it("marks terms as an unpublished placeholder", async () => {
@@ -28,5 +29,12 @@ describe("legal placeholder pages", () => {
     expect(markup).toContain("placeholder");
     expect(markup).toContain("Published content is not yet available");
     expect(markup).toContain("<header");
+  });
+
+  it("keeps both placeholders out of search results and the sitemap", () => {
+    expect(termsMetadata.robots).toEqual({ index: false, follow: true });
+    expect(privacyMetadata.robots).toEqual({ index: false, follow: true });
+    expect(STATIC_SITEMAP_PATHS).not.toContain("/terms");
+    expect(STATIC_SITEMAP_PATHS).not.toContain("/privacy");
   });
 });
