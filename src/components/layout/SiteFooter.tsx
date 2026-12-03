@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopyrightYear } from "@/components/layout/CopyrightYear";
 import { siteCopy } from "@/lib/site-copy";
 
 const linkClassName =
@@ -30,7 +31,7 @@ export function SiteFooter() {
           </Link>
         </nav>
         <p className="m-0 text-label text-muted">
-          © {new Date().getFullYear()} {footer.rights}
+          © <CopyrightYear serverYear={new Date().getFullYear()} /> {footer.rights}
         </p>
       </div>
     </footer>

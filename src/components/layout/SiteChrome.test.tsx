@@ -21,6 +21,7 @@ vi.mock("@/components/auth/BrowseAccountMenu", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
+import { CopyrightYear } from "./CopyrightYear";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
@@ -52,6 +53,13 @@ describe("SiteFooter", () => {
       "max-[720px]:group-has-[[data-mobile-bottom-bar]]/body:pb-[calc(80px+env(safe-area-inset-bottom))]",
     );
     expect(markup).not.toMatch(/(?<![:\]-])pb-\[calc\(80px/);
+  });
+
+  it("renders the server's year first, so hydration matches a prerendered page", () => {
+    const year = renderToStaticMarkup(<CopyrightYear serverYear={2025} />);
+
+    expect(year).toBe("2025");
+    expect(markup).toMatch(/© \d{4} HostelLo/);
   });
 
   it("contains no legal text", () => {
