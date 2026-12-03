@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   Field,
-  FormSection,
   controlProps,
   fieldClassName,
   secondaryButtonClassName,
@@ -18,6 +16,7 @@ import {
   type SearchSyncResult,
 } from "./adminSearchSync";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { AdminPage, AdminPanel } from "./AdminPage";
 
 const dangerButtonClassName = "btn-danger";
 
@@ -81,7 +80,7 @@ export function SyncAllCard({ onRun }: { onRun: RunSyncAction }) {
   }
 
   return (
-    <FormSection
+    <AdminPanel
       description="Re-indexes every live listing from the database. Use it after a data migration or if search results look out of date."
       title="Sync all listings"
     >
@@ -129,7 +128,7 @@ export function SyncAllCard({ onRun }: { onRun: RunSyncAction }) {
         </div>
       )}
       <ResultNotice result={result} />
-    </FormSection>
+    </AdminPanel>
   );
 }
 
@@ -155,7 +154,7 @@ export function SingleHostelCard({ onRun }: { onRun: RunSyncAction }) {
   }
 
   return (
-    <FormSection
+    <AdminPanel
       description="Fix one listing without re-indexing everything."
       title="One listing"
     >
@@ -228,33 +227,25 @@ export function SingleHostelCard({ onRun }: { onRun: RunSyncAction }) {
         </div>
       )}
       <ResultNotice result={result} />
-    </FormSection>
+    </AdminPanel>
   );
 }
 
 export function AdminSearchSyncContent({ onRun }: { onRun: RunSyncAction }) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Search index
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Keep the search index in line with the database. These actions only
-        change search. They never change a listing, its status or its bookings.
-        The server replies with a short message only, so this page cannot show
-        counts or the index state.
-      </p>
+    <AdminPage
+      title="Search index"
+      description={
+        <>
+          Keep the search index in line with the database. These actions only change search. They never change a listing, its status or its bookings. The server replies with a short message only, so this page cannot show counts or the index state.
+        </>
+      }
+    >
       <div className="grid gap-5">
         <SyncAllCard onRun={onRun} />
         <SingleHostelCard onRun={onRun} />
       </div>
-    </main>
+    </AdminPage>
   );
 }
 

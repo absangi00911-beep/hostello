@@ -43,7 +43,8 @@ describe("AdminRoute", () => {
     expect(markup).toMatch(
       /<a\b(?=[^>]*href="\/admin")(?=[^>]*aria-current="page")[^>]*>/,
     );
-    expect(markup).toContain("Admin console");
+    expect(markup).toContain("Overview");
+    expect(markup).toContain("Needs attention");
     expect(markup).toContain("Loading overview...");
   });
 });

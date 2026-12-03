@@ -21,8 +21,7 @@ describe("AdminSearchSyncContent", () => {
     expect(markup).toContain("never change a listing");
   });
 
-  it("links back to the admin console and caps the id field", () => {
-    expect(markup).toContain('href="/admin"');
+  it("caps the id field", () => {
     expect(markup).toContain('maxLength="64"');
   });
 

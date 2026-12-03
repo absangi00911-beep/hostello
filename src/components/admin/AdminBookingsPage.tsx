@@ -16,7 +16,14 @@ import {
 } from "./adminBookings";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import {
+  AdminEmpty,
+  AdminErrorPanel,
+  AdminLoading,
+  AdminPage,
+  AdminPanel,
+  AdminTabs,
+} from "./AdminPage";
 
 const PAGE_SIZE = 25;
 
@@ -59,49 +66,92 @@ export interface AdminBookingsContentProps {
   onLoadMore: () => void;
 }
 
+function stayRange(booking: AdminBooking) {
+  return `${dateFormatter.format(new Date(booking.checkIn))} – ${dateFormatter.format(new Date(booking.checkOut))}`;
+}
+
 function BookingCard({ booking }: { booking: AdminBooking }) {
   return (
-    <li className="grid gap-3 rounded-xl border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="m-0 text-body font-semibold text-ink">
-          {booking.hostel.name}
-        </h2>
-        <StatusBadge status={booking.status.toLowerCase()} tone={toneForBookingStatus(booking.status)}>
-          {adminBookingStatusLabel(booking.status)}
-        </StatusBadge>
-      </div>
-      <dl className="m-0 grid gap-2 text-label sm:grid-cols-2">
-        <div>
-          <dt className="text-muted">Payment status</dt>
-          <dd className="m-0 mt-1">
-            <StatusBadge tone={toneForPaymentStatus(booking.paymentStatus)}>
-              {adminBookingStatusLabel(booking.paymentStatus)}
-            </StatusBadge>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted">Stay</dt>
-          <dd className="m-0 text-ink">
-            {dateFormatter.format(new Date(booking.checkIn))} to{" "}
-            {dateFormatter.format(new Date(booking.checkOut))}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted">Guests</dt>
-          <dd className="m-0 text-ink">{booking.guests}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Total</dt>
-          <dd className="m-0 text-ink">{currencyFormatter.format(booking.total)}</dd>
-        </div>
-      </dl>
+    <li className="rounded-xl border border-line bg-surface">
       <Link
-        className="w-fit text-label font-semibold text-brand hover:underline"
+        className="grid gap-3 rounded-xl p-4 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         href={`/admin/bookings/${encodeURIComponent(booking.id)}`}
+        aria-label={`View booking at ${booking.hostel.name}`}
       >
-        View booking
+        <div className="flex items-start justify-between gap-3">
+          <p className="m-0 min-w-0 text-body font-semibold text-ink">{booking.hostel.name}</p>
+          <p className="m-0 flex-none text-body font-bold tabular-nums text-ink">
+            {currencyFormatter.format(booking.total)}
+          </p>
+        </div>
+        <p className="m-0 text-label text-muted">
+          {stayRange(booking)} · {booking.guests} {booking.guests === 1 ? "guest" : "guests"}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={booking.status.toLowerCase()} tone={toneForBookingStatus(booking.status)}>
+            {adminBookingStatusLabel(booking.status)}
+          </StatusBadge>
+          <StatusBadge tone={toneForPaymentStatus(booking.paymentStatus)}>
+            {adminBookingStatusLabel(booking.paymentStatus)}
+          </StatusBadge>
+        </div>
       </Link>
     </li>
+  );
+}
+
+function BookingsTable({ bookings }: { bookings: AdminBooking[] }) {
+  const head = "px-4 py-3 text-left text-meta font-semibold uppercase tracking-[0.06em] text-muted";
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[44rem] border-collapse text-label">
+        <caption className="sr-only">Bookings</caption>
+        <thead className="bg-surface-muted">
+          <tr>
+            <th className={head} scope="col">Hostel</th>
+            <th className={head} scope="col">Stay</th>
+            <th className={`${head} text-right`} scope="col">Guests</th>
+            <th className={head} scope="col">Status</th>
+            <th className={head} scope="col">Payment</th>
+            <th className={`${head} text-right`} scope="col">Total</th>
+            <th className={head} scope="col"><span className="sr-only">Open</span></th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {bookings.map((booking) => (
+            <tr key={booking.id} className="hover:bg-surface-muted/60">
+              <th className="px-4 py-3 text-left font-semibold text-ink" scope="row">
+                {booking.hostel.name}
+              </th>
+              <td className="whitespace-nowrap px-4 py-3 text-muted">{stayRange(booking)}</td>
+              <td className="px-4 py-3 text-right tabular-nums text-ink">{booking.guests}</td>
+              <td className="px-4 py-3">
+                <StatusBadge status={booking.status.toLowerCase()} tone={toneForBookingStatus(booking.status)}>
+                  {adminBookingStatusLabel(booking.status)}
+                </StatusBadge>
+              </td>
+              <td className="px-4 py-3">
+                <StatusBadge tone={toneForPaymentStatus(booking.paymentStatus)}>
+                  {adminBookingStatusLabel(booking.paymentStatus)}
+                </StatusBadge>
+              </td>
+              <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-ink">
+                {currencyFormatter.format(booking.total)}
+              </td>
+              <td className="px-4 py-3 text-right">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold text-brand no-underline hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                  href={`/admin/bookings/${encodeURIComponent(booking.id)}`}
+                  aria-label={`View booking at ${booking.hostel.name}`}
+                >
+                  View
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -118,76 +168,46 @@ export function AdminBookingsContent({
   onLoadMore,
 }: AdminBookingsContentProps) {
   return (
-    <main id="main-content" className="grid w-full max-w-5xl gap-5 pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <header>
-        <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">
-          Bookings
-        </h1>
-        <p className="mb-0 mt-2 text-body text-muted">
-          Review booking and payment status. Student contact and provider
-          identifiers are not shown here.
-        </p>
-      </header>
-
-      <nav aria-label="Filter bookings" className="flex flex-wrap gap-2">
-        {STATUS_TABS.map((tab) => (
-          <button
-            aria-pressed={status === tab.value}
-            className={`${secondaryButtonClassName} ${status === tab.value ? "bg-brand-soft text-brand-dark" : ""}`}
-            key={tab.value}
-            onClick={() => onStatusChange(tab.value)}
-            type="button"
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
+    <AdminPage
+      title="Bookings"
+      description="Booking and payment status. Student contact details and provider identifiers are never shown here."
+    >
+      <AdminTabs
+        label="Filter bookings"
+        onChange={onStatusChange}
+        options={STATUS_TABS}
+        value={status}
+      />
 
       {isLoading ? (
-        <LoadingState className="text-muted" message="Loading bookings..." />
+        <AdminLoading message="Loading bookings..." />
       ) : loadError ? (
-        <div className="rounded-xl bg-surface-muted p-4" role="alert">
-          <p className="m-0 text-danger">{loadError}</p>
-          <button
-            className={`${secondaryButtonClassName} mt-3`}
-            onClick={onRetry}
-            type="button"
-          >
-            Try again
-          </button>
-        </div>
+        <AdminErrorPanel message={loadError} onRetry={onRetry} />
       ) : bookings.length === 0 ? (
-        <p className="m-0 text-body text-muted">
-          No bookings to review.
-        </p>
+        <AdminEmpty
+          hint="Try another status filter."
+          title="No bookings to review."
+        />
       ) : (
         <>
           <p aria-live="polite" className="m-0 text-label text-muted">
-            {bookings.length} {bookings.length === 1 ? "booking" : "bookings"}{" "}
-            shown
+            {bookings.length} {bookings.length === 1 ? "booking" : "bookings"} shown
           </p>
-          <ul className="m-0 grid list-none gap-3 p-0">
+          <ul className="m-0 grid list-none gap-3 p-0 md:hidden">
             {bookings.map((booking) => (
               <BookingCard booking={booking} key={booking.id} />
             ))}
           </ul>
+          <AdminPanel className="hidden md:block" flush>
+            <BookingsTable bookings={bookings} />
+          </AdminPanel>
         </>
       )}
 
-      {moreError ? (
-        <p className="m-0 text-label text-danger" role="alert">
-          {moreError}
-        </p>
-      ) : null}
+      {moreError ? <AdminErrorPanel message={moreError} /> : null}
       {hasMore ? (
         <button
-          className={secondaryButtonClassName}
+          className={`${secondaryButtonClassName} w-full md:w-fit`}
           disabled={isLoadingMore}
           aria-busy={isLoadingMore}
           onClick={onLoadMore}
@@ -196,7 +216,7 @@ export function AdminBookingsContent({
           <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more bookings</LoadingLabel>
         </button>
       ) : null}
-    </main>
+    </AdminPage>
   );
 }
 

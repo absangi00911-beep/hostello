@@ -2,10 +2,8 @@
 
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
-  FormSection,
   fieldClassName,
   primaryButtonClassName,
   secondaryButtonClassName,
@@ -25,7 +23,7 @@ import {
 } from "./adminVerifications";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { AdminErrorPanel, AdminLoading, AdminPage, AdminPanel, AdminTabs } from "./AdminPage";
 
 const PAGE_SIZE = 20;
 
@@ -306,38 +304,22 @@ export function AdminVerificationsContent({
   onDecide,
 }: AdminVerificationsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Student verification
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Check student documents. The oldest submissions come first.
-      </p>
+    <AdminPage
+      title="Student verification"
+      description={
+        <>
+          Check student documents. The oldest submissions come first.
+        </>
+      }
+    >
 
       <div className="grid gap-5">
-        <div
-          aria-label="Verification status"
-          className="flex flex-wrap gap-2"
-          role="group"
-        >
-          {ADMIN_VERIFICATION_TABS.map((tab) => (
-            <button
-              aria-pressed={status === tab.value}
-              className={`${secondaryButtonClassName} ${status === tab.value ? "border-brand! bg-brand-soft! text-brand-dark!" : ""}`}
-              key={tab.value}
-              onClick={() => onStatusChange(tab.value)}
-              type="button"
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <AdminTabs
+          label="Verification status"
+          onChange={onStatusChange}
+          options={ADMIN_VERIFICATION_TABS}
+          value={status}
+        />
 
         <form
           className="flex gap-2"
@@ -370,20 +352,11 @@ export function AdminVerificationsContent({
           </p>
         ) : null}
 
-        <FormSection title="Students">
+        <AdminPanel title="Students">
           {isLoading ? (
-            <LoadingState className="text-muted" message="Loading verification requests..." />
+            <AdminLoading message="Loading verification requests..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
-              <p className="m-0 text-danger">{loadError}</p>
-              <button
-                className={`${secondaryButtonClassName} mt-3`}
-                onClick={onRetry}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <AdminErrorPanel message={loadError} onRetry={onRetry} />
           ) : students.length === 0 ? (
             <p className="m-0 text-body text-muted">
               {status === "PENDING"
@@ -395,7 +368,7 @@ export function AdminVerificationsContent({
               <p aria-live="polite" className="m-0 text-label text-muted">
                 {total} {total === 1 ? "student" : "students"}
               </p>
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
                 {students.map((student) => (
                   <VerificationCard
                     key={student.id}
@@ -428,9 +401,9 @@ export function AdminVerificationsContent({
               </button>
             </div>
           ) : null}
-        </FormSection>
+        </AdminPanel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 

@@ -1,11 +1,9 @@
 "use client";
 
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   Field,
-  FormSection,
   controlProps,
   fieldClassName,
   secondaryButtonClassName,
@@ -25,7 +23,7 @@ import {
 } from "./adminPayouts";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { AdminErrorPanel, AdminLoading, AdminPage, AdminPanel } from "./AdminPage";
 
 const PAGE_SIZE = 25;
 
@@ -404,7 +402,7 @@ function OwnerCard({
       {owner.payouts.length > 0 ? (
         <div className="grid gap-2">
           <h4 className="m-0 text-label font-semibold text-ink">Payouts</h4>
-          <ul className="m-0 grid list-none gap-3 p-0">
+          <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
             {owner.payouts.map((payout) => (
               <PayoutRow
                 key={payout.id}
@@ -460,19 +458,14 @@ export function AdminPayoutsContent({
   onVoid,
 }: AdminPayoutsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Owner payouts
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        A second admin must approve each payout batch before any transfer. Transfers are manual and off-platform; settlement remains disabled until custody and independent reconciliation are approved. Do not send funds based on a batch or approval alone.
-      </p>
+    <AdminPage
+      title="Owner payouts"
+      description={
+        <>
+          A second admin must approve each payout batch before any transfer. Transfers are manual and off-platform; settlement remains disabled until custody and independent reconciliation are approved. Do not send funds based on a batch or approval alone.
+        </>
+      }
+    >
 
       <div className="grid gap-5">
         {notice ? (
@@ -484,20 +477,11 @@ export function AdminPayoutsContent({
           </p>
         ) : null}
 
-        <FormSection title="Owners">
+        <AdminPanel title="Owners">
           {isLoading ? (
-            <LoadingState className="text-muted" message="Loading payouts..." />
+            <AdminLoading message="Loading payouts..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
-              <p className="m-0 text-danger">{loadError}</p>
-              <button
-                className={`${secondaryButtonClassName} mt-3`}
-                onClick={onRetry}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <AdminErrorPanel message={loadError} onRetry={onRetry} />
           ) : owners.length === 0 ? (
             <p className="m-0 text-body text-muted">
               No owners have money ready for payout or past payouts.
@@ -507,7 +491,7 @@ export function AdminPayoutsContent({
               <p aria-live="polite" className="m-0 text-label text-muted">
                 {total} {total === 1 ? "owner" : "owners"}
               </p>
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
                 {owners.map((owner) => (
                   <OwnerCard
                     key={owner.id}
@@ -542,9 +526,9 @@ export function AdminPayoutsContent({
               </button>
             </div>
           ) : null}
-        </FormSection>
+        </AdminPanel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 

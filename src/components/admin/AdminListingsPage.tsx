@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
-  FormSection,
   fieldClassName,
   primaryButtonClassName,
   secondaryButtonClassName,
@@ -35,6 +34,7 @@ import {
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { AdminErrorPanel, AdminLoading, AdminPage, AdminPanel, AdminTabs } from "./AdminPage";
 
 const PAGE_SIZE = 20;
 
@@ -513,34 +513,22 @@ export function AdminListingsContent({
   onModerate,
 }: AdminListingsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Listing review
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Check new listings before students can see them.
-      </p>
+    <AdminPage
+      title="Listing review"
+      description={
+        <>
+          Check new listings before students can see them.
+        </>
+      }
+    >
 
       <div className="grid gap-5">
-        <div aria-label="Listing status" className="flex flex-wrap gap-2" role="group">
-          {ADMIN_LISTING_TABS.map((tab) => (
-            <button
-              aria-pressed={status === tab.value}
-              className={`${secondaryButtonClassName} ${status === tab.value ? "border-brand! bg-brand-soft! text-brand-dark!" : ""}`}
-              key={tab.value}
-              onClick={() => onStatusChange(tab.value)}
-              type="button"
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <AdminTabs
+          label="Listing status"
+          onChange={onStatusChange}
+          options={ADMIN_LISTING_TABS}
+          value={status}
+        />
 
         <form
           className="flex gap-2"
@@ -573,20 +561,11 @@ export function AdminListingsContent({
           </p>
         ) : null}
 
-        <FormSection title="Listings">
+        <AdminPanel title="Listings">
           {isLoading ? (
-            <LoadingState className="text-muted" message="Loading listings..." />
+            <AdminLoading message="Loading listings..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
-              <p className="m-0 text-danger">{loadError}</p>
-              <button
-                className={`${secondaryButtonClassName} mt-3`}
-                onClick={onRetry}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <AdminErrorPanel message={loadError} onRetry={onRetry} />
           ) : listings.length === 0 ? (
             <p className="m-0 text-body text-muted">
               {status === "PENDING_REVIEW"
@@ -598,7 +577,7 @@ export function AdminListingsContent({
               <p aria-live="polite" className="m-0 text-label text-muted">
                 {total} {total === 1 ? "listing" : "listings"}
               </p>
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
                 {listings.map((listing) => (
                   <ListingReviewCard
                     key={listing.id}
@@ -630,9 +609,9 @@ export function AdminListingsContent({
               </button>
             </div>
           ) : null}
-        </FormSection>
+        </AdminPanel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 

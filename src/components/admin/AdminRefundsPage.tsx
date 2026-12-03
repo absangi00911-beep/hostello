@@ -4,7 +4,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
-  FormSection,
   secondaryButtonClassName,
 } from "@/components/owner/ListingFormFields";
 import { AdminUncertainActionNotice } from "./AdminUncertainActionNotice";
@@ -19,7 +18,7 @@ import {
 } from "./adminRefunds";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { AdminErrorPanel, AdminLoading, AdminPage, AdminPanel } from "./AdminPage";
 
 const PAGE_SIZE = 50;
 
@@ -271,21 +270,14 @@ export function AdminRefundsContent({
   onRefund,
 }: AdminRefundsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Refunds
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Cancelled bookings that were paid and still have money to return. The
-        amount comes from the cancellation terms. You can send up to 5 refund
-        actions an hour.
-      </p>
+    <AdminPage
+      title="Refunds"
+      description={
+        <>
+          Cancelled bookings that were paid and still have money to return. The amount comes from the cancellation terms. You can send up to 5 refund actions an hour.
+        </>
+      }
+    >
 
       <div className="grid gap-5">
         {notice ? (
@@ -297,20 +289,11 @@ export function AdminRefundsContent({
           </p>
         ) : null}
 
-        <FormSection title="Needs a refund">
+        <AdminPanel title="Needs a refund">
           {isLoading ? (
-            <LoadingState className="text-muted" message="Loading cancelled bookings..." />
+            <AdminLoading message="Loading cancelled bookings..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
-              <p className="m-0 text-danger">{loadError}</p>
-              <button
-                className={`${secondaryButtonClassName} mt-3`}
-                onClick={onRetry}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <AdminErrorPanel message={loadError} onRetry={onRetry} />
           ) : bookings.length === 0 ? (
             <p className="m-0 text-body text-muted">
               {hasMore
@@ -324,7 +307,7 @@ export function AdminRefundsContent({
                 {bookings.length === 1 ? "booking needs" : "bookings need"} a
                 refund
               </p>
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
                 {bookings.map((booking) => (
                   <RefundCard
                     booking={booking}
@@ -362,9 +345,9 @@ export function AdminRefundsContent({
               </div>
             </div>
           ) : null}
-        </FormSection>
+        </AdminPanel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 

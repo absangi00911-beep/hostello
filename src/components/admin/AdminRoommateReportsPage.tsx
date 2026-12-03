@@ -4,7 +4,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
-  FormSection,
   secondaryButtonClassName,
 } from "@/components/owner/ListingFormFields";
 import { AdminUncertainActionNotice } from "./AdminUncertainActionNotice";
@@ -20,7 +19,7 @@ import {
 } from "./adminRoommateReports";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { AdminErrorPanel, AdminLoading, AdminPage, AdminPanel } from "./AdminPage";
 
 const PAGE_SIZE = 20;
 
@@ -257,21 +256,14 @@ export function AdminRoommateReportsContent({
   onDelete,
 }: AdminRoommateReportsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Roommate reports
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Review roommate posts that students have reported. A post is hidden
-        from students once it reaches {hideThreshold} reports. Deleting is the
-        only action available, and reports cannot be dismissed.
-      </p>
+    <AdminPage
+      title="Roommate reports"
+      description={
+        <>
+          Review roommate posts that students have reported. A post is hidden from students once it reaches {hideThreshold} reports. Deleting is the only action available, and reports cannot be dismissed.
+        </>
+      }
+    >
 
       <div className="grid gap-5">
         {notice ? (
@@ -283,20 +275,11 @@ export function AdminRoommateReportsContent({
           </p>
         ) : null}
 
-        <FormSection title="Reported posts">
+        <AdminPanel title="Reported posts">
           {isLoading ? (
-            <LoadingState className="text-muted" message="Loading reported posts..." />
+            <AdminLoading message="Loading reported posts..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
-              <p className="m-0 text-danger">{loadError}</p>
-              <button
-                className={`${secondaryButtonClassName} mt-3`}
-                onClick={onRetry}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <AdminErrorPanel message={loadError} onRetry={onRetry} />
           ) : posts.length === 0 ? (
             <p className="m-0 text-body text-muted">
               No roommate posts have been reported.
@@ -306,7 +289,7 @@ export function AdminRoommateReportsContent({
               <p aria-live="polite" className="m-0 text-label text-muted">
                 {total} reported {total === 1 ? "post" : "posts"}
               </p>
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
                 {posts.map((post) => (
                   <ReportedPostCard
                     hideThreshold={hideThreshold}
@@ -340,9 +323,9 @@ export function AdminRoommateReportsContent({
               </button>
             </div>
           ) : null}
-        </FormSection>
+        </AdminPanel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 

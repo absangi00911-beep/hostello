@@ -1,11 +1,9 @@
 "use client";
 
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   Field,
-  FormSection,
   controlProps,
   fieldClassName,
   secondaryButtonClassName,
@@ -28,7 +26,7 @@ import {
 } from "./adminPaymentEvents";
 import { describeRequestError } from "@/lib/request-errors";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { AdminErrorPanel, AdminLoading, AdminPage, AdminPanel } from "./AdminPage";
 
 const PAGE_SIZE = 25;
 
@@ -319,21 +317,14 @@ export function AdminPaymentEventsContent({
   onRetryEvent,
 }: AdminPaymentEventsContentProps) {
   return (
-    <main id="main-content" className="w-full max-w-5xl pb-16 pt-8 md:pt-10">
-      <Link
-        className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-        href="/admin"
-      >
-        ← Back to admin console
-      </Link>
-      <h1 className="mb-0 mt-3 text-page-title font-semibold tracking-[-0.03em] text-ink">
-        Payment events
-      </h1>
-      <p className="mb-6 mt-2 text-body text-muted">
-        Safepay payment notifications that did not finish processing. Events
-        that can be retried are replayed from the evidence stored when they
-        arrived. You can queue up to 5 retries an hour.
-      </p>
+    <AdminPage
+      title="Payment events"
+      description={
+        <>
+          Safepay payment notifications that did not finish processing. Events that can be retried are replayed from the evidence stored when they arrived. You can queue up to 5 retries an hour.
+        </>
+      }
+    >
 
       <div className="grid gap-5">
         {notice ? (
@@ -345,20 +336,11 @@ export function AdminPaymentEventsContent({
           </p>
         ) : null}
 
-        <FormSection title="Needs attention">
+        <AdminPanel title="Needs attention">
           {isLoading ? (
-            <LoadingState className="text-muted" message="Loading payment events..." />
+            <AdminLoading message="Loading payment events..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
-              <p className="m-0 text-danger">{loadError}</p>
-              <button
-                className={`${secondaryButtonClassName} mt-3`}
-                onClick={onRetry}
-                type="button"
-              >
-                Try again
-              </button>
-            </div>
+            <AdminErrorPanel message={loadError} onRetry={onRetry} />
           ) : events.length === 0 ? (
             <p className="m-0 text-body text-muted">
               No payment events need attention.
@@ -368,7 +350,7 @@ export function AdminPaymentEventsContent({
               <p aria-live="polite" className="m-0 text-label text-muted">
                 {total} {total === 1 ? "event needs" : "events need"} attention
               </p>
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 grid list-none items-start gap-3 p-0 2xl:grid-cols-2">
                 {events.map((event) => (
                   <EventCard
                     event={event}
@@ -400,9 +382,9 @@ export function AdminPaymentEventsContent({
               </button>
             </div>
           ) : null}
-        </FormSection>
+        </AdminPanel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 
