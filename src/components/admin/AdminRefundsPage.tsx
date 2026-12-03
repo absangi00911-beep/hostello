@@ -18,6 +18,7 @@ import {
   type RefundBooking,
 } from "./adminRefunds";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingButton";
 
 const PAGE_SIZE = 50;
 
@@ -353,10 +354,11 @@ export function AdminRefundsContent({
                 <button
                   className={secondaryButtonClassName}
                   disabled={isLoadingMore}
+                  aria-busy={isLoadingMore}
                   onClick={onLoadMore}
                   type="button"
                 >
-                  {isLoadingMore ? "Loading…" : "Load older bookings"}
+                  <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load older bookings</LoadingLabel>
                 </button>
               </div>
             </div>

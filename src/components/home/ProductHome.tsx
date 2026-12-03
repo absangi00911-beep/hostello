@@ -13,6 +13,7 @@ import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
 import { readErrorMessage, useSavedHostels } from "./useSavedHostels";
 import { isLoadedResultsCurrent, type LoadedResults } from "@/lib/loaded-results";
 import { NEARBY_COORDINATES_SESSION_KEY } from "@/lib/nearby-search";
+import { Spinner } from "@/components/ui/Spinner";
 
 export { fetchSavedHostelSlugs } from "./useSavedHostels";
 
@@ -177,7 +178,7 @@ export default function ProductHome({
             {isLoading && (
               <div className="flex items-center justify-center py-12" role="status">
                 <div className="flex items-center gap-3">
-                  <div className="h-6 w-6 motion-safe:animate-spin rounded-full border-2 border-brand border-t-transparent" />
+                  <Spinner className="text-brand" />
                   <p className="m-0 text-body text-muted">Finding stays…</p>
                 </div>
               </div>

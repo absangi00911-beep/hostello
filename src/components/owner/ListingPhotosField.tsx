@@ -11,6 +11,7 @@ import { prepareImageForUpload } from "@/lib/client-image-prepare";
 import { LISTING_LIMITS } from "./listing-form";
 import { secondaryButtonClassName } from "./ListingFormFields";
 import { describeRequestError } from "@/lib/request-errors";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 
 /** Client-side mirror of the /api/upload checks, so obvious problems fail fast. */
 export function validateImageFile(file: { type: string; size: number }): string | null {
@@ -192,6 +193,15 @@ export function ListingPhotosField({
           {MAX_IMAGE_SIZE_MB}MB are resized automatically. The first photo is the cover.
         </span>
       </div>
+
+      {isUploading ? (
+        <ProgressBar
+          className="max-w-sm"
+          label="Photo upload progress"
+          max={progress?.total ?? 1}
+          value={progress && progress.total > 1 ? progress.current - 1 : null}
+        />
+      ) : null}
 
       {error ? (
         <p className="m-0 text-label text-danger" role="alert">

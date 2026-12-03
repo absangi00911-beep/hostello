@@ -10,6 +10,7 @@ import {
 } from "./AuthPageShell";
 import { PasswordField } from "./PasswordField";
 import { validateSignupPassword } from "./SignupForm";
+import { LoadingLabel } from "@/components/ui/LoadingButton";
 
 export function ResetPasswordForm({ token }: { token: string | null }) {
   const [password, setPassword] = useState("");
@@ -114,7 +115,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
           disabled={isSubmitting}
           type="submit"
         >
-          {isSubmitting ? "Saving…" : "Change password"}
+          <LoadingLabel loading={isSubmitting} loadingText="Saving…">Change password</LoadingLabel>
         </button>
       </form>
       <p className="mb-0 mt-5 text-center text-label text-muted">

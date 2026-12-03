@@ -19,6 +19,7 @@ import {
   type ReportedRoommatePost,
 } from "./adminRoommateReports";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingButton";
 
 const PAGE_SIZE = 20;
 
@@ -332,10 +333,11 @@ export function AdminRoommateReportsContent({
               <button
                 className={secondaryButtonClassName}
                 disabled={isLoadingMore}
+                aria-busy={isLoadingMore}
                 onClick={onLoadMore}
                 type="button"
               >
-                {isLoadingMore ? "Loading…" : "Load more"}
+                <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
               </button>
             </div>
           ) : null}

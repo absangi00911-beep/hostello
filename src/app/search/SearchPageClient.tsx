@@ -38,6 +38,7 @@ import {
 import { useHostelSearch } from "./useHostelSearch";
 import { trackOnce } from "@/lib/analytics/client";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 export function getPaginationPages(currentPage: number, pageCount: number): number[] {
   if (pageCount <= 5) {
@@ -102,12 +103,7 @@ function ResultsSkeleton() {
       className="search-result-grid grid grid-cols-2 gap-x-[18px] gap-y-6 [@media(max-width:520px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:520px)]:gap-y-[22px]"
     >
       {Array.from({ length: 4 }, (_, index) => (
-        <div key={index}>
-          <div className="aspect-[1.28] motion-safe:animate-pulse rounded-xl bg-surface-muted [@media(max-width:520px)]:aspect-[1.35]" />
-          <div className="mt-3 h-4 w-3/5 motion-safe:animate-pulse rounded-md bg-surface-muted" />
-          <div className="mt-2 h-3 w-2/5 motion-safe:animate-pulse rounded-md bg-surface-muted" />
-          <div className="mt-3 h-4 w-1/3 motion-safe:animate-pulse rounded-md bg-surface-muted" />
-        </div>
+        <SkeletonCard key={index} />
       ))}
     </div>
   );

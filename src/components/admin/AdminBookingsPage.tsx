@@ -15,6 +15,7 @@ import {
   type AdminBookingStatusFilter,
 } from "./adminBookings";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingButton";
 
 const PAGE_SIZE = 25;
 
@@ -189,10 +190,11 @@ export function AdminBookingsContent({
         <button
           className={secondaryButtonClassName}
           disabled={isLoadingMore}
+          aria-busy={isLoadingMore}
           onClick={onLoadMore}
           type="button"
         >
-          {isLoadingMore ? "Loading…" : "Load more bookings"}
+          <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more bookings</LoadingLabel>
         </button>
       ) : null}
     </main>

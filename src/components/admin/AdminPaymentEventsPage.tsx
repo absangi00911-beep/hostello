@@ -27,6 +27,7 @@ import {
   type AdminPaymentEvent,
 } from "./adminPaymentEvents";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingButton";
 
 const PAGE_SIZE = 25;
 
@@ -392,10 +393,11 @@ export function AdminPaymentEventsContent({
               <button
                 className={secondaryButtonClassName}
                 disabled={isLoadingMore}
+                aria-busy={isLoadingMore}
                 onClick={onLoadMore}
                 type="button"
               >
-                {isLoadingMore ? "Loading…" : "Load more"}
+                <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
               </button>
             </div>
           ) : null}

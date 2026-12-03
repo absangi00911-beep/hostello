@@ -6,6 +6,7 @@ import { announceUnreadCount } from "./useUnreadNotificationCount";
 import { buildAvailabilityAlertSearchResultsHref } from "@/lib/availability-alert-links";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingButton";
 
 type AvailabilityAlertNotificationData = {
   type: "HOSTEL" | "SEARCH";
@@ -534,10 +535,11 @@ export function NotificationsPage({ role }: { role: Role }) {
           <button
             className={actionClassName}
             disabled={isLoadingMore}
+            aria-busy={isLoadingMore}
             onClick={loadMore}
             type="button"
           >
-            {isLoadingMore ? "Loading…" : "Load more"}
+            <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
           </button>
         </div>
       ) : null}

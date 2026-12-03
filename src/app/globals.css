@@ -396,3 +396,26 @@ select[class~="border-line"]:not(:focus),
 textarea[class~="border-line"]:not(:focus) {
   border-color: var(--control-border);
 }
+
+/* Indeterminate ProgressBar: a bar that slides across its track. */
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sliding: show a static, partly filled bar instead. */
+  .progress-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
