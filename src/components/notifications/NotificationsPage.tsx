@@ -6,7 +6,8 @@ import { announceUnreadCount } from "./useUnreadNotificationCount";
 import { buildAvailabilityAlertSearchResultsHref } from "@/lib/availability-alert-links";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 type AvailabilityAlertNotificationData = {
   type: "HOSTEL" | "SEARCH";
@@ -430,9 +431,7 @@ export function NotificationsPage({ role }: { role: Role }) {
       </p>
 
       {isLoading ? (
-        <p aria-live="polite" className="text-muted" role="status">
-          Loading notifications...
-        </p>
+        <LoadingState className="text-muted" message="Loading notifications..." />
       ) : loadError ? (
         <div className="rounded-xl bg-surface-muted p-4" role="alert">
           <p className="m-0 text-danger">{loadError}</p>

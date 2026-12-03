@@ -16,6 +16,7 @@ import type { AlertRecord } from "@/components/student/availability-alert-types"
 import type { AvailabilityAlertFormInitial } from "@/components/student/availability-alert-form-model";
 import { useAvailabilityAlerts } from "@/components/student/use-availability-alerts";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 export function AvailabilityAlertsPage({
   initial,
@@ -112,7 +113,7 @@ export function AvailabilityAlertsPage({
           onClick={refreshUncertain}
           type="button"
         >
-          {refreshingUncertain ? "Refreshing…" : "Refresh alerts"}
+          <LoadingLabel loading={refreshingUncertain} loadingText="Refreshing…">Refresh alerts</LoadingLabel>
         </button>
       )}
 

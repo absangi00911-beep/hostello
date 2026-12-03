@@ -11,6 +11,8 @@ import {
 } from "react";
 import { formatPrice } from "@hostello/shared";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 export interface RoommatePost {
   id: string;
@@ -346,9 +348,7 @@ export function RoommatesPage({
       </div>
 
       {isLoading ? (
-        <p className="text-muted" role="status">
-          Loading roommate posts…
-        </p>
+        <LoadingState className="text-muted" message="Loading roommate posts…" />
       ) : loadError ? (
         <p className="rounded-xl bg-surface-muted p-4 text-danger" role="alert">
           {loadError}
@@ -412,7 +412,7 @@ export function RoommatesPage({
                         onClick={() => deleteOwnPost(ownPost)}
                         type="button"
                       >
-                        {isBusy ? "Deleting…" : "Yes, delete post"}
+                        <LoadingLabel loading={isBusy} loadingText="Deleting…">Yes, delete post</LoadingLabel>
                       </button>
                       <button
                         className={buttonClassName}
@@ -481,7 +481,7 @@ export function RoommatesPage({
                 disabled={isBusy}
                 type="submit"
               >
-                {isBusy ? "Saving…" : ownPost ? "Update post" : "Publish post"}
+                <LoadingLabel loading={isBusy} loadingText="Saving…">{ownPost ? "Update post" : "Publish post"}</LoadingLabel>
               </button>
             </form>
           </section>
@@ -536,7 +536,7 @@ export function RoommatesPage({
                           disabled={isBusy}
                           type="submit"
                         >
-                          {isBusy ? "Sending…" : "Send report"}
+                          <LoadingLabel loading={isBusy} loadingText="Sending…">Send report</LoadingLabel>
                         </button>
                         <button
                           className={buttonClassName}

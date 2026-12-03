@@ -7,6 +7,8 @@ import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { prepareImageForUpload } from "@/lib/client-image-prepare";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 export type VerificationStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
 
@@ -162,9 +164,7 @@ export function StudentVerificationPage() {
         />
 
       {isLoading ? (
-        <p className="text-muted" role="status">
-          Loading verification status...
-        </p>
+        <LoadingState className="text-muted" message="Loading verification status..." />
       ) : loadError || !status ? (
         <p className="rounded-xl bg-surface-muted p-4 text-danger" role="alert">
           {loadError ?? "Could not load your verification status."}
@@ -214,7 +214,7 @@ export function StudentVerificationPage() {
               disabled={isSubmitting}
               type="submit"
             >
-              {isSubmitting ? "Submitting…" : "Submit for review"}
+              <LoadingLabel loading={isSubmitting} loadingText="Submitting…">Submit for review</LoadingLabel>
             </button>
           </form>
         </>

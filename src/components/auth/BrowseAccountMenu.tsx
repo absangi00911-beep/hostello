@@ -13,6 +13,7 @@ import {
 } from "@/components/notifications/useUnreadNotificationCount";
 import { getAccountNavigationItems } from "@/lib/product-navigation";
 import { LoginDialogTrigger } from "./LoginDialogTrigger";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 export interface BrowseAccountUser {
   name?: string | null;
@@ -144,7 +145,7 @@ export function BrowseAccountMenu({
               void handleSignOut();
             }}
           >
-            {isSigningOut ? "Signing out…" : "Sign out"}
+            <LoadingLabel loading={isSigningOut} loadingText="Signing out…">Sign out</LoadingLabel>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

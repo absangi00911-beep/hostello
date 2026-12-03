@@ -19,7 +19,8 @@ import {
   secondaryButtonClassName,
 } from "./ListingFormFields";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
@@ -163,7 +164,7 @@ function BookingCard({
                 onClick={() => onDecline(booking.id)}
                 type="button"
               >
-                {busy ? "Declining…" : "Yes, decline and refund"}
+                <LoadingLabel loading={busy} loadingText="Declining…">Yes, decline and refund</LoadingLabel>
               </button>
               <button
                 className={secondaryButtonClassName}
@@ -186,7 +187,7 @@ function BookingCard({
               onClick={() => onConfirm(booking.id)}
               type="button"
             >
-              {busy ? "Confirming…" : "Confirm booking"}
+              <LoadingLabel loading={busy} loadingText="Confirming…">Confirm booking</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}
@@ -298,9 +299,7 @@ export function OwnerBookingsContent({
       </p>
 
       {isLoading ? (
-        <p className="text-muted" role="status">
-          Loading bookings...
-        </p>
+        <LoadingState className="text-muted" message="Loading bookings..." />
       ) : loadError ? (
         <div className="rounded-xl bg-surface-muted p-4" role="alert">
           <p className="m-0 text-danger">{loadError}</p>

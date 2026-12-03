@@ -24,7 +24,8 @@ import {
   type AdminPayoutOwner,
 } from "./adminPayouts";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 25;
 
@@ -195,7 +196,7 @@ export function VoidForm({
           }}
           type="button"
         >
-          {busy ? "Working…" : "Void batch"}
+          <LoadingLabel loading={busy} loadingText="Working…">Void batch</LoadingLabel>
         </button>
         <button
           className={secondaryButtonClassName}
@@ -306,7 +307,7 @@ function PayoutRow({
               }}
               type="button"
             >
-              {busy ? "Approving..." : "Approve payout"}
+              <LoadingLabel loading={busy} loadingText="Approving...">Approve payout</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}
@@ -387,7 +388,7 @@ function OwnerCard({
             onClick={() => void generate()}
             type="button"
           >
-            {busy ? "Working…" : "Generate payout batch"}
+            <LoadingLabel loading={busy} loadingText="Working…">Generate payout batch</LoadingLabel>
           </button>
           {blocked ? (
             <span className="text-label text-muted">{blocked}</span>
@@ -485,9 +486,7 @@ export function AdminPayoutsContent({
 
         <FormSection title="Owners">
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading payouts...
-            </p>
+            <LoadingState className="text-muted" message="Loading payouts..." />
           ) : loadError ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>

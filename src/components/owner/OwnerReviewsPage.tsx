@@ -21,7 +21,8 @@ import {
   type ReviewStats,
 } from "./ownerReviews";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
@@ -167,7 +168,7 @@ function ReviewCard({
               onClick={() => void save()}
               type="button"
             >
-              {busy ? "Saving…" : "Save reply"}
+              <LoadingLabel loading={busy} loadingText="Saving…">Save reply</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}
@@ -213,7 +214,7 @@ function ReviewCard({
                 ref={deleteButtonRef}
                 type="button"
               >
-                {busy ? "Removing…" : "Delete reply"}
+                <LoadingLabel loading={busy} loadingText="Removing…">Delete reply</LoadingLabel>
               </button>
             )}
           </div>
@@ -235,7 +236,7 @@ function ReviewCard({
                   onClick={() => void remove()}
                   type="button"
                 >
-                  {busy ? "Removing…" : "Yes, delete reply"}
+                  <LoadingLabel loading={busy} loadingText="Removing…">Yes, delete reply</LoadingLabel>
                 </button>
                 <button
                   className={secondaryButtonClassName}
@@ -374,9 +375,7 @@ export function OwnerReviewsContent({
 
         <FormSection title="Reviews">
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading reviews...
-            </p>
+            <LoadingState className="text-muted" message="Loading reviews..." />
           ) : loadError ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>

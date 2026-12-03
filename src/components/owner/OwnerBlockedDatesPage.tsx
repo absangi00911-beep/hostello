@@ -21,6 +21,8 @@ import {
   type BlockedRangeInput,
 } from "./ownerBlockedDates";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
@@ -70,7 +72,7 @@ function RangeRow({
             ref={removeButtonRef}
             type="button"
           >
-            {isRemoving ? "Removing…" : "Remove"}
+            <LoadingLabel loading={isRemoving} loadingText="Removing…">Remove</LoadingLabel>
           </button>
         )}
       </div>
@@ -92,7 +94,7 @@ function RangeRow({
               onClick={() => onRemove(range.id)}
               type="button"
             >
-              {isRemoving ? "Removing…" : "Yes, remove block"}
+              <LoadingLabel loading={isRemoving} loadingText="Removing…">Yes, remove block</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}
@@ -238,7 +240,7 @@ export function OwnerBlockedDatesContent({
                 disabled={isSaving}
                 type="submit"
               >
-                {isSaving ? "Saving…" : "Block these dates"}
+                <LoadingLabel loading={isSaving} loadingText="Saving…">Block these dates</LoadingLabel>
               </button>
             </div>
           </form>
@@ -246,9 +248,7 @@ export function OwnerBlockedDatesContent({
 
         <FormSection title="Blocked ranges">
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading blocked dates...
-            </p>
+            <LoadingState className="text-muted" message="Loading blocked dates..." />
           ) : loadError ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>
@@ -305,7 +305,7 @@ export function OwnerBlockedDatesContent({
                 onClick={onLoadMore}
                 type="button"
               >
-                {isLoadingMore ? "Loading…" : "Load more"}
+                <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
               </button>
             </div>
           ) : null}

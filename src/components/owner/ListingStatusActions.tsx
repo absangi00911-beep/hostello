@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { secondaryButtonClassName } from "./ListingFormFields";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 type ActionableStatus = "ACTIVE" | "DRAFT";
 
@@ -89,7 +90,7 @@ export function ListingStatusActions({
           onClick={() => void run(action.next)}
           type="button"
         >
-          {isWorking ? "Working…" : action.label}
+          <LoadingLabel loading={isWorking} loadingText="Working…">{action.label}</LoadingLabel>
         </button>
       </div>
     </section>

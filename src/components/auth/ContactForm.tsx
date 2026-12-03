@@ -6,6 +6,7 @@ import {
   authButtonClassName,
   authInputClassName,
 } from "./AuthPageShell";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 const MESSAGE_MAX = 5_000;
 const MESSAGE_MIN = 20;
@@ -170,7 +171,7 @@ export function ContactForm({
           disabled={isSubmitting}
           type="submit"
         >
-          {isSubmitting ? "Sending…" : "Send message"}
+          <LoadingLabel loading={isSubmitting} loadingText="Sending…">Send message</LoadingLabel>
         </button>
       </form>
     </>

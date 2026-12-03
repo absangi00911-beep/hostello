@@ -19,7 +19,8 @@ import {
   type ReportedRoommatePost,
 } from "./adminRoommateReports";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
@@ -83,7 +84,7 @@ export function DeleteForm({
           onClick={onConfirm}
           type="button"
         >
-          {busy ? "Working…" : "Delete post"}
+          <LoadingLabel loading={busy} loadingText="Working…">Delete post</LoadingLabel>
         </button>
         <button
           aria-label={`Cancel deletion of ${post.authorName}'s post`}
@@ -284,9 +285,7 @@ export function AdminRoommateReportsContent({
 
         <FormSection title="Reported posts">
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading reported posts...
-            </p>
+            <LoadingState className="text-muted" message="Loading reported posts..." />
           ) : loadError ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>

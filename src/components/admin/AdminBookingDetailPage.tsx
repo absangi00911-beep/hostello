@@ -7,6 +7,7 @@ import { secondaryButtonClassName } from "@/components/owner/ListingFormFields";
 import { readAdminError } from "./adminListings";
 import { adminBookingStatusLabel, parseAdminBooking, type AdminBooking } from "./adminBookings";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const dateFormatter = new Intl.DateTimeFormat("en-PK", {
   day: "numeric",
@@ -56,9 +57,7 @@ export function AdminBookingDetailContent({
         Booking detail
       </h1>
       {isLoading ? (
-        <p className="m-0 text-muted" role="status">
-          Loading booking...
-        </p>
+        <LoadingState className="text-muted" message="Loading booking..." />
       ) : loadError ? (
         <div className="rounded-xl bg-surface-muted p-4" role="alert">
           <p className="m-0 text-danger">{loadError}</p>

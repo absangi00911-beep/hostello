@@ -18,6 +18,7 @@ import {
   type SubscriptionReturnState,
 } from "./ownerSubscription";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const currencyFormatter = new Intl.NumberFormat("en-PK", {
   style: "currency",
@@ -111,9 +112,7 @@ export function OwnerSubscriptionContent({
       </p>
 
       {isLoading ? (
-        <p className="text-muted" role="status">
-          Loading subscription...
-        </p>
+        <LoadingState className="text-muted" message="Loading subscription..." />
       ) : loadError || !data ? (
         <div className="rounded-xl bg-surface-muted p-4" role="alert">
           <p className="m-0 text-danger">

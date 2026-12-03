@@ -42,7 +42,7 @@ export function SkeletonText({
 /** Image, title and two detail lines: the shape of a hostel or listing card. */
 export function SkeletonCard({ className = "" }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={className}>
+    <div aria-hidden="true" className={className || undefined}>
       <Skeleton className="aspect-[1.28] rounded-xl" />
       <Skeleton className="mt-3 h-4 w-3/5" />
       <Skeleton className="mt-2 h-3 w-2/5" />

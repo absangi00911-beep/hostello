@@ -39,6 +39,7 @@ import { useHostelSearch } from "./useHostelSearch";
 import { trackOnce } from "@/lib/analytics/client";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
 import { SkeletonCard } from "@/components/ui/Skeleton";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 export function getPaginationPages(currentPage: number, pageCount: number): number[] {
   if (pageCount <= 5) {
@@ -904,9 +905,7 @@ export default function SearchPageClient({
                     Want to know when a matching hostel has space for your stay?
                   </p>
                   {appliedNearby && !alertNearbyCoordinatesLoaded ? (
-                    <p className="m-0 text-label text-muted" role="status">
-                      Loading nearby location…
-                    </p>
+                    <LoadingState className="text-label text-muted" message="Loading nearby location…" />
                   ) : appliedNearby && !alertNearbyCoordinates ? (
                     <p className="m-0 text-label text-muted" role="status">
                       Nearby location is unavailable. Start a new Nearby search to save this location.

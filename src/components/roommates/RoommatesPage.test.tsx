@@ -101,7 +101,7 @@ describe("RoommatesPage", () => {
     );
 
     expect(markup).toContain("Roommates for this hostel");
-    expect(markup).toMatch(/role="status"[^>]*>Loading roommate posts…/);
+    expect(markup).toMatch(/role="status"[^>]*>(?:<[^>]*>)*Loading roommate posts…/);
     expect(markup).toContain('href="/hostels/green-view"');
   });
 });

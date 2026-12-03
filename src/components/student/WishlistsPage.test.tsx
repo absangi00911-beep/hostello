@@ -289,7 +289,7 @@ describe("WishlistsPage", () => {
         <WishlistsPageContent {...base} pendingSlug="green-view" />,
       );
 
-      expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Updating…<\/button>/);
+      expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>(?:<[^>]*>)*Updating…(?:<\/[^>]*>)*<\/button>/);
     });
 
     it("announces the outcome politely and surfaces failures as alerts", () => {

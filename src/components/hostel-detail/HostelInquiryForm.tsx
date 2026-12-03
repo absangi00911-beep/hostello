@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { submitHostelInquiry } from "@/lib/hostel-inquiry";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 interface HostelInquiryFormProps {
   hostelId: string;
@@ -90,7 +91,7 @@ export function HostelInquiryForm({
         disabled={isSubmitting}
         type="submit"
       >
-        {isSubmitting ? "Sending…" : "Message the host"}
+        <LoadingLabel loading={isSubmitting} loadingText="Sending…">Message the host</LoadingLabel>
       </button>
     </form>
   );

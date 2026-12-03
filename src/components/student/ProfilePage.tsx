@@ -16,6 +16,7 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 const VERIFICATION_STATUSES = [
   "NONE",
@@ -374,7 +375,7 @@ function SignOutButton() {
         onClick={() => void handleSignOut()}
         type="button"
       >
-        {isSigningOut ? "Signing out…" : "Sign out"}
+        <LoadingLabel loading={isSigningOut} loadingText="Signing out…">Sign out</LoadingLabel>
       </button>
     </div>
   );

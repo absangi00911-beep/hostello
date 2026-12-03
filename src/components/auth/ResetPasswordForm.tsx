@@ -10,7 +10,7 @@ import {
 } from "./AuthPageShell";
 import { PasswordField } from "./PasswordField";
 import { validateSignupPassword } from "./SignupForm";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 export function ResetPasswordForm({ token }: { token: string | null }) {
   const [password, setPassword] = useState("");

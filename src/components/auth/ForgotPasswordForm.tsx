@@ -8,6 +8,7 @@ import {
   authInputClassName,
   authLinkClassName,
 } from "./AuthPageShell";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -87,7 +88,7 @@ export function ForgotPasswordForm() {
           disabled={isSubmitting}
           type="submit"
         >
-          {isSubmitting ? "Sending…" : "Send reset link"}
+          <LoadingLabel loading={isSubmitting} loadingText="Sending…">Send reset link</LoadingLabel>
         </button>
       </form>
       <p className="mb-0 mt-5 text-center text-label text-muted">

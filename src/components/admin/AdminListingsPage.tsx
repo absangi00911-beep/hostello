@@ -33,7 +33,8 @@ import {
   type VerificationChecks,
 } from "./adminListings";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
@@ -233,9 +234,7 @@ export function ReviewDetails({
   return (
     <div className="grid gap-4 rounded-[12px] border border-line p-4">
       {isLoading ? (
-        <p className="m-0 text-label text-muted" role="status">
-          Loading details...
-        </p>
+        <LoadingState className="text-label text-muted" message="Loading details..." />
       ) : detailError ? (
         <p className="m-0 text-label text-danger" role="alert">
           {detailError}
@@ -576,9 +575,7 @@ export function AdminListingsContent({
 
         <FormSection title="Listings">
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading listings...
-            </p>
+            <LoadingState className="text-muted" message="Loading listings..." />
           ) : loadError ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>

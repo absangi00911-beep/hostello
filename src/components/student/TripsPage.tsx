@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 const bookingStatuses = {
   PENDING: "Pending",
@@ -280,7 +281,7 @@ export function TripsPageContent({
                 onClick={onLoadMore}
                 type="button"
               >
-                {isLoadingMore ? "Loading..." : "Show more"}
+                <LoadingLabel loading={isLoadingMore} loadingText="Loading...">Show more</LoadingLabel>
               </button>
             )}
           </>

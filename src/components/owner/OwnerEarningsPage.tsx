@@ -14,6 +14,8 @@ import {
   type PayoutStatus,
 } from "./ownerEarnings";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
@@ -112,9 +114,7 @@ export function OwnerEarningsContent({
       </p>
 
       {isLoading ? (
-        <p className="text-muted" role="status">
-          Loading earnings...
-        </p>
+        <LoadingState className="text-muted" message="Loading earnings..." />
       ) : loadError ? (
         <div className="rounded-xl bg-surface-muted p-4" role="alert">
           <p className="m-0 text-danger">{loadError}</p>
@@ -190,7 +190,7 @@ export function OwnerEarningsContent({
                   onClick={onLoadMore}
                   type="button"
                 >
-                  {isLoadingMore ? "Loading…" : "Load more"}
+                  <LoadingLabel loading={isLoadingMore} loadingText="Loading…">Load more</LoadingLabel>
                 </button>
               </div>
             ) : null}

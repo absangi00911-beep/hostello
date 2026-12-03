@@ -10,6 +10,8 @@ import type {
   ConversationListPage,
   ConversationPreview,
 } from "@/lib/messages-inbox";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 interface ConversationListProps {
   conversations: ConversationPreview[];
@@ -255,9 +257,7 @@ export function ConversationList({
         </div>
       )}
       {loading && conversations.length === 0 ? (
-        <p className="m-0 px-5 py-6 text-label text-muted" role="status">
-          Loading conversations…
-        </p>
+        <LoadingState className="px-5 py-6 text-label text-muted" message="Loading conversations…" />
       ) : conversations.length === 0 && !error ? (
         <ConversationListEmptyState
           onSearchChange={onSearchChange}
@@ -338,7 +338,7 @@ export function ConversationList({
           onClick={onLoadMore}
           type="button"
         >
-          {paging ? "Loading…" : "Load more conversations"}
+          <LoadingLabel loading={paging} loadingText="Loading…">Load more conversations</LoadingLabel>
         </button>
       )}
     </aside>

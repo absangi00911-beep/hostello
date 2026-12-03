@@ -10,6 +10,7 @@ import {
   BarChart3,
 } from "@/components/icons/HostelloIcons";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 interface AnalyticsData {
   totalViews: number;
@@ -244,7 +245,7 @@ export function AnalyticsPageContent({
             className="py-8 text-label text-muted"
             role="status"
           >
-            <p className="m-0">Loading analytics...</p>
+            <LoadingState announce={false} message="Loading analytics..." />
           </section>
         ) : error ? (
           <LoadErrorPanel message={error} onRetry={onRetry} />

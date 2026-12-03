@@ -15,7 +15,8 @@ import {
   type AdminBookingStatusFilter,
 } from "./adminBookings";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 25;
 
@@ -149,9 +150,7 @@ export function AdminBookingsContent({
       </nav>
 
       {isLoading ? (
-        <p className="m-0 text-muted" role="status">
-          Loading bookings...
-        </p>
+        <LoadingState className="text-muted" message="Loading bookings..." />
       ) : loadError ? (
         <div className="rounded-xl bg-surface-muted p-4" role="alert">
           <p className="m-0 text-danger">{loadError}</p>

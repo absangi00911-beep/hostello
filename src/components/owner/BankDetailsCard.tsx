@@ -19,6 +19,7 @@ import {
   type BankDetailFieldErrors,
   type BankDetails,
 } from "./ownerEarnings";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 const emptyDetails: BankDetails = {
   bankAccountTitle: "",
@@ -190,7 +191,7 @@ export function BankDetailsCard({
           </Field>
           <div className="flex flex-wrap gap-3">
             <button className={primaryButtonClassName} disabled={isSaving} type="submit">
-              {isSaving ? "Saving…" : "Save bank details"}
+              <LoadingLabel loading={isSaving} loadingText="Saving…">Save bank details</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}

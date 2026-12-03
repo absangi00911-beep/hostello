@@ -198,7 +198,7 @@ describe("OwnerBookingsContent", () => {
     const markup = render({ items: [booking()], total: 1, busyId: "b1" });
 
     expect(markup).toContain("Confirming…");
-    expect(markup).toMatch(/disabled=""[^>]*>Confirming…/);
+    expect(markup).toMatch(/disabled=""[^>]*>(?:<[^>]*>)*Confirming…/);
   });
 
   it("withholds booking decisions while the current state is being refreshed", () => {

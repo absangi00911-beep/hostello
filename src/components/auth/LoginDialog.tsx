@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AuthNotice } from "./AuthNotice";
 import { PasswordField } from "./PasswordField";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 function getResponseMessage(value: unknown): string | null {
   if (
@@ -440,7 +441,7 @@ export default function LoginDialog({
                 disabled={isSubmitting || isGoogleRedirecting}
                 type="submit"
               >
-                {isSubmitting ? "Sending code…" : "Continue"}
+                <LoadingLabel loading={isSubmitting} loadingText="Sending code…">Continue</LoadingLabel>
               </button>
               <button
                 className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent px-2 text-label font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
@@ -509,7 +510,7 @@ export default function LoginDialog({
                 disabled={isSubmitting || isGoogleRedirecting}
                 type="submit"
               >
-                {isSubmitting ? "Logging in…" : "Log in"}
+                <LoadingLabel loading={isSubmitting} loadingText="Logging in…">Log in</LoadingLabel>
               </button>
               {emailCodeEnabled && (
                 <button
@@ -561,7 +562,7 @@ export default function LoginDialog({
                 disabled={isSubmitting || isGoogleRedirecting}
                 type="submit"
               >
-                {isSubmitting ? "Verifying…" : "Continue"}
+                <LoadingLabel loading={isSubmitting} loadingText="Verifying…">Continue</LoadingLabel>
               </button>
 
               <div className="mt-1 flex flex-wrap justify-between gap-3">
@@ -627,7 +628,7 @@ export default function LoginDialog({
                 disabled={isSubmitting || isGoogleRedirecting}
                 type="submit"
               >
-                {isSubmitting ? "Creating account…" : "Create account"}
+                <LoadingLabel loading={isSubmitting} loadingText="Creating account…">Create account</LoadingLabel>
               </button>
             </form>
           )}

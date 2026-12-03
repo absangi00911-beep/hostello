@@ -27,7 +27,8 @@ import {
   type AdminPaymentEvent,
 } from "./adminPaymentEvents";
 import { describeRequestError } from "@/lib/request-errors";
-import { LoadingLabel } from "@/components/ui/LoadingButton";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 25;
 
@@ -147,7 +148,7 @@ export function RetryForm({
           }}
           type="button"
         >
-          {busy ? "Working…" : "Queue retry"}
+          <LoadingLabel loading={busy} loadingText="Working…">Queue retry</LoadingLabel>
         </button>
         <button
           className={secondaryButtonClassName}
@@ -346,9 +347,7 @@ export function AdminPaymentEventsContent({
 
         <FormSection title="Needs attention">
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading payment events...
-            </p>
+            <LoadingState className="text-muted" message="Loading payment events..." />
           ) : loadError ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>

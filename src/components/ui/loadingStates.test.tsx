@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PageSkeleton } from "@/components/states/PageSkeleton";
-import { LoadingButton, LoadingLabel } from "./LoadingButton";
+import { LoadingLabel } from "./LoadingLabel";
+import { LoadingState } from "./LoadingState";
 import { ProgressBar } from "./ProgressBar";
 import { Skeleton, SkeletonCard, SkeletonText } from "./Skeleton";
 import { Spinner } from "./Spinner";
@@ -63,29 +64,17 @@ describe("ProgressBar", () => {
   });
 });
 
-describe("LoadingButton", () => {
-  it("shows the label and no spinner when idle", () => {
-    const markup = renderToStaticMarkup(<LoadingButton>Save</LoadingButton>);
-    expect(markup).toContain("Save");
-    expect(markup).not.toContain("animate-spin");
-    expect(markup).not.toContain("aria-busy");
-  });
-
-  it("shows a spinner, loading text and busy state while loading", () => {
-    const markup = renderToStaticMarkup(
-      <LoadingButton loading loadingText="Saving…">
-        Save
-      </LoadingButton>,
-    );
-    expect(markup).toContain("Saving…");
-    expect(markup).not.toContain(">Save<");
+describe("LoadingState", () => {
+  it("shows a spinner with the message and announces it as a status", () => {
+    const markup = renderToStaticMarkup(<LoadingState message="Loading bookings…" />);
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain("Loading bookings…");
     expect(markup).toContain("animate-spin");
-    expect(markup).toContain('aria-busy="true"');
-    expect(markup).toContain('aria-disabled="true"');
   });
 
-  it("uses the shared 44px button recipe", () => {
-    expect(renderToStaticMarkup(<LoadingButton size="md">Go</LoadingButton>)).toContain("min-h-11");
+  it("can skip its own status role when a parent already announces", () => {
+    const markup = renderToStaticMarkup(<LoadingState announce={false} message="Loading…" />);
+    expect(markup).not.toContain('role="status"');
   });
 });
 

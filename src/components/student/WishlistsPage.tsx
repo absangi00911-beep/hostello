@@ -11,6 +11,7 @@ import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import { HostelCardImage } from "@/components/HostelCardImage";
 import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 interface FavoritesPage {
   data: HostelListing[];
@@ -278,7 +279,7 @@ export function WishlistsPageContent({
                         onClick={() => onToggleSaved(hostel, !removed)}
                         type="button"
                       >
-                        {pendingSlug === hostel.slug ? "Updating…" : removed ? "Save again" : "Remove"}
+                        <LoadingLabel loading={pendingSlug === hostel.slug} loadingText="Updating…">{removed ? "Save again" : "Remove"}</LoadingLabel>
                       </button>
                     </div>
                   </article>
@@ -292,7 +293,7 @@ export function WishlistsPageContent({
                 onClick={onLoadMore}
                 type="button"
               >
-                {isLoadingMore ? "Loading..." : "Show more"}
+                <LoadingLabel loading={isLoadingMore} loadingText="Loading...">Show more</LoadingLabel>
               </button>
             )}
           </>

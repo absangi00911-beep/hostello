@@ -11,6 +11,7 @@ import {
   type AdminListingStats,
 } from "./adminListings";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 function StatCard({
   label,
@@ -78,9 +79,7 @@ export function AdminOverviewContent({
             Listing statistics
           </h2>
           {isLoading ? (
-            <p className="m-0 text-muted" role="status">
-              Loading overview...
-            </p>
+            <LoadingState className="text-muted" message="Loading overview..." />
           ) : loadError || !stats ? (
             <div className="rounded-xl bg-surface-muted p-4" role="alert">
               <p className="m-0 text-danger">

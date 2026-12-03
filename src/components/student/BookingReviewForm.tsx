@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 const subRatings = [
   ["cleanliness", "Cleanliness"],
@@ -238,7 +239,7 @@ export function BookingReviewForm({
           disabled={isSubmitting}
           type="submit"
         >
-          {isSubmitting ? "Submitting…" : "Submit review"}
+          <LoadingLabel loading={isSubmitting} loadingText="Submitting…">Submit review</LoadingLabel>
         </button>
       </form>
     </section>

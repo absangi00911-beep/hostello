@@ -11,6 +11,7 @@ import {
   type AvailabilityAlertFormValues,
 } from "@/components/student/availability-alert-form-model";
 import { describeRequestError } from "@/lib/request-errors";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 type Props = {
   initial?: AvailabilityAlertFormInitial;
@@ -156,7 +157,7 @@ export function AvailabilityAlertForm({
           disabled={saving}
           type="submit"
         >
-          {saving ? "Saving…" : isEditing ? "Save changes" : "Create alert"}
+          <LoadingLabel loading={saving} loadingText="Saving…">{isEditing ? "Save changes" : "Create alert"}</LoadingLabel>
         </button>
         {onCancel && (
           <button

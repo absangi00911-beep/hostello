@@ -16,6 +16,8 @@ import { trackOnce } from "@/lib/analytics/client";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
 import { formatDateOnlyForDisplay } from "@/lib/format-date-only";
 import { bookingOutcomeHeading, unpaidHoldNote } from "@/lib/payment-window";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 interface BookableRoom {
   id: string;
@@ -652,9 +654,7 @@ export function HostelBookingCard({
             </select>
           </label>
           {availabilityLoading && (
-            <p className="m-0 text-label text-muted" role="status">
-              Checking exact availability for these dates…
-            </p>
+            <LoadingState className="text-label text-muted" message="Checking exact availability for these dates…" />
           )}
           {availabilityError && (
             <p className="m-0 text-label text-danger" role="alert">
@@ -778,7 +778,7 @@ export function HostelBookingCard({
                     onClick={() => void handleStartPayment()}
                     type="button"
                   >
-                    {isStartingPayment ? "Starting secure checkout…" : "Continue to Safepay"}
+                    <LoadingLabel loading={isStartingPayment} loadingText="Starting secure checkout…">Continue to Safepay</LoadingLabel>
                   </button>
                 )}
             </section>

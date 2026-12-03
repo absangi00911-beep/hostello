@@ -6,6 +6,8 @@ import {
   type ConversationThread,
 } from "@/lib/messages-inbox";
 import { shouldScrollToLatest } from "./scroll-to-latest";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 interface ConversationThreadProps {
   conversationId: string | null;
@@ -108,7 +110,7 @@ export function ConversationThread({
           onClick={onRefresh}
           type="button"
         >
-          {refreshing || loading ? "Refreshing…" : "Refresh"}
+          <LoadingLabel loading={refreshing || loading} loadingText="Refreshing…">Refresh</LoadingLabel>
         </button>
       </div>
       {error && (
@@ -127,12 +129,16 @@ export function ConversationThread({
         </div>
       )}
       {!thread ? (
-        <p
-          className="m-0 px-[18px] py-[22px] text-label text-muted"
-          role={loading ? "status" : undefined}
-        >
-          {loading ? "Loading messages…" : "This conversation is unavailable."}
-        </p>
+        loading ? (
+          <LoadingState
+            className="px-[18px] py-[22px] text-label text-muted"
+            message="Loading messages…"
+          />
+        ) : (
+          <p className="m-0 px-[18px] py-[22px] text-label text-muted">
+            This conversation is unavailable.
+          </p>
+        )
       ) : (
         <>
           <div
@@ -206,7 +212,7 @@ export function ConversationThread({
                 disabled={sending || !message.trim()}
                 type="submit"
               >
-                {sending ? "Sending…" : "Send message"}
+                <LoadingLabel loading={sending} loadingText="Sending…">Send message</LoadingLabel>
               </button>
             </div>
           </form>

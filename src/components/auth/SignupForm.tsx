@@ -10,6 +10,7 @@ import {
   authLinkClassName,
 } from "./AuthPageShell";
 import { PasswordField } from "./PasswordField";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 export type SignupRole = "STUDENT" | "OWNER";
 
@@ -242,7 +243,7 @@ export function SignupForm({ initialRole }: { initialRole: SignupRole }) {
           disabled={isSubmitting}
           type="submit"
         >
-          {isSubmitting ? "Creating account…" : "Create account"}
+          <LoadingLabel loading={isSubmitting} loadingText="Creating account…">Create account</LoadingLabel>
         </button>
       </form>
 

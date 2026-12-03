@@ -18,6 +18,8 @@ import {
 } from "@/lib/cancellation-policy";
 import { describeRequestError } from "@/lib/request-errors";
 import { unpaidHoldNote } from "@/lib/payment-window";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const bookingStatuses = {
   PENDING: "Pending",
@@ -376,9 +378,7 @@ export function BookingDetailPage({
   if (isLoading) {
     return (
       <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
-        <p className="text-muted" role="status">
-          Loading booking...
-        </p>
+        <LoadingState className="text-muted" message="Loading booking..." />
       </main>
     );
   }
@@ -586,7 +586,7 @@ export function BookingDetailPage({
               onClick={startPayment}
               type="button"
             >
-              {isBusy && !confirmingCancel ? "Starting checkout…" : "Pay now"}
+              <LoadingLabel loading={isBusy && !confirmingCancel} loadingText="Starting checkout…">Pay now</LoadingLabel>
             </button>
           ) : null}
           {canCancel && !confirmingCancel ? (
@@ -622,7 +622,7 @@ export function BookingDetailPage({
               onClick={cancelBooking}
               type="button"
             >
-              {isBusy ? "Cancelling…" : "Yes, cancel booking"}
+              <LoadingLabel loading={isBusy} loadingText="Cancelling…">Yes, cancel booking</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}

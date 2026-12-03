@@ -17,6 +17,7 @@ import {
   type SearchSyncAction,
   type SearchSyncResult,
 } from "./adminSearchSync";
+import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 const dangerButtonClassName = "btn-danger";
 
@@ -101,7 +102,7 @@ export function SyncAllCard({ onRun }: { onRun: RunSyncAction }) {
               onClick={() => void run()}
               type="button"
             >
-              {busy ? "Syncing…" : "Yes, sync all"}
+              <LoadingLabel loading={busy} loadingText="Syncing…">Yes, sync all</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}
@@ -190,7 +191,7 @@ export function SingleHostelCard({ onRun }: { onRun: RunSyncAction }) {
               onClick={() => void run("remove")}
               type="button"
             >
-              {busy ? "Removing…" : "Yes, remove from search"}
+              <LoadingLabel loading={busy} loadingText="Removing…">Yes, remove from search</LoadingLabel>
             </button>
             <button
               className={secondaryButtonClassName}
@@ -210,7 +211,7 @@ export function SingleHostelCard({ onRun }: { onRun: RunSyncAction }) {
             onClick={() => void run("sync-single")}
             type="button"
           >
-            {busy ? "Syncing…" : "Sync this listing"}
+            <LoadingLabel loading={busy} loadingText="Syncing…">Sync this listing</LoadingLabel>
           </button>
           <button
             className={secondaryButtonClassName}
