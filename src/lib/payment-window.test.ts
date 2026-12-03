@@ -61,9 +61,13 @@ describe("unpaidHoldNote", () => {
     );
   });
 
+  it("tells the student how long they have to retry after a failed payment", () => {
+    expect(unpaidHoldNote("PENDING", "FAILED")).toBe(
+      "Your payment didn't go through. You have 30 minutes to try again, then the booking is cancelled and the room is released.",
+    );
+  });
+
   it("stays quiet when no deadline applies", () => {
-    // The cleanup job only cancels bookings whose payment is still pending.
-    expect(unpaidHoldNote("PENDING", "FAILED")).toBeNull();
     expect(unpaidHoldNote("PENDING", "PAID")).toBeNull();
     expect(unpaidHoldNote("CONFIRMED", "PAID")).toBeNull();
     expect(unpaidHoldNote("CANCELLED", "PENDING")).toBeNull();

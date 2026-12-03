@@ -478,6 +478,7 @@ model Booking {
   refundedAmount Int @default(0)
 
   paymentStatus PaymentStatus @default(PENDING)
+  paymentFailedAt DateTime?   // When Safepay last reported this booking's payment as failed. Starts the retry window.
   paymentMethod String?
   transactionId String?       @unique
   refundState   RefundState   @default(NONE)

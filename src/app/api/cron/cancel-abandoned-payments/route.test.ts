@@ -76,7 +76,6 @@ describe("POST /api/cron/cancel-abandoned-payments", () => {
       where: expect.objectContaining({
         id: "booking-paid",
         status: "PENDING",
-        paymentStatus: "PENDING",
       }),
       data: { status: "CANCELLED", paymentStatus: "FAILED" },
     }));
@@ -85,5 +84,27 @@ describe("POST /api/cron/cancel-abandoned-payments", () => {
       where: { bookingId: "booking-abandoned" },
     });
     expect(db.booking.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 100 }));
+  });
+
+  it("also selects failed-payment bookings, once the window has passed since they failed, so their seat is released", async () => {
+    vi.mocked(db.booking.findMany).mockResolvedValue([
+      { id: "booking-failed", hostelId: "hostel-1" },
+    ] as Awaited<ReturnType<typeof db.booking.findMany>>);
+
+    const response = await POST(request());
+    const body = await response.json();
+
+    expect(body).toMatchObject({ count: 1, holdsReleased: 1 });
+    // Old enough since creation, and (for a payment that failed, including one
+    // retried back to PENDING) old enough since the failure.
+    const expectedWhere = expect.objectContaining({
+      status: "PENDING",
+      paymentStatus: { in: ["PENDING", "FAILED"] },
+      createdAt: { lt: expect.any(Date) },
+      OR: [{ paymentFailedAt: null }, { paymentFailedAt: { lt: expect.any(Date) } }],
+    });
+    expect(db.booking.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expectedWhere }));
+    expect(tx.booking.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: expectedWhere }));
+    expect(tx.seatHold.deleteMany).toHaveBeenCalledWith({ where: { bookingId: "booking-failed" } });
   });
 });

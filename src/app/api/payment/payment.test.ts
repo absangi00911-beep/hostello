@@ -535,7 +535,7 @@ describe("Safepay webhook", () => {
     expect(response.status).toBe(200);
     expect(mocks.bookingUpdateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ paymentStatus: "PENDING", transactionId: TRACKER }),
-      data: { paymentStatus: "FAILED", transactionId: TRACKER },
+      data: { paymentStatus: "FAILED", transactionId: TRACKER, paymentFailedAt: expect.any(Date) },
     }));
   });
 

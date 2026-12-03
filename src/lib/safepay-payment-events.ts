@@ -86,7 +86,7 @@ export async function processSafepayWebhook(event: SafepayEvent, sourceWebhookEv
           paymentMethod: booking.paymentMethod,
           transactionId: booking.transactionId,
         },
-        data: { paymentStatus: "FAILED", transactionId: tracker },
+        data: { paymentStatus: "FAILED", transactionId: tracker, paymentFailedAt: new Date() },
       });
       logOperationalEvent(transition.count === 1 ? "info" : "warn", transition.count === 1
         ? "booking.payment_failed"

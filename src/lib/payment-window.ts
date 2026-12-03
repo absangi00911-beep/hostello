@@ -28,10 +28,17 @@ export function bookingOutcomeHeading(status: string, paymentStatus: string): st
 }
 
 /**
- * The deadline, only while it applies. A failed payment is not on the clock:
- * the cleanup job only cancels bookings whose payment is still pending.
+ * The deadline, only while it applies. A failed payment restarts the clock
+ * from the moment it failed (the cleanup job reads paymentFailedAt), so the
+ * student can still retry, but the seat is not held indefinitely.
  */
 export function unpaidHoldNote(status: string, paymentStatus: string): string | null {
-  if (status !== "PENDING" || paymentStatus !== "PENDING") return null;
-  return `We hold your room for ${UNPAID_BOOKING_HOLD_MINUTES} minutes. If you haven't paid by then, the booking is cancelled.`;
+  if (status !== "PENDING") return null;
+  if (paymentStatus === "PENDING") {
+    return `We hold your room for ${UNPAID_BOOKING_HOLD_MINUTES} minutes. If you haven't paid by then, the booking is cancelled.`;
+  }
+  if (paymentStatus === "FAILED") {
+    return `Your payment didn't go through. You have ${UNPAID_BOOKING_HOLD_MINUTES} minutes to try again, then the booking is cancelled and the room is released.`;
+  }
+  return null;
 }

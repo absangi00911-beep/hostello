@@ -28,13 +28,22 @@ export async function POST(req: NextRequest) {
     let cancelled = 0;
     let holdsReleased = 0;
 
+    // An unpaid booking is abandoned once the hold window has passed since it
+    // was created and, if a payment has failed, since that failure too. A
+    // failed payment stays retryable (and a retry flips the booking back to
+    // PENDING but keeps paymentFailedAt), so the student gets a full window
+    // after each failure. Failed bookings used to be skipped here, which kept
+    // their seat hold forever.
+    const abandonedClause = {
+      status: "PENDING" as const,
+      paymentStatus: { in: ["PENDING", "FAILED"] as ("PENDING" | "FAILED")[] },
+      createdAt: { lt: olderThan },
+      OR: [{ paymentFailedAt: null }, { paymentFailedAt: { lt: olderThan } }],
+    };
+
     while (true) {
       const candidates = await db.booking.findMany({
-        where: {
-          status: "PENDING",
-          paymentStatus: "PENDING",
-          createdAt: { lt: olderThan },
-        },
+        where: abandonedClause,
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         take: BATCH_SIZE,
         select: { id: true, hostelId: true },
@@ -54,12 +63,7 @@ export async function POST(req: NextRequest) {
 
         for (const booking of candidates) {
           const result = await tx.booking.updateMany({
-            where: {
-              id: booking.id,
-              status: "PENDING",
-              paymentStatus: "PENDING",
-              createdAt: { lt: olderThan },
-            },
+            where: { id: booking.id, ...abandonedClause },
             data: { status: "CANCELLED", paymentStatus: "FAILED" },
           });
 

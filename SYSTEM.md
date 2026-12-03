@@ -37,7 +37,7 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 | Page files (`src/app/**/page.tsx`) | 40 |
 | API route handler files | 86 |
 | Prisma models | 34 |
-| Prisma migrations | 37 |
+| Prisma migrations | 38 |
 | Vitest test files | 324 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
