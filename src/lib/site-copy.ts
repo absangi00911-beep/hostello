@@ -3,10 +3,11 @@
 export const siteCopy = {
   brand: "HostelLo",
   footer: {
-    navLabel: "Site",
+    navLabel: "Legal and support",
     terms: "Terms",
     privacy: "Privacy",
     contact: "Contact",
+    listYourHostel: "List your hostel",
     rights: "HostelLo",
   },
   states: {

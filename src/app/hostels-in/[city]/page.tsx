@@ -68,7 +68,7 @@ export default async function CityHostelsPage({
     <>
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <SiteHeader user={user} />
-      <main id="main-content" className="mx-auto w-[min(960px,calc(100%-2.5rem))] pt-8 pb-[calc(96px+env(safe-area-inset-bottom))] text-ink min-[721px]:pb-12">
+      <main id="main-content" className="mx-auto w-[min(960px,calc(100%-2.5rem))] flex-1 pt-8 pb-8 text-ink min-[721px]:pb-12">
         <nav aria-label="Breadcrumb" className="mb-4 text-label text-muted">
           <Link className="hover:underline" href="/">
             Home

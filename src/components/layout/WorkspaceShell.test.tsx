@@ -52,7 +52,8 @@ describe("WorkspaceShell", () => {
       "md:w-[min(1920px,calc(100%-var(--page-gutter-total)))]",
     );
     expect(markup).not.toContain("md:px-16");
-    expect(markup).toContain("min-h-dvh");
+    expect(markup).toContain("flex-1");
+    expect(markup).not.toContain("min-h-dvh");
     expect(markup).not.toContain("min-h-screen");
   });
 

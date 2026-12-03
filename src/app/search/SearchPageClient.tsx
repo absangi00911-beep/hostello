@@ -579,7 +579,7 @@ export default function SearchPageClient({
     !accountUser || accountUser.role === "STUDENT";
 
   return (
-    <div className="search-results-page min-h-dvh bg-white text-ink">
+    <div className="search-results-page flex-1 bg-white text-ink">
       <ScrollAwareSurface
         as="header"
         className="search-results-header sticky top-0 z-30 bg-white [@media(max-width:780px)]:static [@media(max-width:520px)]:[backdrop-filter:none]"
@@ -1088,34 +1088,6 @@ export default function SearchPageClient({
         </div>
       </main>
 
-      <div
-        className={`search-results-footer border-t border-line bg-canvas pt-[34px] pr-[max(32px,calc((100%-1440px)/2))] pb-[18px] pl-[max(32px,calc((100%-1440px)/2))] [@media(max-width:780px)]:px-5 [@media(max-width:520px)]:px-4 ${
-          showsStudentNavigation
-            ? "[@media(max-width:720px)]:pb-[calc(5rem+env(safe-area-inset-bottom))]"
-            : ""
-        }`}
-      >
-        <div className="search-footer-columns grid grid-cols-3 gap-[30px] pb-[30px] [@media(max-width:520px)]:grid-cols-2 [@media(max-width:520px)]:gap-x-4 [@media(max-width:520px)]:gap-y-6">
-          <div className="flex flex-col items-start gap-[10px]">
-            <h2 className="m-0 mb-[2px] text-label font-bold">Support</h2>
-            <Link className="text-meta text-muted hover:text-ink hover:underline hover:underline-offset-[3px]" href="/contact">Contact HostelLo</Link>
-            <Link className="text-meta text-muted hover:text-ink hover:underline hover:underline-offset-[3px]" href="/search">Browse hostels</Link>
-          </div>
-          <div className="flex flex-col items-start gap-[10px]">
-            <h2 className="m-0 mb-[2px] text-label font-bold">For students</h2>
-            <Link className="text-meta text-muted hover:text-ink hover:underline hover:underline-offset-[3px]" href="/search">Find a hostel</Link>
-            <Link className="text-meta text-muted hover:text-ink hover:underline hover:underline-offset-[3px]" href="/">Explore HostelLo</Link>
-          </div>
-          <div className="flex flex-col items-start gap-[10px]">
-            <h2 className="m-0 mb-[2px] text-label font-bold">For hostel owners</h2>
-            <Link className="text-meta text-muted hover:text-ink hover:underline hover:underline-offset-[3px]" href="/signup?role=OWNER">List your hostel</Link>
-            <Link className="text-meta text-muted hover:text-ink hover:underline hover:underline-offset-[3px]" href="/login">Sign in</Link>
-          </div>
-        </div>
-        <div className="search-footer-bottom flex justify-between gap-[18px] border-t border-line pt-[17px] text-meta text-muted [@media(max-width:520px)]:flex-col [@media(max-width:520px)]:gap-[6px]">
-          <span>Made for student stays in Pakistan</span>
-        </div>
-      </div>
       {showsStudentNavigation && (
         <MobileTabNavigation
           activeTab="explore"

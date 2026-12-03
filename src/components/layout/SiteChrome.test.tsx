@@ -33,14 +33,25 @@ describe("SiteFooter", () => {
     expect(markup).toContain('href="/contact"');
   });
 
+  it("keeps an owner sign-up link, since the headers hide theirs on narrow screens", () => {
+    expect(markup).toMatch(/<a[^>]*href="\/signup\?role=OWNER"[^>]*>List your hostel<\/a>/);
+  });
+
   it("does not link to the missing /help page", () => {
     expect(markup).not.toContain("/help");
   });
 
   it("is a labelled landmark with 44px link targets", () => {
     expect(markup).toContain("<footer");
-    expect(markup).toContain('aria-label="Site"');
-    expect(markup.match(/min-h-11/g)?.length).toBe(3);
+    expect(markup).toContain('aria-label="Legal and support"');
+    expect(markup.match(/min-h-11/g)?.length).toBe(4);
+  });
+
+  it("reserves space for a fixed bottom bar only when the page has one", () => {
+    expect(markup).toContain(
+      "max-[720px]:group-has-[[data-mobile-bottom-bar]]/body:pb-[calc(80px+env(safe-area-inset-bottom))]",
+    );
+    expect(markup).not.toMatch(/(?<![:\]-])pb-\[calc\(80px/);
   });
 
   it("contains no legal text", () => {

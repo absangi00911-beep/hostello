@@ -450,7 +450,7 @@ export function ProfilePageContent({
   return (
     <main
       id="main-content"
-      className="flex-1 bg-canvas pt-8 pb-28 md:py-14"
+      className="flex-1 bg-canvas pt-8 pb-8 md:py-14"
     >
       <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)]">
         <header className="mb-6">

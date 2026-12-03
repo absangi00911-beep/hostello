@@ -32,7 +32,7 @@ describe("RootLayout and the nonce policy", () => {
     const body = html.props.children;
 
     expect(body.props.className.split(" ")).toEqual(
-      expect.arrayContaining(["flex", "flex-col", "min-h-dvh"]),
+      expect.arrayContaining(["group/body", "flex", "flex-col", "min-h-dvh"]),
     );
   });
 

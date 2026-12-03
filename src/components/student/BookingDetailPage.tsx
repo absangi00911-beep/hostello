@@ -375,7 +375,7 @@ export function BookingDetailPage({
 
   if (isLoading) {
     return (
-      <main id="main-content" className="mx-auto w-full max-w-[860px] px-4 pb-28 pt-8">
+      <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
         <p className="text-muted" role="status">
           Loading booking...
         </p>
@@ -385,7 +385,7 @@ export function BookingDetailPage({
 
   if (loadError || !booking) {
     return (
-      <main id="main-content" className="mx-auto w-full max-w-[860px] px-4 pb-28 pt-8">
+      <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
         <p
           className="rounded-xl bg-surface-muted p-4 text-danger"
           role="alert"
@@ -412,7 +412,7 @@ export function BookingDetailPage({
   const place = [booking.hostel.area, booking.hostel.city].filter(Boolean).join(", ");
 
   return (
-    <main id="main-content" className="mx-auto w-full max-w-[860px] px-4 pb-28 pt-8">
+    <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
       <Link className="text-label font-semibold text-brand hover:underline" href="/trips">
         ← Back to trips
       </Link>

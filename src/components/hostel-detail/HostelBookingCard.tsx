@@ -842,6 +842,7 @@ export function HostelBookingCard({
           )}
           <div
             aria-label="Quick reserve"
+            data-mobile-bottom-bar=""
             className="hostel-booking-mobile-bar fixed inset-x-0 bottom-0 z-[90] hidden items-center justify-between gap-4 border-t border-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] [@media(max-width:720px)]:flex"
             role="region"
           >

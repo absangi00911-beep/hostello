@@ -227,7 +227,7 @@ export function AnalyticsPageContent({
   onRetry: () => void;
 }) {
   return (
-    <main id="main-content" className="min-h-dvh bg-canvas pb-16 pt-8 md:pt-10">
+    <main id="main-content" className="bg-canvas pb-16 pt-8 md:pt-10">
       <div className="w-full max-w-5xl">
         <header className="mb-8 md:mb-10">
           <h1 className="m-0 text-page-title font-semibold tracking-[-0.03em] text-ink">

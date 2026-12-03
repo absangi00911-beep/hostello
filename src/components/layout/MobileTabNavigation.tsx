@@ -23,6 +23,7 @@ export function MobileTabNavigation({
     <ScrollAwareSurface
       as="nav"
       ariaLabel={role === "STUDENT" ? "Student navigation" : "Main navigation"}
+      bottomBar
       className={`fixed inset-x-0 bottom-0 z-[100] hidden min-h-16 ${
         role === "STUDENT" ? "grid-cols-5" : "grid-cols-3"
       } bg-white px-2 pt-[6px] pb-[calc(6px+env(safe-area-inset-bottom))] [@media(max-width:720px)]:grid`}

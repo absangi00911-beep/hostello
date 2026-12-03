@@ -310,7 +310,7 @@ export function RoommatesPage({
   return (
     <main
       id="main-content"
-      className="mx-auto w-full max-w-[760px] px-4 pb-28 pt-8"
+      className="mx-auto w-full max-w-[760px] flex-1 px-4 pb-8 pt-8"
     >
       <Link
         className="text-label font-semibold text-brand hover:underline"

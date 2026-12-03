@@ -8,12 +8,15 @@ export function ScrollAwareSurface({
   children,
   className,
   scrolledClassName,
+  bottomBar = false,
 }: {
   as: "header" | "nav";
   ariaLabel?: string;
   children: ReactNode;
   className: string;
   scrolledClassName: string;
+  /** Marks a fixed bar at the bottom of the screen so the footer can clear it. */
+  bottomBar?: boolean;
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -43,6 +46,7 @@ export function ScrollAwareSurface({
     <Element
       aria-label={ariaLabel}
       className={classes}
+      data-mobile-bottom-bar={bottomBar ? "" : undefined}
       data-scrolled={isScrolled ? "true" : "false"}
     >
       {children}

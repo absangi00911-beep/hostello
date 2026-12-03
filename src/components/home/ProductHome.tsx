@@ -138,7 +138,7 @@ export default function ProductHome({
 
   return (
     <div
-      className="browse-home min-h-dvh bg-white text-ink"
+      className="browse-home flex-1 bg-white text-ink"
       data-account-role={accountUser?.role ?? "GUEST"}
     >
       <BrowseHeader

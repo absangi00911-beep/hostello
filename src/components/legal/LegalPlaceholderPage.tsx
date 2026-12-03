@@ -10,7 +10,7 @@ export function LegalPlaceholderPage({
   user?: BrowseAccountUser | null;
 }) {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="flex-1 bg-canvas">
       <SiteHeader hideOnMobile={false} user={user} />
       <main id="main-content" className="mx-auto max-w-[720px] px-4 pb-16 pt-6">
         <h1 className="m-0 text-display font-bold text-ink">{title}</h1>

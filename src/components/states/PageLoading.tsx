@@ -7,7 +7,7 @@ export function PageLoading() {
     <main
       id="main-content"
       aria-busy="true"
-      className="mx-auto flex min-h-dvh w-[min(1120px,calc(100%-40px))] flex-col items-center justify-center py-10"
+      className="mx-auto flex flex-1 w-[min(1120px,calc(100%-40px))] flex-col items-center justify-center py-10"
       role="status"
     >
       <div

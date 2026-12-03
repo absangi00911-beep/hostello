@@ -69,7 +69,7 @@ export function WorkspaceShell({
   const current = navigation.find((item) => item.href === activeHref);
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
+    <div className="flex-1 bg-canvas text-ink">
       {header}
       <div className="mx-auto grid w-[min(1920px,calc(100%-var(--page-gutter-mobile)))] gap-2 py-4 md:w-[min(1920px,calc(100%-var(--page-gutter-total)))] md:py-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:py-8">
         <nav

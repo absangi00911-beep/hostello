@@ -27,6 +27,14 @@ describe("MobileTabNavigation", () => {
     expect(markup).not.toContain("mobile-tab-navigation");
   });
 
+  it("marks itself as a fixed bottom bar so the footer can clear it", () => {
+    const markup = renderToStaticMarkup(
+      <MobileTabNavigation activeTab="explore" role="STUDENT" />,
+    );
+
+    expect(markup).toContain("data-mobile-bottom-bar");
+  });
+
   it("renders all five tab links with their labels and destinations", () => {
     const markup = renderToStaticMarkup(
       <MobileTabNavigation activeTab="explore" role="STUDENT" />,

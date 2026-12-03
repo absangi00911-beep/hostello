@@ -95,7 +95,7 @@ export default async function HostelDetailPage({
   const jsonLd = buildHostelJsonLd(publicHostel, getSiteUrl());
 
   return (
-    <div className="hostel-detail-page min-h-dvh bg-white text-ink">
+    <div className="hostel-detail-page flex-1 bg-white text-ink">
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <TrackOnMount dedupeKey={hostel.id} event="hostel_viewed" properties={{ hostelId: hostel.id }} />
       <ScrollAwareSurface
@@ -121,7 +121,7 @@ export default async function HostelDetailPage({
         </div>
       </ScrollAwareSurface>
 
-      <main id="main-content" className="hostel-detail-main bg-white pt-[22px] pb-[72px] [@media(max-width:720px)]:pt-0 [@media(max-width:720px)]:pb-[calc(96px+env(safe-area-inset-bottom))]">
+      <main id="main-content" className="hostel-detail-main bg-white pt-[22px] pb-[72px] [@media(max-width:720px)]:pt-0 [@media(max-width:720px)]:pb-8">
         <div className="hostel-detail-shell mx-auto w-[min(1120px,calc(100%-var(--page-gutter-total)))] [@media(max-width:960px)]:w-[min(calc(100%-var(--page-gutter-tablet)),1120px)] [@media(max-width:720px)]:w-full!">
           <HostelBreadcrumb city={hostel.city} name={hostel.name} />
           <HostelDetailGallery

@@ -49,16 +49,11 @@ describe("SearchPageClient footer", () => {
       </>,
     );
 
-    expect(markup).toContain("Support");
-    expect(markup).toContain("For students");
-    expect(markup).toContain("For hostel owners");
-    expect(markup).toMatch(/<a[^>]*href="\/contact"[^>]*>Contact HostelLo<\/a>/);
-    expect(markup).toContain('href="/search"');
+    expect(markup).not.toContain("search-results-footer");
     expect(markup).toContain('href="/signup?role=OWNER"');
     expect(markup).toContain('href="/terms"');
     expect(markup).toContain('href="/privacy"');
     expect(markup).toContain('href="/contact"');
-    expect(markup).toContain("Made for student stays in Pakistan");
     expect(markup).toContain('aria-label="Main navigation"');
     expect(markup).toMatch(/<a\b(?=[^>]*aria-current="page")(?=[^>]*href="\/")[^>]*>/);
     expect(markup.match(/© \d{4} HostelLo/g)).toHaveLength(1);
