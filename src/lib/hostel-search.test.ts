@@ -142,6 +142,35 @@ describe("Typesense success path", () => {
     );
   });
 
+  it("passes the area to Typesense along with the city", async () => {
+    vi.mocked(searchHostels).mockResolvedValue(typesenseResult(IDS) as any);
+    vi.mocked(db.hostel.count).mockResolvedValue(IDS.length);
+
+    await searchHostelsWithFallback(baseParams({ city: "Lahore", area: "Gulberg" }));
+
+    expect(searchHostels).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ city: "Lahore", area: "Gulberg" }),
+    );
+  });
+
+  it("filters the Prisma fallback by city and a case-insensitive area match", async () => {
+    vi.mocked(searchHostels).mockResolvedValue(typesenseResult([], 0) as any);
+    vi.mocked(db.hostel.findMany).mockResolvedValue([{ id: "db_hostel_1" }] as any);
+    vi.mocked(db.hostel.count).mockResolvedValue(1);
+
+    await searchHostelsWithFallback(baseParams({ city: "Lahore", area: "gulberg" }));
+
+    const expectedWhere = expect.objectContaining({
+      city: "Lahore",
+      area: { contains: "gulberg", mode: "insensitive" },
+    });
+    expect(db.hostel.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expectedWhere }),
+    );
+    expect(db.hostel.count).toHaveBeenLastCalledWith({ where: expectedWhere });
+  });
+
   it("falls back to Prisma when Typesense has no hits", async () => {
     vi.mocked(searchHostels).mockResolvedValue(typesenseResult([], 0) as any);
     vi.mocked(db.hostel.findMany).mockResolvedValue([

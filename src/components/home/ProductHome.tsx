@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useRouter } from "next/navigation";
 import type { BrowseAccountUser } from "@/components/auth/BrowseAccountMenu";
 import { BrowseHeader, type Category } from "./BrowseHeader";
@@ -13,7 +14,7 @@ import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
 import { readErrorMessage, useSavedHostels } from "./useSavedHostels";
 import { isLoadedResultsCurrent, type LoadedResults } from "@/lib/loaded-results";
 import { NEARBY_COORDINATES_SESSION_KEY } from "@/lib/nearby-search";
-import { Spinner } from "@/components/ui/Spinner";
+import { HostelHomeSkeleton } from "./HostelCardSkeleton";
 
 export { fetchSavedHostelSlugs } from "./useSavedHostels";
 
@@ -44,6 +45,8 @@ export default function ProductHome({
     reloadFavorites,
   } = useSavedHostels(accountUser?.role);
   const [searchReload, setSearchReload] = useState(0);
+  // City rows fade in and out, and the rows below glide, as a new category's cities arrive.
+  const [rowsRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
   // Which tab (and retry count) the listings on screen answer. A ref that the skip below
   // never changes, so React's development double-run of effects behaves like production.
   const loadedRef = useRef<LoadedResults>(
@@ -98,6 +101,7 @@ export default function ProductHome({
 
   function openSearch({
     destination,
+    area,
     moveInDate,
     guests,
     nearby,
@@ -120,6 +124,7 @@ export default function ProductHome({
         // A stale nearby coordinate is ignored unless the URL requests nearby search.
       }
       if (destination) params.set("city", destination);
+      if (destination && area) params.set("area", area);
     }
     if (moveInDate) {
       params.set("moveInDate", moveInDate);
@@ -175,14 +180,7 @@ export default function ProductHome({
             }`}
             aria-label="Hostel listings"
           >
-            {isLoading && (
-              <div className="flex items-center justify-center py-12" role="status">
-                <div className="flex items-center gap-3">
-                  <Spinner className="text-brand" />
-                  <p className="m-0 text-body text-muted">Finding stays…</p>
-                </div>
-              </div>
-            )}
+            {isLoading && hostels.length === 0 && <HostelHomeSkeleton />}
             {searchError && (
               <div className="m-0 py-8 text-body text-muted" role="alert">
                 <p className="m-0">{searchError}</p>
@@ -212,21 +210,28 @@ export default function ProductHome({
                 No active hostel listings yet.
               </p>
             )}
-            {!isLoading &&
-              !searchError &&
-              Array.from(hostelsByCity, ([city, cityHostels], index) => (
-                <HostelRow
-                  accountRole={accountUser?.role ?? null}
-                  city={city}
-                  favoriteError={favoriteError}
-                  favoriteStateReady={favoriteStateReady}
-                  hostels={cityHostels}
-                  isAboveFold={index < 2}
-                  key={city}
-                  onFavoriteChange={updateFavorite}
-                  savedSlugs={savedSlugs}
-                />
-              ))}
+            {/* While a new category loads, the rows already on screen stay put, slightly
+                faded, and then reflow into the new ones instead of vanishing. */}
+            <div
+              aria-busy={isLoading}
+              className={`transition-opacity duration-200 ${isLoading ? "opacity-60" : ""}`}
+              ref={rowsRef}
+            >
+              {!searchError &&
+                Array.from(hostelsByCity, ([city, cityHostels], index) => (
+                  <HostelRow
+                    accountRole={accountUser?.role ?? null}
+                    city={city}
+                    favoriteError={favoriteError}
+                    favoriteStateReady={favoriteStateReady}
+                    hostels={cityHostels}
+                    isAboveFold={index < 2}
+                    key={city}
+                    onFavoriteChange={updateFavorite}
+                    savedSlugs={savedSlugs}
+                  />
+                ))}
+            </div>
           </section>
           {cityLinks}
         </div>

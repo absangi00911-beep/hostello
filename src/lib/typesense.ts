@@ -256,6 +256,7 @@ export async function searchHostels(
   q: string,
   options: {
     city?: string;
+    area?: string;
     gender?: string;
     minPrice?: number;
     maxPrice?: number;
@@ -268,6 +269,7 @@ export async function searchHostels(
 ): Promise<TypesenseSearchResult<HostelDocument>> {
   const {
     city,
+    area,
     gender,
     minPrice,
     maxPrice,
@@ -284,6 +286,10 @@ export async function searchHostels(
 
   if (city) {
     filters.push(`city:${quoteFilterValue(city)}`);
+  }
+
+  if (area) {
+    filters.push(`area:${quoteFilterValue(area)}`);
   }
 
   if (gender) {

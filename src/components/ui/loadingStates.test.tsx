@@ -26,7 +26,7 @@ describe("Spinner", () => {
 describe("Skeleton", () => {
   it("pulses only with motion-safe and hides itself from assistive tech", () => {
     const markup = renderToStaticMarkup(<Skeleton className="h-4 w-1/2" />);
-    expect(markup).toContain("motion-safe:animate-pulse");
+    expect(markup).toContain("motion-safe:before:animate-[skeleton-shimmer");
     expect(markup).toContain('aria-hidden="true"');
   });
 
@@ -38,7 +38,7 @@ describe("Skeleton", () => {
   });
 
   it("renders the requested number of text lines and a card", () => {
-    expect(renderToStaticMarkup(<SkeletonText lines={4} />).match(/animate-pulse/g)).toHaveLength(4);
+    expect(renderToStaticMarkup(<SkeletonText lines={4} />).match(/skeleton-shimmer/g)).toHaveLength(4);
     expect(renderToStaticMarkup(<SkeletonCard />)).toContain("aspect-[1.28]");
   });
 });

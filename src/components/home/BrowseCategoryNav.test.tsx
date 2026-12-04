@@ -32,8 +32,8 @@ describe("BrowseCategoryNav", () => {
       <BrowseCategoryNav category="women" onSelectCategory={() => {}} />,
     );
 
-    expect(markup).toContain("aria-pressed:after:bg-ink");
-    expect(markup).toContain("aria-pressed:after:opacity-100");
+    expect(markup).toContain("data-category-indicator=\"header\"");
+    expect(markup).toContain("bottom-3 h-0.5");
     expect(markup).toContain("after:opacity-0");
     expect(markup).toContain("hover:after:opacity-100");
     expect(markup).toContain("motion-reduce:after:transition-none");
@@ -49,8 +49,8 @@ describe("BrowseCategoryNav", () => {
     );
 
     expect(markup).not.toContain("after:bottom-3");
-    expect(markup).toContain("aria-pressed:border-ink");
-    expect(markup).toContain("aria-pressed:bg-surface-muted");
+    expect(markup).toContain("data-category-indicator=\"mobile\"");
+    expect(markup).toContain("bg-surface-muted");
   });
 
   it("uses responsive Tailwind utilities for the mobile category strip", () => {
@@ -83,8 +83,11 @@ describe("BrowseCategoryNav", () => {
       category: "all",
       onSelectCategory,
     });
-    const buttons = navigation.props
-      .children as ReactElement<{ onClick: () => void }>[];
+    // The buttons sit inside the LayoutGroup that scopes the shared active indicator.
+    const group = navigation.props.children as ReactElement<{
+      children: ReactElement<{ onClick: () => void }>[];
+    }>;
+    const buttons = group.props.children;
 
     buttons[1].props.onClick();
 

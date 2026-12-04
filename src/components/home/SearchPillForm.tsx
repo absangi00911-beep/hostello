@@ -5,6 +5,7 @@ import type {
   FormEvent,
   KeyboardEvent,
   ReactNode,
+  RefObject,
 } from "react";
 
 export type SearchPillPanel = "where" | "date" | "students" | null;
@@ -13,7 +14,11 @@ interface SearchPillFormProps {
   activePanel: SearchPillPanel;
   children: ReactNode;
   destination: string;
+  /** Lets the panels anchor to this form and tell clicks inside it from clicks outside. */
+  formRef: RefObject<HTMLFormElement | null>;
   inDialog: boolean;
+  /** id of the Where suggestions list, so the input can point at it with aria-controls. */
+  locationListId: string;
   moveInDate: string;
   studentCount: number;
   onClearDestination: () => void;
@@ -37,7 +42,9 @@ export function SearchPillForm({
   activePanel,
   children,
   destination,
+  formRef,
   inDialog,
+  locationListId,
   moveInDate,
   studentCount,
   onClearDestination,
@@ -55,6 +62,7 @@ export function SearchPillForm({
       className={`relative mx-auto grid min-h-16 w-[min(640px,100%)] grid-cols-3 items-stretch gap-0 rounded-xl border border-line bg-surface p-1 transition-colors duration-[180ms] [@media(max-width:960px)]:w-[min(640px,100%)] [@media(max-width:720px)]:grid-cols-2${inDialog ? " [@media(max-width:720px)]:mx-0" : " [@media(max-width:720px)]:hidden"}`}
       onKeyDown={onKeyDown}
       onSubmit={onSubmit}
+      ref={formRef}
       role="search"
     >
       <div className={`peer/where group/where flex min-h-14 min-w-0 cursor-text flex-col justify-center gap-px rounded-lg px-5 transition-[background-color,box-shadow] duration-150 [@media(hover:hover)]:hover:bg-surface-muted focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-brand/30 motion-reduce:transition-none${activePanel === "where" ? " bg-surface-muted" : ""} [@media(max-width:720px)]:col-span-full [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:border-b [@media(max-width:720px)]:border-line [@media(max-width:720px)]:pb-[7px]`}>
@@ -66,6 +74,8 @@ export function SearchPillForm({
         </label>
         <div className="flex min-w-0 items-center gap-2">
           <input
+            aria-autocomplete="list"
+            aria-controls={activePanel === "where" ? locationListId : undefined}
             aria-label="Destination"
             autoComplete="off"
             className="w-full min-w-0 border-0 bg-transparent p-0 text-label leading-[1.4] text-muted outline-none focus-visible:outline-none! placeholder:text-muted placeholder:opacity-100"

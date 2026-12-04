@@ -150,7 +150,8 @@ describe("WishlistsPage", () => {
     expect(markup).toContain("grid-cols-2");
     expect(markup).toContain("lg:grid-cols-3");
     expect(markup).toContain("min-[1280px]:grid-cols-4");
-    expect(markup).toContain("group-hover:brightness-[0.9]");
+    // Hover is a Motion lift and image zoom now, not a brightness filter.
+    expect(markup).not.toContain("brightness");
     expect(markup).toContain("object-cover");
   });
 

@@ -8,6 +8,7 @@ export const DEFAULT_LIMIT = 20;
 export const MAX_LIMIT = 50;
 const MAX_SEARCH_LENGTH = 200;
 const MAX_CITY_LENGTH = 100;
+const MAX_AREA_LENGTH = 100;
 const MAX_AMENITY_FILTERS = 30;
 const MAX_AMENITY_LENGTH = 100;
 const MAX_SEARCH_GUESTS = 8;
@@ -17,6 +18,8 @@ export type HostelSearchSortKey = "newest" | "rating" | "price_asc" | "price_des
 export interface ParsedHostelSearch {
   q?: string;
   city?: string;
+  /** A neighbourhood or university area inside `city`, matched case-insensitively. */
+  area?: string;
   gender?: "MALE" | "FEMALE" | "MIXED";
   verified?: true;
   minPrice?: number;
@@ -37,6 +40,7 @@ export type HostelSearchParseResult =
 export function parseHostelSearchParams(params: URLSearchParams): HostelSearchParseResult {
   const q      = params.get("q") ?? undefined;
   const city   = params.get("city") ?? undefined;
+  const area   = params.get("area") ?? undefined;
   const verifiedValues = params.getAll("verified");
   const verifiedValue = verifiedValues[0];
   const verified = verifiedValue === "true" ? true : undefined;
@@ -59,6 +63,7 @@ export function parseHostelSearchParams(params: URLSearchParams): HostelSearchPa
   if (
     (q !== undefined && q.length > MAX_SEARCH_LENGTH) ||
     (city !== undefined && city.length > MAX_CITY_LENGTH) ||
+    (area !== undefined && area.length > MAX_AREA_LENGTH) ||
     verifiedValues.length > 1 ||
     (verifiedValue !== undefined && verifiedValue !== "true") ||
     amenities.length > MAX_AMENITY_FILTERS ||
@@ -115,6 +120,7 @@ export function parseHostelSearchParams(params: URLSearchParams): HostelSearchPa
     search: {
       q,
       city,
+      area: area?.trim() || undefined,
       gender,
       verified,
       minPrice,

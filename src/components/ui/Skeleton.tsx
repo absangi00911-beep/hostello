@@ -5,14 +5,15 @@
  * `rounded-md`; pass any `rounded-*` class to change it. Skeletons are hidden
  * from assistive tech, so the page that renders them must announce the loading
  * state once, for example with `PageSkeleton` or a `role="status"` wrapper.
- * The pulse is disabled for visitors who ask for reduced motion.
+ * A soft highlight sweeps across it (a transformed pseudo-element, so it stays on the
+ * compositor); the sweep is switched off for visitors who ask for reduced motion.
  */
 export function Skeleton({ className = "" }: { className?: string }) {
   const rounding = /(^|\s)rounded(-|\s|$)/.test(className) ? "" : "rounded-md";
   return (
     <div
       aria-hidden="true"
-      className={`motion-safe:animate-pulse bg-surface-muted ${rounding} ${className}`
+      className={`relative overflow-hidden bg-surface-muted before:absolute before:inset-0 before:-translate-x-full before:bg-linear-to-r before:from-transparent before:via-white/60 before:to-transparent motion-safe:before:animate-[skeleton-shimmer_1.4s_ease-in-out_infinite] ${rounding} ${className}`
         .replace(/\s+/g, " ")
         .trim()}
     />

@@ -256,7 +256,21 @@ describe("buildHostelSearchQuery", () => {
   });
 });
 
+describe("buildHostelSearchQuery: area", () => {
+  it("includes the area for a city search and leaves it out otherwise", () => {
+    expect(buildHostelSearchQuery(request({ city: "Lahore", area: "Gulberg" })).get("area")).toBe("Gulberg");
+    expect(buildHostelSearchQuery(request({ city: "Lahore" })).has("area")).toBe(false);
+    expect(buildHostelSearchQuery(request({ city: "", area: "Gulberg" })).has("area")).toBe(false);
+  });
+});
+
 describe("hostelSearchRequestKey", () => {
+  it("changes when only the area changes, so the results reload", () => {
+    expect(hostelSearchRequestKey(request({ city: "Lahore", area: "Gulberg" }))).not.toBe(
+      hostelSearchRequestKey(request({ city: "Lahore", area: "DHA" })),
+    );
+  });
+
   it("is the same for the same search and different when anything that changes the answer differs", () => {
     expect(hostelSearchRequestKey(request())).toBe(hostelSearchRequestKey(request()));
     const variants: Partial<HostelSearchRequest>[] = [

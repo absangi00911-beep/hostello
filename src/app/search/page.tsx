@@ -10,6 +10,7 @@ import { isNearbyCoordinates, type NearbyCoordinates } from "@/lib/nearby-search
 
 type SearchPageSearchParams = Promise<{
   city?: string | string[];
+  area?: string | string[];
   q?: string | string[];
   nearby?: string | string[];
   latitude?: string | string[];
@@ -48,6 +49,8 @@ export default async function SearchPage({
     typeof value === "string" ? value : "";
   const query = firstString(params.q).trim().slice(0, 200);
   const city = firstString(params.city).trim();
+  // An area only narrows a city, so it is dropped when there is no city (or for Nearby).
+  const area = city ? firstString(params.area).trim().slice(0, 100) : "";
   const nearby = params.nearby === "true";
   const latitudeValue = firstString(params.latitude);
   const longitudeValue = firstString(params.longitude);
@@ -144,6 +147,7 @@ export default async function SearchPage({
   const initialResults = await loadInitialHostelSearch({
     query,
     city,
+    area,
     moveInDate,
     checkOutDate: checkOut,
     guests: String(guests),
@@ -158,6 +162,7 @@ export default async function SearchPage({
       accountUser={accountUser}
       initialQuery={query}
       initialCity={city}
+      initialArea={area}
       initialNearby={nearby}
       initialNearbyCoordinates={initialNearbyCoordinates}
       initialMoveInDate={moveInDate}

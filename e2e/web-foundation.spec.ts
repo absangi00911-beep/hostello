@@ -190,7 +190,7 @@ test("destination_and_move_in_date_filters_apply_to_search_results", async ({
     'section[aria-label="Search stays"] form[role="search"]:visible',
   );
   await page.getByRole("searchbox", { name: "Destination" }).click();
-  const citySuggestion = desktopSearch.getByRole("button", {
+  const citySuggestion = desktopSearch.getByRole("option", {
     name: /, Pakistan/,
   }).first();
   const cityName = (await citySuggestion.innerText())
@@ -234,7 +234,7 @@ test("destination_suggestions_filter_and_clear", async ({ page }) => {
   const destination = page.getByRole("searchbox", { name: "Destination" });
 
   await destination.click();
-  const citySuggestions = search.getByRole("button", { name: /, Pakistan/ });
+  const citySuggestions = search.getByRole("option", { name: /, Pakistan/ });
   const initialCityCount = await citySuggestions.count();
   expect(initialCityCount).toBeGreaterThan(0);
   const firstCitySuggestion = citySuggestions.first();
@@ -307,7 +307,7 @@ test("nearby_requests_location_on_selection_and_keeps_coordinates_out_of_the_url
     'section[aria-label="Search stays"] form[role="search"]:visible',
   );
   await page.getByRole("searchbox", { name: "Destination" }).click();
-  await search.getByRole("button", { name: "Nearby", exact: true }).click();
+  await search.getByRole("option", { name: "Nearby", exact: true }).click();
   await expect(search.getByText(/your location within 25 km/i)).toBeVisible();
   await expect(search.getByRole("tab", { name: "Dates" })).toBeVisible();
 
@@ -349,14 +349,14 @@ test("nearby_permission_denial_explains_the_city_fallback", async ({ page }) => 
     'section[aria-label="Search stays"] form[role="search"]:visible',
   );
   await page.getByRole("searchbox", { name: "Destination" }).click();
-  await search.getByRole("button", { name: "Nearby", exact: true }).click();
+  await search.getByRole("option", { name: "Nearby", exact: true }).click();
   await expect(search.getByRole("alert")).toHaveText(
     "Location access was denied. Choose a city to search instead.",
   );
 
   await search.getByRole("button", { name: "Choose a city" }).click();
   await expect(
-    search.getByRole("button", { name: /, Pakistan/ }).first(),
+    search.getByRole("option", { name: /, Pakistan/ }).first(),
   ).toBeVisible();
 });
 

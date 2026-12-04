@@ -3,6 +3,7 @@ export type HostelSearchSort = "newest" | "rating" | "price_asc" | "price_desc";
 export interface HostelSearchFilterParams {
   q?: string;
   city?: string;
+  area?: string;
   checkIn?: string;
   moveInDate?: string;
   checkOut?: string;
@@ -29,6 +30,8 @@ export function buildSearchParams(
   if (q) params.set("q", q);
   const city = filters.city?.trim();
   if (city) params.set("city", city);
+  const area = filters.area?.trim();
+  if (city && area) params.set("area", area);
   const checkIn = filters.checkIn ?? filters.moveInDate;
   if (checkIn) {
     params.set(filters.checkIn ? "checkIn" : "moveInDate", checkIn);

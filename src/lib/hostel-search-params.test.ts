@@ -50,6 +50,12 @@ describe("parseHostelSearchParams: valid searches", () => {
     });
   });
 
+  it("reads an area, trimmed, and treats a blank one as absent", () => {
+    expect(search("city=Lahore&area=%20Gulberg%20").area).toBe("Gulberg");
+    expect(search("city=Lahore&area=%20%20").area).toBeUndefined();
+    expect(search("city=Lahore").area).toBeUndefined();
+  });
+
   it("ignores unknown genders and sorts instead of failing", () => {
     expect(search("gender=ROBOT&sort=bogus")).toMatchObject({ gender: undefined, sort: "newest" });
   });
@@ -69,6 +75,7 @@ describe("parseHostelSearchParams: rejected searches", () => {
     for (const query of [
       `q=${"a".repeat(201)}`,
       `city=${"a".repeat(101)}`,
+      `area=${"a".repeat(101)}`,
       "amenities=" + "a".repeat(101),
       Array.from({ length: 31 }, (_, i) => `amenities=a${i}`).join("&"),
     ]) {

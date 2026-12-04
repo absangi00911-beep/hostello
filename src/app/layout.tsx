@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { LoginDialogProvider } from "@/components/auth/LoginDialogProvider";
+import { MotionProvider } from "@/components/providers/MotionProvider";
 import { getConfiguredSignInMethods } from "@/lib/auth/sign-in-methods";
 import { isCspEnforced } from "@/lib/csp";
 import { buildRootMetadata } from "@/lib/site-metadata";
@@ -39,13 +40,15 @@ export default async function RootLayout({
     <html className={inter.variable} lang="en">
       <body className="group/body flex min-h-dvh flex-col bg-canvas text-ink">
         <SkipLink />
-        <LoginDialogProvider
-          emailCodeEnabled={signInMethods.emailCode}
-          googleEnabled={signInMethods.google}
-        >
-          {children}
-          <SiteFooter />
-        </LoginDialogProvider>
+        <MotionProvider>
+          <LoginDialogProvider
+            emailCodeEnabled={signInMethods.emailCode}
+            googleEnabled={signInMethods.google}
+          >
+            {children}
+            <SiteFooter />
+          </LoginDialogProvider>
+        </MotionProvider>
       </body>
     </html>
   );

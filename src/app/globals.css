@@ -426,3 +426,10 @@ textarea[class~="border-line"]:not(:focus) {
     opacity: 0.5;
   }
 }
+
+/* Skeleton shimmer: the highlight slides across using transform only. */
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}

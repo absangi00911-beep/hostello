@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import { SearchCalendarMonth } from "./SearchCalendarMonth";
+import { Calendar } from "@/components/ui/calendar";
 
 interface SearchDatePickerProps {
   selectedDate: string;
   onSelect: (date: string) => void;
+  /** Months shown side by side in the Dates tab: 2 in the desktop popover, 1 on a phone. */
+  months?: 1 | 2;
 }
 
 type DateMode = "dates" | "flexible";
@@ -27,14 +29,31 @@ function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
+function startOfToday(): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** "YYYY-MM-DD" as a local date, or undefined when nothing is selected. */
+function fromDateKey(value: string): Date | undefined {
+  const [year, month, day] = value.split("-").map(Number);
+  return year && month && day ? new Date(year, month - 1, day) : undefined;
+}
+
 export function SearchDatePicker({
   selectedDate,
   onSelect,
+  months = 2,
 }: SearchDatePickerProps) {
   const [mode, setMode] = useState<DateMode>("dates");
-  const [monthOffset, setMonthOffset] = useState(0);
   const [flexibleMonth, setFlexibleMonth] = useState<Date | null>(null);
   const currentMonth = startOfMonth(new Date());
+  const today = startOfToday();
+  const selected = fromDateKey(selectedDate);
+
+  function selectDay(date: Date) {
+    onSelect(toDateKey(date));
+  }
 
   function handleModeKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -90,46 +109,18 @@ export function SearchDatePicker({
       >
         {mode === "dates" ? (
           <>
-            <div className="mb-4 flex items-center justify-between">
-              <p className="m-0 text-label font-semibold text-ink">
-                Choose a date
-              </p>
-              <div className="flex gap-2">
-                <button
-                  aria-label="Previous month"
-                  className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink transition-colors enabled:hover:border-brand enabled:hover:bg-brand-soft enabled:hover:text-brand-dark active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-2! btn-secondary"
-                  disabled={monthOffset === 0}
-                  onClick={() => setMonthOffset((offset) => offset - 1)}
-                  type="button"
-                >
-                  <span aria-hidden="true">‹</span>
-                </button>
-                <button
-                  aria-label="Next month"
-                  className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand-dark active:scale-[0.97] focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-2! btn-secondary"
-                  onClick={() => setMonthOffset((offset) => offset + 1)}
-                  type="button"
-                >
-                  <span aria-hidden="true">›</span>
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-7 [@media(max-width:520px)]:grid-cols-1">
-              {[monthOffset, monthOffset + 1].map((offset) => (
-                <SearchCalendarMonth
-                  key={offset}
-                  month={
-                    new Date(
-                      currentMonth.getFullYear(),
-                      currentMonth.getMonth() + offset,
-                      1,
-                    )
-                  }
-                  onSelect={onSelect}
-                  selectedDate={selectedDate}
-                />
-              ))}
-            </div>
+            <p className="mb-3 text-label font-semibold text-ink">
+              Choose a date
+            </p>
+            <Calendar
+              defaultMonth={selected ?? today}
+              disabled={{ before: today }}
+              mode="single"
+              numberOfMonths={months}
+              onSelect={selectDay}
+              required
+              selected={selected}
+            />
           </>
         ) : null}
       </div>
@@ -178,10 +169,14 @@ export function SearchDatePicker({
                 >
                   Change month
                 </button>
-                <SearchCalendarMonth
+                <Calendar
+                  disabled={{ before: today }}
+                  hideNavigation
+                  mode="single"
                   month={flexibleMonth}
-                  onSelect={onSelect}
-                  selectedDate={selectedDate}
+                  onSelect={selectDay}
+                  required
+                  selected={selected}
                 />
               </div>
             )}

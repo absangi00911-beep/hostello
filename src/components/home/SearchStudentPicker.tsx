@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   GraduationCap,
   Minus,
@@ -12,11 +14,28 @@ interface SearchStudentPickerProps {
   onDone: () => void;
 }
 
+const stepButtonClassName =
+  "grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow] duration-150 enabled:hover:border-line-strong enabled:hover:bg-surface-muted active:bg-line active:shadow-none disabled:shadow-none disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2! focus-visible:outline-brand! btn-secondary";
+
+const countVariants = {
+  enter: (direction: 1 | -1) => ({ opacity: 0, y: 10 * direction }),
+  center: { opacity: 1, y: 0 },
+  exit: (direction: 1 | -1) => ({ opacity: 0, y: -10 * direction }),
+};
+
 export function SearchStudentPicker({
   count,
   onChange,
   onDone,
 }: SearchStudentPickerProps) {
+  // Which way the number last moved, so it slides up when it grows and down when it shrinks.
+  const [direction, setDirection] = useState<1 | -1>(1);
+
+  function step(next: number) {
+    setDirection(next > count ? 1 : -1);
+    onChange(next);
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between gap-5">
@@ -32,27 +51,46 @@ export function SearchStudentPicker({
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <motion.button
             aria-label="Decrease students"
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 enabled:hover:border-line-strong enabled:hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2! focus-visible:outline-brand! btn-secondary"
+            className={stepButtonClassName}
             disabled={count <= 1}
-            onClick={() => onChange(Math.max(1, count - 1))}
+            onClick={() => step(Math.max(1, count - 1))}
+            transition={{ duration: 0.12 }}
             type="button"
+            whileTap={{ scale: 0.9 }}
           >
             <Minus aria-hidden="true" size={15} />
-          </button>
-          <span aria-live="polite" className="w-5 text-center text-label font-medium">
-            {count}
+          </motion.button>
+          <span
+            aria-live="polite"
+            className="relative grid h-6 w-5 place-items-center overflow-hidden text-center text-label font-medium"
+          >
+            <AnimatePresence custom={direction} initial={false} mode="popLayout">
+              <motion.span
+                animate="center"
+                custom={direction}
+                exit="exit"
+                initial="enter"
+                key={count}
+                transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                variants={countVariants}
+              >
+                {count}
+              </motion.span>
+            </AnimatePresence>
           </span>
-          <button
+          <motion.button
             aria-label="Increase students"
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 enabled:hover:border-line-strong enabled:hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2! focus-visible:outline-brand! btn-secondary"
+            className={stepButtonClassName}
             disabled={count >= 8}
-            onClick={() => onChange(Math.min(8, count + 1))}
+            onClick={() => step(Math.min(8, count + 1))}
+            transition={{ duration: 0.12 }}
             type="button"
+            whileTap={{ scale: 0.9 }}
           >
             <Plus aria-hidden="true" size={15} />
-          </button>
+          </motion.button>
         </div>
       </div>
       <p className="mt-3 mb-4 text-meta text-muted">Search for 1-8 students.</p>

@@ -34,6 +34,7 @@ export function useHostelSearch(
   const {
     query,
     city,
+    area,
     moveInDate,
     checkOutDate,
     guests,
@@ -45,7 +46,7 @@ export function useHostelSearch(
 
   useEffect(() => {
     const key = hostelSearchRequestKey({
-      query, city, moveInDate, checkOutDate, guests, nearby, filters, page, initialNearbyCoordinates,
+      query, city, area, moveInDate, checkOutDate, guests, nearby, filters, page, initialNearbyCoordinates,
     });
     if (shouldSkipHostelSearchLoad(loadedRef.current, key, reload)) return;
 
@@ -55,7 +56,7 @@ export function useHostelSearch(
       setIsLoading(true);
       setSearchError(null);
       const outcome = await loadHostelSearch(
-        { query, city, moveInDate, checkOutDate, guests, nearby, filters, page, initialNearbyCoordinates },
+        { query, city, area, moveInDate, checkOutDate, guests, nearby, filters, page, initialNearbyCoordinates },
         controller.signal,
       );
 
@@ -76,7 +77,7 @@ export function useHostelSearch(
 
     void load();
     return () => controller.abort();
-  }, [city, guests, moveInDate, checkOutDate, nearby, filters, query, page, reload, initialNearbyCoordinates]);
+  }, [city, area, guests, moveInDate, checkOutDate, nearby, filters, query, page, reload, initialNearbyCoordinates]);
 
   return {
     hostels,

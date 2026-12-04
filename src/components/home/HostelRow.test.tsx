@@ -80,9 +80,10 @@ describe("HostelRow favorite action", () => {
     expect(markup).toContain(
       "pr-[calc(4.545%_+_12.18px)]",
     );
-    expect(markup).toContain("group-hover:brightness-[0.9]");
-    expect(markup).toContain("group-focus-visible:brightness-[0.9]");
+    // Hover is a Motion transform (lift and image zoom), never a filter or a CSS scale.
+    expect(markup).not.toContain("brightness");
     expect(markup).not.toContain("group-hover:scale-");
+    expect(markup).toContain("hostel-card-photo object-cover");
     expect(markup).toContain("aria-pressed:text-brand-dark");
     expect(markup).toContain("disabled:opacity-60");
     expect(markup).toContain("focus-visible:outline-2!");

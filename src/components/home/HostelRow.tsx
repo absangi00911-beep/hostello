@@ -8,12 +8,19 @@ import {
   Heart,
   Star,
 } from "@/components/icons/HostelloIcons";
-import { useRef, useState } from "react";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { useAnimationControls, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { LoginDialogTrigger } from "@/components/auth/LoginDialogTrigger";
 import type { BrowseAccountUser } from "@/components/auth/BrowseAccountMenu";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import { HostelCardImage } from "@/components/HostelCardImage";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
+import {
+  HostelCardImageZoom,
+  HostelCardMotion,
+  HostelCardPress,
+} from "./HostelCardMotion";
 
 export interface HostelListing {
   id: string;
@@ -29,7 +36,7 @@ export interface HostelListing {
 }
 
 const favoriteButtonClassName =
-  "hostel-favorite-button absolute top-0 right-0 z-[2] grid size-[clamp(2.75rem,26cqw,3.25rem)] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-white no-underline transition-transform duration-[160ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04] active:scale-[0.92] aria-pressed:text-brand-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-[3px]! motion-reduce:hover:scale-100! motion-reduce:active:scale-100! motion-reduce:hover:transform-none! motion-reduce:active:transform-none!";
+  "hostel-favorite-button absolute top-0 right-0 z-[2] grid size-[clamp(2.75rem,26cqw,3.25rem)] cursor-pointer place-items-center rounded-full border-0 bg-transparent text-white no-underline aria-pressed:text-brand-dark disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-[3px]!";
 
 export function HostelFavoriteControl({
   hostel,
@@ -50,6 +57,21 @@ export function HostelFavoriteControl({
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
   const [requiresSignIn, setRequiresSignIn] = useState(false);
+  const heartControls = useAnimationControls();
+  const wasSaved = useRef(isSaved);
+
+  // Bounce the heart when a hostel is added to Wishlists (not on first render, and not
+  // when it is removed). This runs after the server confirmed the change, so a failed
+  // request does not celebrate. Reduced-motion visitors skip the scale (see MotionProvider).
+  useEffect(() => {
+    if (isSaved && !wasSaved.current) {
+      void heartControls.start({
+        scale: [1, 1.3, 1],
+        transition: { duration: 0.3, times: [0, 0.4, 1], ease: "easeOut" },
+      });
+    }
+    wasSaved.current = isSaved;
+  }, [isSaved, heartControls]);
 
   if (accountRole === "OWNER" || accountRole === "ADMIN") return null;
 
@@ -102,14 +124,16 @@ export function HostelFavoriteControl({
         onClick={() => void toggleFavorite()}
         type="button"
       >
-        <Heart
-          aria-hidden="true"
-          className="size-[clamp(1.25rem,12cqw,1.5rem)] drop-shadow-[0_1px_2px_rgb(0_0_0/85%)]"
-          fill={isSaved ? "currentColor" : "black"}
-          fillOpacity={isSaved ? 1 : 0.5}
-          stroke={isSaved ? "currentColor" : "white"}
-          strokeWidth={1.5}
-        />
+        <motion.span animate={heartControls} className="grid place-items-center">
+          <Heart
+            aria-hidden="true"
+            className="size-[clamp(1.25rem,12cqw,1.5rem)] drop-shadow-[0_1px_2px_rgb(0_0_0/85%)]"
+            fill={isSaved ? "currentColor" : "black"}
+            fillOpacity={isSaved ? 1 : 0.5}
+            stroke={isSaved ? "currentColor" : "white"}
+            strokeWidth={1.5}
+          />
+        </motion.span>
       </button>
       {message && (
         <p
@@ -157,7 +181,9 @@ export function HostelRow({
   favoriteError: string | null;
   onFavoriteChange: (slug: string, saved: boolean) => void;
 }) {
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  // Cards fade and slide into place when the row's hostels change (a new category, say).
+  const [autoAnimateRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
 
   function scrollCarousel(direction: -1 | 1) {
     const carousel = carouselRef.current;
@@ -196,8 +222,11 @@ export function HostelRow({
       </div>
 
       <div
-        className="hostel-carousel grid grid-flow-col auto-cols-[calc(14.085%_-_13.8px)] gap-[14px] overflow-x-auto overscroll-x-contain px-2 pb-[10px] [scroll-padding-inline:8px] snap-x snap-mandatory [scrollbar-width:none] [@media(min-width:721px)_and_(max-width:1100px)]:auto-cols-[calc(24.39%_-_11.71px)] [@media(min-width:721px)_and_(max-width:1100px)]:gap-3 [@media(max-width:720px)]:auto-cols-[calc(50%_-_5px)] [@media(max-width:720px)]:gap-3 [@media(max-width:720px)]:ml-[-20px] [@media(max-width:720px)]:mr-[-20px] [@media(max-width:720px)]:px-0 [@media(max-width:720px)]:pl-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:pr-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:[scroll-padding-inline:calc(4.545%_+_10.36px)]"
-        ref={carouselRef}
+        className="hostel-carousel -mt-[6px] grid grid-flow-col auto-cols-[calc(14.085%_-_13.8px)] gap-[14px] overflow-x-auto overscroll-x-contain px-2 pt-[6px] pb-[10px] [scroll-padding-inline:8px] snap-x snap-mandatory [scrollbar-width:none] [@media(min-width:721px)_and_(max-width:1100px)]:auto-cols-[calc(24.39%_-_11.71px)] [@media(min-width:721px)_and_(max-width:1100px)]:gap-3 [@media(max-width:720px)]:auto-cols-[calc(50%_-_5px)] [@media(max-width:720px)]:gap-3 [@media(max-width:720px)]:ml-[-20px] [@media(max-width:720px)]:mr-[-20px] [@media(max-width:720px)]:px-0 [@media(max-width:720px)]:pl-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:pr-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:[scroll-padding-inline:calc(4.545%_+_10.36px)]"
+        ref={(node) => {
+          carouselRef.current = node;
+          autoAnimateRef(node);
+        }}
         role="region"
         aria-label={`Hostel listings in ${city}`}
         tabIndex={0}
@@ -206,22 +235,25 @@ export function HostelRow({
           const image = hostel.coverImage || hostel.images[0];
 
           return (
-            <article
+            <HostelCardMotion
               className="hostel-card @container/hostel-card relative min-w-0 snap-start overflow-visible border-0 rounded-none bg-transparent"
               key={hostel.id}
             >
+              <HostelCardPress>
               <Link
-                className="hostel-card-link group block min-w-0 rounded-[16px] text-inherit transition-transform duration-[160ms] active:scale-[0.99] motion-reduce:active:transform-none!"
+                className="hostel-card-link group block min-w-0 rounded-[16px] text-inherit"
                 href={`/hostels/${hostel.id}`}
               >
                 <div className="hostel-card-image relative aspect-[1.05] overflow-hidden rounded-[16px] bg-brand-soft">
-                  <HostelCardImage
-                    alt=""
-                    className={hostelCardImageClassName}
-                    loading={isAboveFold && index < EAGER_CARD_IMAGES ? "eager" : "lazy"}
-                    sizes="(max-width: 720px) 40vw, (max-width: 1100px) 23vw, 12vw"
-                    src={image}
-                  />
+                  <HostelCardImageZoom>
+                    <HostelCardImage
+                      alt=""
+                      className={hostelCardImageClassName}
+                      loading={isAboveFold && index < EAGER_CARD_IMAGES ? "eager" : "lazy"}
+                      sizes="(max-width: 720px) 40vw, (max-width: 1100px) 23vw, 12vw"
+                      src={image}
+                    />
+                  </HostelCardImageZoom>
                 </div>
                 <div className="hostel-card-details px-[2px] pt-2 pb-1 [@media(max-width:720px)]:px-0">
                   <h3
@@ -267,6 +299,7 @@ export function HostelRow({
                   </div>
                 </div>
               </Link>
+              </HostelCardPress>
               <HostelFavoriteControl
                 accountRole={accountRole}
                 favoriteError={favoriteError}
@@ -275,7 +308,7 @@ export function HostelRow({
                 onFavoriteChange={onFavoriteChange}
                 hostel={hostel}
               />
-            </article>
+            </HostelCardMotion>
           );
         })}
       </div>

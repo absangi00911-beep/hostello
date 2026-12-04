@@ -18,6 +18,7 @@ import {
 export interface SearchParams {
   q?: string;
   city?: string;
+  area?: string;
   gender?: "MALE" | "FEMALE" | "MIXED";
   minPrice?: number;
   maxPrice?: number;
@@ -34,7 +35,7 @@ export interface SearchParams {
 
 export type PublicSearchFilters = Pick<
   SearchParams,
-  "q" | "city" | "gender" | "minPrice" | "maxPrice" | "amenities" | "verified" | "nearby"
+  "q" | "city" | "area" | "gender" | "minPrice" | "maxPrice" | "amenities" | "verified" | "nearby"
 >;
 
 export interface SearchResult {
@@ -55,6 +56,9 @@ function buildWhereClause(params: SearchParams): Prisma.HostelWhereInput {
     ];
   }
   if (params.city) where.city = params.city;
+  // Owners type areas freely ("Gulberg III", "DHA Phase 5"), so match the area by
+  // case-insensitive containment rather than equality.
+  if (params.area) where.area = { contains: params.area, mode: "insensitive" };
   if (params.gender) where.gender = params.gender;
   if (params.verified) where.verified = true;
   if (params.minPrice !== undefined || params.maxPrice !== undefined) {
@@ -227,7 +231,7 @@ export async function searchHostelsWithFallback(
   params: SearchParams,
   logContext?: OperationalLogContext,
 ): Promise<SearchResult> {
-  const { q, city, gender, minPrice, maxPrice, amenities, verified, sort, page, limit } = params;
+  const { q, city, area, gender, minPrice, maxPrice, amenities, verified, sort, page, limit } = params;
 
   if (params.moveInDate && params.checkOut) {
     return searchHostelsWithExactStay(params);
@@ -330,6 +334,7 @@ export async function searchHostelsWithFallback(
   try {
     const searchResults: TypesenseSearchResult<HostelDocument> = await searchHostels(q || "", {
       city: city ? city : undefined,
+      area: area ? area : undefined,
       gender: gender ? gender : undefined,
       minPrice,
       maxPrice,

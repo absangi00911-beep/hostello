@@ -39,6 +39,12 @@ import { useHostelSearch } from "./useHostelSearch";
 import { trackOnce } from "@/lib/analytics/client";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
 import { SkeletonCard } from "@/components/ui/Skeleton";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
+import {
+  HostelCardImageZoom,
+  HostelCardMotion,
+  HostelCardPress,
+} from "@/components/home/HostelCardMotion";
 import { LoadingState } from "@/components/ui/LoadingState";
 
 export function getPaginationPages(currentPage: number, pageCount: number): number[] {
@@ -132,20 +138,23 @@ function HostelCard({
   const image = hostel.coverImage || hostel.images[0];
 
   return (
-    <div className="hostel-card @container/hostel-card relative min-w-0">
+    <HostelCardMotion className="hostel-card @container/hostel-card relative min-w-0">
+      <HostelCardPress>
       <Link
         className="search-result-card hostel-card-link group block min-w-0 rounded-xl text-inherit"
         href={`/hostels/${hostel.id}`}
       >
         <div className="search-result-image relative aspect-[1.28] overflow-hidden rounded-xl bg-surface-muted [@media(max-width:520px)]:aspect-[1.35]">
-          <HostelCardImage
-            alt=""
-            className={hostelCardImageClassName}
-            fetchPriority={isFirst ? "high" : "auto"}
-            loading={priority ? "eager" : "lazy"}
-            sizes="(max-width: 720px) 90vw, (max-width: 1100px) 35vw, 25vw"
-            src={image}
-          />
+          <HostelCardImageZoom>
+            <HostelCardImage
+              alt=""
+              className={hostelCardImageClassName}
+              fetchPriority={isFirst ? "high" : "auto"}
+              loading={priority ? "eager" : "lazy"}
+              sizes="(max-width: 720px) 90vw, (max-width: 1100px) 35vw, 25vw"
+              src={image}
+            />
+          </HostelCardImageZoom>
         </div>
         <div className="search-result-details pt-[9px]">
           <div className="search-result-title-row flex items-baseline justify-between gap-2">
@@ -191,6 +200,7 @@ function HostelCard({
           </p>
         </div>
       </Link>
+      </HostelCardPress>
       {hostel.slug ? (
         <HostelFavoriteControl
           accountRole={accountRole}
@@ -201,7 +211,7 @@ function HostelCard({
           onFavoriteChange={onFavoriteChange}
         />
       ) : null}
-    </div>
+    </HostelCardMotion>
   );
 }
 
@@ -209,6 +219,7 @@ export default function SearchPageClient({
   accountUser,
   initialQuery,
   initialCity,
+  initialArea = "",
   initialNearby,
   initialNearbyCoordinates,
   initialMoveInDate,
@@ -221,6 +232,8 @@ export default function SearchPageClient({
   accountUser: BrowseAccountUser | null;
   initialQuery: string;
   initialCity: string;
+  /** A neighbourhood inside the city, from `?area=`. */
+  initialArea?: string;
   initialNearby: boolean;
   initialNearbyCoordinates: NearbyCoordinates | null;
   initialMoveInDate: string;
@@ -245,6 +258,9 @@ export default function SearchPageClient({
   );
   const [isNearby, setIsNearby] = useState(initialNearby);
   const [appliedCity, setAppliedCity] = useState(initialCity);
+  // The area is only valid for the city it was chosen with: typing a new destination drops it.
+  const [area, setArea] = useState(initialArea);
+  const [appliedArea, setAppliedArea] = useState(initialArea);
   const [appliedNearby, setAppliedNearby] = useState(initialNearby);
   const [alertNearbyCoordinates, setAlertNearbyCoordinates] =
     useState<NearbyCoordinates | null>(null);
@@ -279,10 +295,13 @@ export default function SearchPageClient({
   const [filterError, setFilterError] = useState<string | null>(null);
   const [page, setPage] = useState(initialPage);
   const saved = useSavedHostels(accountUser?.role);
+  // Result cards fade and reflow when filters, sorting or the query change the list.
+  const [resultGridRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
   const { hostels, totalHostels, isLoading, searchError, retry } = useHostelSearch(
     {
       query: appliedQuery,
       city: appliedCity,
+      area: appliedArea,
       moveInDate: appliedMoveInDate,
       checkOutDate: appliedCheckOutDate,
       guests: appliedGuests,
@@ -299,7 +318,7 @@ export default function SearchPageClient({
     if (isLoading || searchError) return;
     trackOnce(
       "search_performed",
-      JSON.stringify([appliedQuery, appliedCity, appliedNearby, appliedMoveInDate, appliedCheckOutDate, appliedFilters]),
+      JSON.stringify([appliedQuery, appliedCity, appliedArea, appliedNearby, appliedMoveInDate, appliedCheckOutDate, appliedFilters]),
       {
         city: appliedCity.slice(0, 60) || undefined,
         nearby: appliedNearby,
@@ -313,6 +332,7 @@ export default function SearchPageClient({
     totalHostels,
     appliedQuery,
     appliedCity,
+    appliedArea,
     appliedNearby,
     appliedMoveInDate,
     appliedCheckOutDate,
@@ -370,6 +390,9 @@ export default function SearchPageClient({
       isNearby && trimmedDestination.toLocaleLowerCase() === "nearby";
     setPage(1);
     setAppliedCity(useNearby ? "" : trimmedDestination);
+    const nextArea = useNearby ? "" : area;
+    setArea(nextArea);
+    setAppliedArea(nextArea);
     setAppliedNearby(useNearby);
     setAppliedMoveInDate(moveInDate);
     setAppliedCheckOutDate(checkOutDate);
@@ -379,6 +402,7 @@ export default function SearchPageClient({
     const params = buildSearchParams({
       q: appliedQuery,
       city: useNearby ? undefined : trimmedDestination,
+      area: nextArea || undefined,
       moveInDate: moveInDate || undefined,
       checkOut: checkOutDate || undefined,
       guests: Number(guests),
@@ -431,6 +455,7 @@ export default function SearchPageClient({
     const params = buildSearchParams({
       q: appliedQuery,
       city: appliedCity,
+      area: appliedArea || undefined,
       moveInDate: appliedMoveInDate || undefined,
       checkOut: appliedCheckOutDate || undefined,
       guests: Number(appliedGuests),
@@ -466,6 +491,7 @@ export default function SearchPageClient({
     const params = buildSearchParams({
       q: appliedQuery,
       city: appliedCity,
+      area: appliedArea || undefined,
       moveInDate: appliedMoveInDate || undefined,
       checkOut: appliedCheckOutDate || undefined,
       guests: Number(appliedGuests),
@@ -499,6 +525,7 @@ export default function SearchPageClient({
     const params = buildSearchParams({
       q: appliedQuery,
       city: appliedCity,
+      area: appliedArea || undefined,
       moveInDate: appliedMoveInDate || undefined,
       checkOut: appliedCheckOutDate || undefined,
       guests: Number(appliedGuests),
@@ -516,6 +543,7 @@ export default function SearchPageClient({
     const params = buildSearchParams({
       q: appliedQuery,
       city: appliedCity,
+      area: appliedArea || undefined,
       moveInDate: appliedMoveInDate || undefined,
       checkOut: appliedCheckOutDate || undefined,
       guests: Number(appliedGuests),
@@ -538,10 +566,11 @@ export default function SearchPageClient({
     window.scrollTo({ top: 0, behavior: getScrollBehavior() });
   }
 
+  const appliedPlace = appliedArea ? `${appliedArea}, ${appliedCity}` : appliedCity;
   const pageTitle = appliedNearby
     ? "Hostels near you"
     : appliedCity
-    ? `Hostels in ${appliedCity}`
+    ? `Hostels in ${appliedPlace}`
     : "Hostels across Pakistan";
   const activeFilterTags = [
     ...(appliedFilters.gender
@@ -566,7 +595,7 @@ export default function SearchPageClient({
     })),
   ];
 
-  const summaryWhere = appliedNearby ? "Nearby" : appliedCity || "Any city";
+  const summaryWhere = appliedNearby ? "Nearby" : appliedPlace || "Any city";
   const summaryStart = formatShortDate(appliedMoveInDate);
   const summaryEnd = formatShortDate(appliedCheckOutDate);
   const summaryWhen =
@@ -635,6 +664,7 @@ export default function SearchPageClient({
                 onChange={(event) => {
                   setDestination(event.target.value);
                   setIsNearby(false);
+                  setArea("");
                 }}
                 placeholder="Search any city"
                 type="search"
@@ -861,7 +891,7 @@ export default function SearchPageClient({
               {!isLoading && !searchError && totalHostels > 0 && (
                 <p aria-live="polite" className="m-0 flex-none text-label text-muted" role="status">
                   {totalHostels} {totalHostels === 1 ? "hostel" : "hostels"}
-                  {appliedCity ? ` in ${appliedCity}` : ""}
+                  {appliedCity ? ` in ${appliedPlace}` : ""}
                 </p>
               )}
             </div>
@@ -921,7 +951,7 @@ export default function SearchPageClient({
                 </div>
               )}
 
-            {isLoading && (
+            {isLoading && hostels.length === 0 && (
               <>
                 <p className="sr-only" role="status">
                   Finding hostels…
@@ -952,14 +982,14 @@ export default function SearchPageClient({
                         appliedGuests === "1" ? "guest" : "guests"
                       } on ${appliedMoveInDate}.`
                     : appliedCity
-                      ? `No hostels found in ${appliedCity} yet.`
+                      ? `No hostels found in ${appliedPlace} yet.`
                       : "No active hostel listings yet."}
                 </p>
                 {activeFilterTags.length > 0 ? (
                   <>
                     <p className="mt-2 mb-0 max-w-prose text-label text-muted">
                       Your filters may be hiding matches. Remove them to see every hostel
-                      {appliedCity ? ` in ${appliedCity}` : ""}.
+                      {appliedCity ? ` in ${appliedPlace}` : ""}.
                     </p>
                     <button
                       className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-control-border bg-white px-4 font-semibold text-ink btn-secondary"
@@ -972,7 +1002,7 @@ export default function SearchPageClient({
                 ) : null}
               </div>
             )}
-            {!isLoading && !searchError && hostels.length > 0 && (
+            {!searchError && hostels.length > 0 && (
               <>
                 {saved.favoriteError && accountUser?.role === "STUDENT" ? (
                   <p className="mt-0 mb-3 text-label leading-[1.4] text-danger" role="alert">
@@ -986,7 +1016,11 @@ export default function SearchPageClient({
                     </button>
                   </p>
                 ) : null}
-                <div className="search-result-grid grid grid-cols-2 gap-x-[18px] gap-y-6 [@media(max-width:520px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:520px)]:gap-y-[22px]">
+                <div
+                  aria-busy={isLoading}
+                  className={`search-result-grid grid grid-cols-2 gap-x-[18px] gap-y-6 transition-opacity duration-200 [@media(max-width:520px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:520px)]:gap-y-[22px] ${isLoading ? "opacity-60" : ""}`}
+                  ref={resultGridRef}
+                >
                   {hostels.map((hostel, index) => (
                     <HostelCard
                       accountRole={accountUser?.role ?? null}

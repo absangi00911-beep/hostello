@@ -89,6 +89,8 @@ export function isHostelSearchResponse(value: unknown): value is HostelSearchRes
 export interface HostelSearchRequest {
   query: string;
   city: string;
+  /** A neighbourhood inside `city`; ignored when no city is set. */
+  area?: string;
   moveInDate: string;
   checkOutDate: string;
   guests: string;
@@ -116,6 +118,7 @@ export function buildHostelSearchQuery(request: HostelSearchRequest): URLSearchP
   return buildSearchParams({
     q: request.query,
     city: request.city,
+    area: request.area || undefined,
     moveInDate: request.moveInDate,
     checkOut: request.checkOutDate || undefined,
     guests: Number(request.guests),
@@ -143,6 +146,7 @@ export function hostelSearchRequestKey(request: HostelSearchRequest): string {
   return JSON.stringify([
     request.query,
     request.city,
+    request.area ?? "",
     request.moveInDate,
     request.checkOutDate,
     request.guests,

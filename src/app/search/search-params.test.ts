@@ -23,6 +23,14 @@ describe("buildSearchParams", () => {
     expect(params.has("verified")).toBe(false);
   });
 
+  it("sends an area only together with a city", () => {
+    expect(
+      buildSearchParams({ city: "Lahore", area: " Gulberg ", page: 1, limit: 20 }).get("area"),
+    ).toBe("Gulberg");
+    expect(buildSearchParams({ area: "Gulberg", page: 1, limit: 20 }).has("area")).toBe(false);
+    expect(buildSearchParams({ city: "Lahore", area: "  ", page: 1, limit: 20 }).has("area")).toBe(false);
+  });
+
   it("keeps the query valid when optional filters are empty", () => {
     const params = buildSearchParams({ page: 1, limit: 20 });
 

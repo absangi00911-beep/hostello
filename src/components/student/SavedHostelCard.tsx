@@ -4,6 +4,10 @@ import { Star } from "@/components/icons/HostelloIcons";
 import { HostelCardImage } from "@/components/HostelCardImage";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
 import type { HostelListing } from "@/components/home/HostelRow";
+import {
+  HostelCardImageZoom,
+  HostelCardMotion,
+} from "@/components/home/HostelCardMotion";
 import { formatPkr } from "./kit";
 
 /**
@@ -26,18 +30,20 @@ export function SavedHostelCard({
   const rated = hostel.reviewCount > 0;
 
   return (
-    <article
+    <HostelCardMotion
       className={`group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface transition-opacity ${
         dimmed ? "opacity-70" : ""
       }`}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-brand-soft">
-        <HostelCardImage
-          alt=""
-          className={hostelCardImageClassName}
-          sizes={sizes}
-          src={image}
-        />
+        <HostelCardImageZoom>
+          <HostelCardImage
+            alt=""
+            className={hostelCardImageClassName}
+            sizes={sizes}
+            src={image}
+          />
+        </HostelCardImageZoom>
       </div>
       <div className="grid flex-1 content-start gap-0.5 p-3">
         <h3 className="m-0 line-clamp-2 text-label leading-5 font-semibold text-ink">
@@ -71,6 +77,6 @@ export function SavedHostelCard({
         </p>
       </div>
       {footer ? <div className="relative z-10 border-t border-line">{footer}</div> : null}
-    </article>
+    </HostelCardMotion>
   );
 }
