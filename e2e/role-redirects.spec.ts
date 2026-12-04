@@ -16,6 +16,8 @@ import { Pool } from "pg";
 const NOT_FOUND_TITLE = "We can't find that page";
 
 const studentPages = [
+  "/student",
+  "/student/availability-alerts",
   "/wishlists",
   "/trips",
   "/profile",
@@ -149,6 +151,14 @@ test.describe("student access to owner and admin pages", () => {
     await context.addCookies([
       { name: cookieName, value: sessionToken, url: baseURL as string },
     ]);
+  });
+
+  test("student_session_is_accepted_on_the_student_overview", async ({ page }) => {
+    await page.goto("/student");
+
+    await expect(page).toHaveURL(/\/student$/);
+    await expect(page.getByText(NOT_FOUND_TITLE)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("student_session_is_accepted_on_a_student_page", async ({ page }) => {

@@ -162,7 +162,7 @@ test("mobile_categories_filter_listings_and_signed_out_save_opens_login", async 
 test("student_pages_redirect_anonymous_visitors_to_the_intended_login_callback", async ({
   page,
 }) => {
-  for (const path of ["/wishlists", "/trips", "/profile"]) {
+  for (const path of ["/student", "/wishlists", "/trips", "/profile"]) {
     await page.goto(path);
     await expect(page).toHaveURL(
       new RegExp(`/login\\?callbackUrl=%2F${path.slice(1)}$`),
