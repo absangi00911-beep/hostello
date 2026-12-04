@@ -4,18 +4,13 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
+import { MAX_FEATURED_LISTINGS } from "@/lib/featured-listings";
 import { recordAdminAudit } from "@/lib/admin-audit";
 import { readBoundedJson } from "@/lib/bounded-json";
 import { rateLimit } from "@/lib/rate-limit";
 import { isBoundedRouteParam } from "@/lib/route-params";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { indexSingleHostel } from "@/lib/typesense-sync";
-
-/**
- * Featured listings sort first on city pages, so the slots only mean something
- * while they are scarce. Raise this number if the team wants more.
- */
-export const MAX_FEATURED_LISTINGS = 20;
 
 const bodySchema = z.object({ featured: z.boolean() });
 

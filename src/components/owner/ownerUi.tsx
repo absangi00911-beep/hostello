@@ -211,7 +211,7 @@ export function SkeletonBlock({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-md bg-surface-muted motion-reduce:animate-none ${className}`}
+      className={`rounded-md bg-surface-muted motion-safe:animate-pulse ${className}`}
     />
   );
 }

@@ -322,7 +322,7 @@ export function OwnerShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+        <header className="sticky top-0 z-20 border-b border-line bg-surface">
           <div className="mx-auto flex h-14 w-full max-w-[88rem] items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <span className="md:hidden">

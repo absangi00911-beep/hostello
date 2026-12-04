@@ -535,7 +535,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
         </fieldset>
       </FormSection>
 
-      <div className="sticky-form-actions sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:static md:mx-0 md:rounded-xl md:border md:bg-surface md:p-4 lg:sticky lg:bottom-4">
+      <div className="sticky-form-actions sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t border-line bg-surface px-4 py-3 sm:-mx-6 sm:px-6 md:static md:mx-0 md:rounded-xl md:border md:bg-surface md:p-4 lg:sticky lg:bottom-4">
         <button className={`${primaryButtonClassName} flex-1 sm:flex-none`} disabled={isSubmitting} type="submit">
           {isSubmitting
             ? isEdit
