@@ -1,9 +1,7 @@
 import { config } from "dotenv";
-import { initializeHostelCollection } from "../src/lib/typesense";
-import { syncAllHostelsToTypesense } from "../src/lib/typesense-sync";
 
-// Load environment variables from .env.local
-config({ path: ".env.local" });
+// Load environment variables before importing modules that initialize clients.
+config({ path: ".env" });
 
 /**
  * Script to initialize Typesense and sync all hostels
@@ -13,6 +11,9 @@ config({ path: ".env.local" });
  */
 async function main() {
   try {
+    const { initializeHostelCollection } = await import("../src/lib/typesense");
+    const { syncAllHostelsToTypesense } = await import("../src/lib/typesense-sync");
+
     console.log("🔍 Setting up Typesense for HostelLo...\n");
 
     // Verify environment variables
