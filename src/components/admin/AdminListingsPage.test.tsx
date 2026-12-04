@@ -15,6 +15,7 @@ const listing = (overrides: Partial<AdminListing> = {}): AdminListing => ({
   status: "PENDING_REVIEW",
   city: "Lahore",
   verified: false,
+  featured: false,
   createdAt: "2026-10-20T09:00:00.000Z",
   completeness: 72,
   description: "Near campus.",
@@ -43,6 +44,7 @@ const base: AdminListingsContentProps = {
   onRetry: vi.fn(),
   onLoadMore: vi.fn(),
   onModerate: vi.fn(),
+  onFeature: vi.fn(),
 };
 
 const render = (overrides: Partial<AdminListingsContentProps> = {}) =>
@@ -212,5 +214,31 @@ describe("ReviewDetails", () => {
       <ReviewDetails detail={null} detailError="Forbidden" isLoading={false} listing={listing()} />,
     );
     expect(failed).toContain("Forbidden");
+  });
+});
+
+describe("featured control", () => {
+  const live = (overrides: Partial<AdminListing> = {}) =>
+    listing({ status: "ACTIVE", verified: true, ...overrides });
+
+  it("offers to feature a live listing and to remove a featured one", () => {
+    const markup = renderToStaticMarkup(
+      <AdminListingsContent
+        {...base}
+        listings={[live(), live({ id: "h2", name: "Blue Hostel", featured: true })]}
+        status="ACTIVE"
+        total={2}
+      />,
+    );
+    expect(markup).toContain("Feature Green Hostel on city pages");
+    expect(markup).toContain("Remove Blue Hostel from featured");
+    expect(markup).toContain("Featured</span>");
+  });
+
+  it("does not offer it for listings that are not live", () => {
+    const markup = renderToStaticMarkup(
+      <AdminListingsContent {...base} listings={[listing()]} total={1} />,
+    );
+    expect(markup).not.toContain("Feature Green Hostel on city pages");
   });
 });

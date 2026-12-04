@@ -3,9 +3,12 @@ import {
   CalendarCheck,
   CreditCard,
   Flag,
+  ScrollText,
   LayoutDashboard,
   Search,
+  Users,
   ShieldCheck,
+  Star,
   Undo2,
   Wallet,
   type LucideIcon,
@@ -31,11 +34,16 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
     items: [{ href: "/admin", label: "Overview", short: "Home", icon: LayoutDashboard }],
   },
   {
+    label: "People",
+    items: [{ href: "/admin/users", label: "Users", short: "Users", icon: Users }],
+  },
+  {
     label: "Moderation",
     items: [
       { href: "/admin/listings", label: "Listing review", short: "Listings", icon: BedDouble },
       { href: "/admin/verifications", label: "Student verification", short: "Verify", icon: ShieldCheck },
       { href: "/admin/roommate-reports", label: "Roommate reports", short: "Reports", icon: Flag },
+      { href: "/admin/reviews", label: "Reviews", short: "Reviews", icon: Star },
     ],
   },
   {
@@ -52,7 +60,10 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   },
   {
     label: "System",
-    items: [{ href: "/admin/search-sync", label: "Search index", short: "Search", icon: Search }],
+    items: [
+      { href: "/admin/search-sync", label: "Search index", short: "Search", icon: Search },
+      { href: "/admin/audit-log", label: "Audit log", short: "Audit", icon: ScrollText },
+    ],
   },
 ];
 

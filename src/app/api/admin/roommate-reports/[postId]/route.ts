@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { db } from "@/lib/db";
+import { recordAdminAudit } from "@/lib/admin-audit";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { rateLimit } from "@/lib/rate-limit";
 import { isBoundedRouteParam } from "@/lib/route-params";
@@ -40,6 +41,13 @@ export async function DELETE(_req: NextRequest, { params }: RouteContext) {
     if (result.count === 0) {
       return NextResponse.json({ error: "Reported post not found." }, { status: 404 });
     }
+
+    await recordAdminAudit({
+      actorId: session.user.id,
+      action: "roommate_post.delete",
+      targetType: "roommate_post",
+      targetId: postId,
+    });
 
     return NextResponse.json({ ok: true });
   } catch (error) {

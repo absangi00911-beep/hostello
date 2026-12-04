@@ -2,17 +2,32 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
+import { recordAdminAudit } from "@/lib/admin-audit";
 import { indexSingleHostel } from "@/lib/typesense-sync";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { rateLimit } from "@/lib/rate-limit";
 import { isBoundedRouteParam } from "@/lib/route-params";
+
+async function readOptionalReason(req: NextRequest): Promise<string | null> {
+  try {
+    if (typeof req.text !== "function") return null;
+    const text = await req.text();
+    if (!text || text.length > 2_048) return null;
+    const reason: unknown = (JSON.parse(text) as { reason?: unknown }).reason;
+    if (typeof reason !== "string") return null;
+    const trimmed = reason.trim();
+    return trimmed.length >= 3 ? trimmed.slice(0, 500) : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * DELETE /api/reviews/[id]
  * Admin moderation endpoint for removing a review.
  */
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -42,10 +57,12 @@ export async function DELETE(
     if (!isBoundedRouteParam(id)) {
       return NextResponse.json({ error: "Invalid review." }, { status: 400 });
     }
+    // Optional: the admin page sends a short reason, older callers send nothing.
+    const reason = await readOptionalReason(req);
     const deleted = await db.$transaction(async (tx) => {
       const review = await tx.review.findUnique({
         where: { id },
-        select: { id: true, hostelId: true },
+        select: { id: true, hostelId: true, rating: true },
       });
       if (!review) return null;
 
@@ -68,12 +85,25 @@ export async function DELETE(
         },
       });
 
-      return { hostelId: review.hostelId };
+      return { hostelId: review.hostelId, rating: review.rating };
     });
 
     if (!deleted) {
       return NextResponse.json({ error: "Review not found." }, { status: 404 });
     }
+
+    await recordAdminAudit({
+      actorId: session.user.id,
+      action: "review.delete",
+      targetType: "review",
+      targetId: id,
+      detail: [
+        typeof deleted.rating === "number" ? `${deleted.rating}-star review` : null,
+        reason,
+      ]
+        .filter(Boolean)
+        .join(" · ") || null,
+    });
 
     void runAfterResponse("search.index_hostel", () => indexSingleHostel(deleted.hostelId));
 

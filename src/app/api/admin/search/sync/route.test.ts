@@ -11,6 +11,7 @@ vi.mock("@/lib/typesense-sync", () => ({
   removeHostelIndex: vi.fn(),
 }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn() }));
+vi.mock("@/lib/admin-audit", () => ({ recordAdminAudit: vi.fn() }));
 
 import { POST } from "./route";
 import { auth } from "@/lib/auth/config";

@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 
 vi.mock("@/lib/auth/config", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn() }));
+vi.mock("@/lib/admin-audit", () => ({ recordAdminAudit: vi.fn() }));
 
 vi.mock("@/lib/db", () => ({
   db: { hostel: { findUnique: vi.fn(), updateMany: vi.fn() }, $transaction: vi.fn() },

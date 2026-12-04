@@ -29,6 +29,7 @@ export interface AdminListing {
   status: AdminListingStatus;
   city: string;
   verified: boolean;
+  featured: boolean;
   createdAt: string;
   completeness: number;
   description: string;
@@ -130,6 +131,7 @@ function parseListing(value: unknown): AdminListing | null {
     status: value.status as AdminListingStatus,
     city: value.city,
     verified: value.verified,
+    featured: value.featured === true,
     createdAt: value.createdAt,
     completeness: value.completeness,
     description: typeof value.description === "string" ? value.description : "",

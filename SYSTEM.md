@@ -34,11 +34,11 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 <!-- docs-check:begin -->
 | Fact | Value |
 |---|---:|
-| Page files (`src/app/**/page.tsx`) | 41 |
-| API route handler files | 86 |
-| Prisma models | 34 |
-| Prisma migrations | 38 |
-| Vitest test files | 326 |
+| Page files (`src/app/**/page.tsx`) | 44 |
+| API route handler files | 92 |
+| Prisma models | 35 |
+| Prisma migrations | 40 |
+| Vitest test files | 335 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
 <!-- docs-check:end -->
@@ -469,8 +469,9 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 | Availability alerts | `/api/availability-alerts` (paginated list and create), `/api/availability-alerts/[id]` (edit, pause/resume, delete) | Student |
 | Owner tools | `/api/owner/analytics`, `/api/owner/earnings` (earnings and bank details), `/api/owner/hostels/[id]/blocked-dates`, `/api/owner/subscription` | Owner |
 | Admin: dashboard | `/api/admin/summary` (counts for overview queues and navigation badges) | Admin |
-| Admin: listings and search | `/api/admin/listings`, `/api/admin/listings/stats`, `/api/admin/hostels` (verify, activate, suspend), `/api/admin/search/sync` | Admin |
-| Admin: people and community | `/api/admin/verifications`, `/api/admin/verifications/analytics`, `/api/admin/verifications/[userId]/document`, `/api/admin/roommate-reports`, `/api/admin/roommate-reports/[postId]` | Admin |
+| Admin: listings and search | `/api/admin/listings`, `/api/admin/listings/stats`, `/api/admin/hostels` (verify, activate, suspend), `/api/admin/hostels/[id]/featured` (feature or unfeature a live listing; at most 20 featured at once), `/api/admin/search/sync` | Admin |
+| Admin: people and community | `/api/admin/verifications`, `/api/admin/verifications/analytics`, `/api/admin/verifications/[userId]/document`, `/api/admin/roommate-reports`, `/api/admin/roommate-reports/[postId]`, `/api/admin/users` (account directory), `/api/admin/users/[id]/suspension` (suspend with a reason, or restore; blocks every sign-in method and revokes sessions), `/api/admin/users/[id]/revoke-sessions` (sign out everywhere), `/api/admin/reviews` (moderation list; removal uses `DELETE /api/reviews/[id]`) | Admin |
+| Admin: audit | `/api/admin/audit-log` (append-only record of admin actions that have no audit table of their own; payouts, refunds and webhook retries keep theirs) | Admin |
 | Admin: money | `/api/admin/bookings/[id]/refund`, `/api/admin/payouts`, `/api/admin/payouts/[id]`, `/api/admin/payment-events`, `/api/admin/payment-events/[id]/retry` | Admin |
 | Uploads | `/api/upload` (listing images; Owner or Admin with or without `hostelId`; per-user limit of 20 uploads per 10 minutes, R-11) | Owner / Admin |
 | Support | `/api/contact`, `/api/report` | Signed in |

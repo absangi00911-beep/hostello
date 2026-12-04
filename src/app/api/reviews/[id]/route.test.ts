@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   hostelUpdate: vi.fn(),
   indexSingleHostel: vi.fn(),
   rateLimit: vi.fn(),
+  audit: vi.fn(),
 }));
 
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
@@ -32,6 +33,7 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("@/lib/typesense-sync", () => ({ indexSingleHostel: mocks.indexSingleHostel }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.rateLimit }));
+vi.mock("@/lib/admin-audit", () => ({ recordAdminAudit: mocks.audit }));
 
 import { DELETE } from "@/app/api/reviews/[id]/route";
 
@@ -52,6 +54,31 @@ describe("DELETE /api/reviews/[id]", () => {
     mocks.hostelUpdate.mockResolvedValue({ id: HOSTEL_ID });
     mocks.indexSingleHostel.mockResolvedValue(undefined);
     mocks.rateLimit.mockResolvedValue({ ok: true, remaining: 29, resetAt: Date.now() + 60_000 });
+  });
+
+  it("records the removal and the reason in the audit log", async () => {
+    mocks.reviewFindUnique.mockResolvedValue({ id: REVIEW_ID, hostelId: HOSTEL_ID, rating: 1 });
+    const request = new NextRequest(`https://hostello.pk/api/reviews/${REVIEW_ID}`, {
+      method: "DELETE",
+      body: JSON.stringify({ reason: "Abusive language" }),
+    });
+
+    const response = await DELETE(request, { params: Promise.resolve({ id: REVIEW_ID }) });
+
+    expect(response.status).toBe(200);
+    expect(mocks.audit).toHaveBeenCalledWith({
+      actorId: "admin-1",
+      action: "review.delete",
+      targetType: "review",
+      targetId: REVIEW_ID,
+      detail: "1-star review · Abusive language",
+    });
+  });
+
+  it("still deletes when no reason is sent", async () => {
+    const response = await DELETE(makeRequest(), { params: Promise.resolve({ id: REVIEW_ID }) });
+    expect(response.status).toBe(200);
+    expect(mocks.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "review.delete", targetId: REVIEW_ID }));
   });
 
   it("requires an administrator", async () => {

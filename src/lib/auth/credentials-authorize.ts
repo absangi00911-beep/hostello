@@ -158,7 +158,7 @@ export async function authorizeCredentials(
   try {
     const user = await db.user.findUnique({ where: { email } });
     const valid = await compare(password, user?.password ?? DUMMY_PASSWORD_HASH);
-    if (!user?.password || user.deletionRequestedAt || !valid) {
+    if (!user?.password || user.deletionRequestedAt || user.suspendedAt || !valid) {
       logOperationalEvent("warn", "auth.login.rejected", {
         reason: "invalid_credentials",
         ...logIdentifiers,

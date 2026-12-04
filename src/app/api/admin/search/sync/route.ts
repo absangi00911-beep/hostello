@@ -1,4 +1,5 @@
 // Path: src/app/api/admin/search/sync/route.ts
+import { recordAdminAudit } from "@/lib/admin-audit";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { syncAllHostelsToTypesense, indexSingleHostel, removeHostelIndex } from "@/lib/typesense-sync";
@@ -52,14 +53,17 @@ export async function POST(req: NextRequest) {
     if (action === "sync-all") {
       // Sync all hostels
       await syncAllHostelsToTypesense();
+      await recordAdminAudit({ actorId: session.user.id, action: "search.sync_all", targetType: "search_index" });
       return NextResponse.json({ message: "All hostels synced to Typesense" });
     } else if (action === "sync-single" && hostelId) {
       // Sync a single hostel
       await indexSingleHostel(hostelId);
+      await recordAdminAudit({ actorId: session.user.id, action: "search.sync_single", targetType: "hostel", targetId: hostelId });
       return NextResponse.json({ message: `Hostel ${hostelId} synced` });
     } else if (action === "remove" && hostelId) {
       // Remove a hostel from index
       await removeHostelIndex(hostelId);
+      await recordAdminAudit({ actorId: session.user.id, action: "search.remove", targetType: "hostel", targetId: hostelId });
       return NextResponse.json({ message: `Hostel ${hostelId} removed from index` });
     } else {
       return NextResponse.json({ error: "Invalid action" }, { status: 400 });

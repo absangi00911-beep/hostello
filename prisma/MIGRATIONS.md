@@ -147,3 +147,9 @@ attempt. The new migration is authored only and has not been applied locally,
 to shared databases, or to production. None of these entries implies that a
 migration was applied to a particular database; verify each target separately
 before release.
+
+The user-suspension migration adds nullable `suspendedAt`, `suspendedReason` and
+`suspendedById` columns to `users`. The admin-audit migration adds the
+append-only `admin_audit_events` table. Both are authored only and have not
+been applied locally, to shared databases, or to production; verify each target
+separately before release.

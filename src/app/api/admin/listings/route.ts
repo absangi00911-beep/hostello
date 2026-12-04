@@ -63,6 +63,7 @@ export async function GET(req: NextRequest) {
         status: true,
         city: true,
         verified: true,
+        featured: true,
         createdAt: true,
         description: true,
         images: true,

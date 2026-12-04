@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth/config";
 import { db } from "@/lib/db";
+import { recordAdminAudit } from "@/lib/admin-audit";
 import { readBoundedJson } from "@/lib/bounded-json";
 import { parsePagination } from "@/lib/pagination";
 import { deleteLegacyPublicVerificationDocument, isLegacyPublicDocumentUrl } from "@/lib/legacy-verification-docs";
@@ -191,6 +192,13 @@ export async function PUT(req: NextRequest) {
         { status: 409 },
       );
     }
+
+    await recordAdminAudit({
+      actorId: session.user.id,
+      action: action === "approve" ? "verification.approve" : "verification.reject",
+      targetType: "user",
+      targetId: userId,
+    });
 
     if (existing?.verificationDocUrl && isVerificationObjectKey(existing.verificationDocUrl, userId)) {
       await deleteVerificationDocument(existing.verificationDocUrl).catch((error) => {

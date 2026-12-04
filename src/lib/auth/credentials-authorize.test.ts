@@ -137,6 +137,14 @@ describe("authorizeCredentials", () => {
     );
   });
 
+  it("rejects a suspended account even with the correct password", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValue({ ...user, suspendedAt: new Date() } as never);
+    vi.mocked(compare).mockResolvedValue(true);
+
+    await expect(authorizeCredentials({ email: user.email, password: "password123" }, request))
+      .resolves.toBeNull();
+  });
+
   it("logs incorrect credentials with a generic reason and no raw email", async () => {
     vi.mocked(db.user.findUnique).mockResolvedValue(user as never);
     vi.mocked(compare).mockResolvedValue(false);

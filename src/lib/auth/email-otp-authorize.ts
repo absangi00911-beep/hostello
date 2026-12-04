@@ -96,11 +96,12 @@ export async function authorizeEmailOtp(
           emailVerified: true,
           tokenVersion: true,
           deletionRequestedAt: true,
+          suspendedAt: true,
         },
       });
 
       if (existing) {
-        if (existing.deletionRequestedAt) return null;
+        if (existing.deletionRequestedAt || existing.suspendedAt) return null;
 
         return tx.user.update({
           where: { id: existing.id },
@@ -120,7 +121,7 @@ export async function authorizeEmailOtp(
       });
     });
 
-    if (!user || user.deletionRequestedAt) {
+    if (!user || user.deletionRequestedAt || user.suspendedAt) {
       logOperationalEvent("warn", "auth.login.rejected", {
         reason: "invalid_email_otp",
         ...logIdentifiers,

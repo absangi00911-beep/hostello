@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
+import { recordAdminAudit } from "@/lib/admin-audit";
 import { sendEmail } from "@/lib/email";
 import { listingApprovedEmail, listingSuspendedEmail } from "@/lib/email-templates/listing-status";
 import { indexSingleHostel, removeHostelIndex } from "@/lib/typesense-sync";
@@ -147,6 +148,14 @@ export async function PATCH(req: NextRequest) {
 
     await reevaluateAvailabilityAlertsForHostel(hostelId, {
       includeAllSearchAlerts: true,
+    });
+
+    await recordAdminAudit({
+      actorId: session.user.id,
+      action: action === "verify" ? "listing.verify" : action === "suspend" ? "listing.suspend" : "listing.activate",
+      targetType: "hostel",
+      targetId: hostel.id,
+      detail: reason ?? null,
     });
 
     // -- Typesense sync --

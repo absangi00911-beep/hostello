@@ -61,6 +61,11 @@ export interface ModerationResult {
   uncertain?: boolean;
 }
 
+export type FeatureAction = (
+  listing: AdminListing,
+  featured: boolean,
+) => Promise<string | null>;
+
 export type ModerateAction = (
   listing: AdminListing,
   action: ModerationAction,
@@ -316,10 +321,14 @@ export function ReviewDetails({
 function ListingReviewCard({
   listing,
   onModerate,
+  onFeature,
 }: {
   listing: AdminListing;
   onModerate: ModerateAction;
+  onFeature: FeatureAction;
 }) {
+  const [featureBusy, setFeatureBusy] = useState(false);
+  const [featureError, setFeatureError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [panel, setPanel] = useState<ModerationAction | null>(null);
   const [busy, setBusy] = useState(false);
@@ -376,6 +385,14 @@ function ListingReviewCard({
     }
   }
 
+  async function toggleFeatured() {
+    setFeatureBusy(true);
+    setFeatureError(null);
+    const failure = await onFeature(listing, !listing.featured);
+    setFeatureBusy(false);
+    if (failure) setFeatureError(failure);
+  }
+
   const lowCompleteness = listing.completeness < FLAGGED_THRESHOLD;
 
   return (
@@ -387,6 +404,7 @@ function ListingReviewCard({
         {listing.verified ? (
           <StatusBadge tone="info">Verified</StatusBadge>
         ) : null}
+        {listing.featured ? <StatusBadge tone="warning">Featured</StatusBadge> : null}
         <StatusBadge tone={lowCompleteness ? "warning" : "neutral"}>
           {listing.completeness}% complete
         </StatusBadge>
@@ -438,6 +456,23 @@ function ListingReviewCard({
           </button>
         ) : null}
         {!uncertain && listing.status === "ACTIVE" ? (
+          <button
+            aria-busy={featureBusy}
+            aria-label={`${listing.featured ? "Remove" : "Feature"} ${listing.name} ${
+              listing.featured ? "from featured" : "on city pages"
+            }`}
+            aria-pressed={listing.featured}
+            className={secondaryButtonClassName}
+            disabled={featureBusy}
+            onClick={() => void toggleFeatured()}
+            type="button"
+          >
+            <LoadingLabel loading={featureBusy} loadingText="Saving…">
+              {listing.featured ? "Remove from featured" : "Feature on city pages"}
+            </LoadingLabel>
+          </button>
+        ) : null}
+        {!uncertain && listing.status === "ACTIVE" ? (
           <Link
             className={secondaryButtonClassName}
             href={`/hostels/${encodeURIComponent(listing.slug)}`}
@@ -446,6 +481,12 @@ function ListingReviewCard({
           </Link>
         ) : null}
       </div>
+
+      {featureError ? (
+        <p className="m-0 text-label text-danger" role="alert">
+          {featureError}
+        </p>
+      ) : null}
 
       {uncertain ? <AdminUncertainActionNotice /> : null}
 
@@ -492,6 +533,7 @@ export interface AdminListingsContentProps {
   onRetry: () => void;
   onLoadMore: () => void;
   onModerate: ModerateAction;
+  onFeature: FeatureAction;
 }
 
 export function AdminListingsContent({
@@ -511,15 +553,12 @@ export function AdminListingsContent({
   onRetry,
   onLoadMore,
   onModerate,
+  onFeature,
 }: AdminListingsContentProps) {
   return (
     <AdminPage
       title="Listing review"
-      description={
-        <>
-          Check new listings before students can see them.
-        </>
-      }
+      description="Check new listings before students can see them, and choose which live listings are featured on city pages."
     >
 
       <div className="grid gap-5">
@@ -582,6 +621,7 @@ export function AdminListingsContent({
                   <ListingReviewCard
                     key={listing.id}
                     listing={listing}
+                    onFeature={onFeature}
                     onModerate={onModerate}
                   />
                 ))}
@@ -738,6 +778,26 @@ export function AdminListingsPage() {
     }
   }, []);
 
+  const setFeatured = useCallback<FeatureAction>(async (listing, featured) => {
+    try {
+      const response = await fetch(`/api/admin/hostels/${encodeURIComponent(listing.id)}/featured`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ featured }),
+      });
+      if (response.ok) {
+        setListings((current) =>
+          current.map((item) => (item.id === listing.id ? { ...item, featured } : item)),
+        );
+        return null;
+      }
+      const payload: unknown = await response.json().catch(() => null);
+      return readAdminError(payload, "We couldn't update this listing. Please try again.");
+    } catch {
+      return "We couldn't reach the server. Check your connection and try again.";
+    }
+  }, []);
+
   return (
     <AdminListingsContent
       hasMore={hasMore}
@@ -748,6 +808,7 @@ export function AdminListingsPage() {
       moreError={moreError}
       notice={notice}
       onLoadMore={() => void loadMore()}
+      onFeature={setFeatured}
       onModerate={moderate}
       onRetry={() => setRetryCount((count) => count + 1)}
       onSearch={() => {

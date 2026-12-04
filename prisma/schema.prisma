@@ -167,6 +167,9 @@ model User {
   city          String?
   tokenVersion            Int                 @default(0)
   deletionRequestedAt     DateTime?
+  suspendedAt             DateTime?           // Set by an admin; blocks every sign-in path.
+  suspendedReason         String?             // Admin-written, max 500 chars.
+  suspendedById           String?             // Admin userId who suspended the account.
   emailNotifications      Boolean             @default(true)
   studentVerified         Boolean             @default(false)
   verificationStatus      VerificationStatus  @default(NONE)
@@ -926,4 +929,23 @@ model AnalyticsEvent {
   @@index([hostelId, name])
   @@index([createdAt])
   @@map("analytics_events")
+}
+
+// Who did what in the admin area. Payout, refund and webhook-retry actions keep their own
+// richer audit tables; this one covers the rest. Rows are append-only and keep the actor id
+// even if that admin account is later deleted.
+model AdminAuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String   // See AdminAuditAction in src/lib/admin-audit.ts
+  targetType String   // user | hostel | roommate_post | search_index
+  targetId   String?
+  detail     String?  @db.Text // Admin-written reason or a short outcome, max 500 chars.
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_audit_events")
 }

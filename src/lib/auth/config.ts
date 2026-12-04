@@ -47,10 +47,10 @@ async function validateTokenVersion(
   // Cache miss or Redis unavailable — fetch from DB
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { tokenVersion: true, deletionRequestedAt: true },
+    select: { tokenVersion: true, deletionRequestedAt: true, suspendedAt: true },
   });
 
-  if (!user || user.deletionRequestedAt) return false;
+  if (!user || user.deletionRequestedAt || user.suspendedAt) return false;
 
   // Populate cache for subsequent requests
   await setTokenVersion(userId, user.tokenVersion);
@@ -161,9 +161,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       const dbUser = await db.user.findUnique({
         where: { id: user.id },
-        select: { deletionRequestedAt: true },
+        select: { deletionRequestedAt: true, suspendedAt: true },
       });
-      if (!dbUser || dbUser.deletionRequestedAt) return false;
+      if (!dbUser || dbUser.deletionRequestedAt || dbUser.suspendedAt) return false;
 
       return true;
     },
