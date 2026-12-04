@@ -10,7 +10,7 @@ import {
 } from "@/components/icons/HostelloIcons";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useAnimationControls, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LoginDialogTrigger } from "@/components/auth/LoginDialogTrigger";
 import type { BrowseAccountUser } from "@/components/auth/BrowseAccountMenu";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
@@ -184,6 +184,10 @@ export function HostelRow({
   const carouselRef = useRef<HTMLDivElement | null>(null);
   // Cards fade and slide into place when the row's hostels change (a new category, say).
   const [autoAnimateRef] = useAutoAnimate<HTMLDivElement>({ duration: 250 });
+  const setCarouselRef = useCallback((node: HTMLDivElement | null) => {
+    carouselRef.current = node;
+    autoAnimateRef(node);
+  }, [autoAnimateRef]);
 
   function scrollCarousel(direction: -1 | 1) {
     const carousel = carouselRef.current;
@@ -223,10 +227,7 @@ export function HostelRow({
 
       <div
         className="hostel-carousel -mt-[6px] grid grid-flow-col auto-cols-[calc(14.085%_-_13.8px)] gap-[14px] overflow-x-auto overscroll-x-contain px-2 pt-[6px] pb-[10px] [scroll-padding-inline:8px] snap-x snap-mandatory [scrollbar-width:none] [@media(min-width:721px)_and_(max-width:1100px)]:auto-cols-[calc(24.39%_-_11.71px)] [@media(min-width:721px)_and_(max-width:1100px)]:gap-3 [@media(max-width:720px)]:auto-cols-[calc(50%_-_5px)] [@media(max-width:720px)]:gap-3 [@media(max-width:720px)]:ml-[-20px] [@media(max-width:720px)]:mr-[-20px] [@media(max-width:720px)]:px-0 [@media(max-width:720px)]:pl-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:pr-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:[scroll-padding-inline:calc(4.545%_+_10.36px)]"
-        ref={(node) => {
-          carouselRef.current = node;
-          autoAnimateRef(node);
-        }}
+        ref={setCarouselRef}
         role="region"
         aria-label={`Hostel listings in ${city}`}
         tabIndex={0}

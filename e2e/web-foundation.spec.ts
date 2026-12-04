@@ -62,6 +62,20 @@ test.beforeEach(async ({ page }) => {
       }),
     });
   });
+  await page.route("**/api/home-hostels**", async (route) => {
+    const category = new URL(route.request().url()).searchParams.get("category") ?? "all";
+    const data = hostelResults.filter(
+      (hostel) =>
+        (category !== "women" || hostel.gender === "FEMALE") &&
+        (category !== "budget" || hostel.pricePerMonth <= 20_000),
+    );
+
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data, total: data.length }),
+    });
+  });
 });
 
 function visibleCategories(page: import("@playwright/test").Page) {
@@ -452,8 +466,8 @@ test("hostel_favorite_control_keeps_its_transparent_seven_pixel_inset", async ({
 test("home_exposes_api_errors_instead_of_empty_success_content", async ({
   page,
 }) => {
-  await page.unroute("**/api/hostels**");
-  await page.route("**/api/hostels**", (route) =>
+  await page.unroute("**/api/home-hostels**");
+  await page.route("**/api/home-hostels**", (route) =>
     route.fulfill({
       status: 503,
       contentType: "application/json",
@@ -469,8 +483,8 @@ test("home_exposes_api_errors_instead_of_empty_success_content", async ({
 });
 
 test("home_explains_when_no_active_hostels_are_listed", async ({ page }) => {
-  await page.unroute("**/api/hostels**");
-  await page.route("**/api/hostels**", (route) =>
+  await page.unroute("**/api/home-hostels**");
+  await page.route("**/api/home-hostels**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
