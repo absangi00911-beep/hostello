@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from "@/components/icons/HostelloIcons";
 import { StatusBadge, bookingStatusTone, paymentStatusTone } from "@/components/ui/StatusBadge";
+import { unpaidHoldNote } from "@/lib/payment-window";
 import { buttonClassName } from "@/components/ui/buttonStyles";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
@@ -168,6 +169,7 @@ function NextStay({
   const phase = tripPhase(booking, now);
   const href = `/bookings/${encodeURIComponent(booking.id)}`;
   const due = needsPayment(booking);
+  const holdNote = unpaidHoldNote(booking.status, booking.paymentStatus ?? "");
 
   return (
     <Card aria-labelledby="next-stay-title" className={`overflow-hidden ${className ?? ""}`}>
@@ -206,6 +208,9 @@ function NextStay({
           <p className="m-0 mt-0.5 text-label text-muted">
             {booking.hostel.city} · {formatDateRange(booking.checkIn, booking.checkOut)}
           </p>
+          {due && holdNote ? (
+            <p className="m-0 mt-2 text-label leading-5 text-warn-ink">{holdNote}</p>
+          ) : null}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge
               status={booking.status.toLowerCase()}

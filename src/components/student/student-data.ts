@@ -29,7 +29,10 @@ export interface StudentProfile {
   city: string | null;
   bio?: string;
   emailVerified: boolean;
+  phone: string | null;
   phoneVerified: boolean;
+  /** False for accounts that sign in with an email code and have no password. */
+  hasPassword: boolean;
   verificationStatus?: VerificationStatus;
   /** Price alert emails. On unless the user has turned them off. */
   emailNotifications: boolean;
@@ -84,7 +87,9 @@ export function parseProfile(value: unknown): StudentProfile | null {
     city: value.data.city,
     bio,
     emailVerified: Boolean(value.data.emailVerified),
+    phone: typeof value.data.phone === "string" && value.data.phone ? value.data.phone : null,
     phoneVerified: Boolean(value.data.phoneVerified),
+    hasPassword: value.data.hasPassword !== false,
     verificationStatus: VERIFICATION_STATUSES.find((status) => status === rawStatus),
     emailNotifications: value.data.emailNotifications !== false,
     createdAt: value.data.createdAt,

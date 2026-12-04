@@ -36,6 +36,8 @@ const profile: StudentProfile = {
   avatar: null,
   city: null,
   emailVerified: true,
+  phone: null,
+  hasPassword: true,
   phoneVerified: false,
   verificationStatus: "APPROVED",
   emailNotifications: true,
@@ -186,5 +188,21 @@ describe("response parsers", () => {
     ).toEqual({ total: 3, active: 2, matched: 1 });
     expect(parseUnreadConversations({ total: 4.9 })).toEqual({ conversations: 4 });
     expect(parseUnreadConversations({})).toBeNull();
+  });
+});
+
+describe("payment hold wording", () => {
+  it("tells students how long an unpaid seat is held", () => {
+    const items = buildAttentionItems(
+      {
+        alerts: null,
+        bookings: [booking({ status: "PENDING", paymentStatus: "PENDING" })],
+        profile: null,
+        unread: null,
+      },
+      NOW,
+    );
+
+    expect(items[0].detail).toContain("pay within 30 minutes");
   });
 });

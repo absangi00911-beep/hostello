@@ -1,3 +1,4 @@
+import { UNPAID_BOOKING_HOLD_MINUTES } from "@/lib/payment-window";
 /**
  * The decisions behind the student overview, kept free of React so they can be
  * tested directly: which stay to feature, and what needs the student's
@@ -62,7 +63,9 @@ export function buildAttentionItems(
         tone: "warning",
         title: unpaid.paymentStatus === "FAILED" ? "Payment didn't go through" : "Payment due",
         detail: `${unpaid.hostel.name} · ${
-          unpaid.paymentStatus === "FAILED" ? "retry to keep your seat" : "pay to secure your seat"
+          unpaid.paymentStatus === "FAILED"
+            ? `retry within ${UNPAID_BOOKING_HOLD_MINUTES} minutes to keep your seat`
+            : `pay within ${UNPAID_BOOKING_HOLD_MINUTES} minutes to keep your seat`
         }`,
         href: `/bookings/${encodeURIComponent(unpaid.id)}`,
       });

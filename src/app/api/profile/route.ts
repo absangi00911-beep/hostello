@@ -40,6 +40,7 @@ export async function GET(_req: NextRequest) {
         emailNotifications: true,
         phone:         true,
         phoneVerified: true,  // DateTime | null — truthy = verified
+        password:      true,  // only to derive hasPassword; never sent to the client
         avatar:        true,
         role:          true,
         bio:           true,
@@ -63,7 +64,10 @@ export async function GET(_req: NextRequest) {
       return NextResponse.json({ error: "User not found." }, { status: 404 });
     }
 
-    return NextResponse.json({ data: user });
+    // Whether the account has a password tells the settings page if it can offer
+    // a password change. The hash itself stays on the server.
+    const { password, ...profile } = user;
+    return NextResponse.json({ data: { ...profile, hasPassword: Boolean(password) } });
   } catch (err) {
     console.error("[GET /api/profile]", getSafeErrorSummary(err));
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 });

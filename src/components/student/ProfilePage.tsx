@@ -28,6 +28,7 @@ import {
   type StudentProfile,
   type VerificationStatus,
 } from "./student-data";
+import { SecurityCard } from "./SecurityCard";
 
 export { parseProfile };
 
@@ -366,7 +367,9 @@ export function ProfilePageContent({
 }: {
   error: string | null;
   isLoading: boolean;
-  onProfileChange?: (next: Pick<StudentProfile, "name" | "city" | "bio">) => void;
+  onProfileChange?: (
+    next: Partial<Pick<StudentProfile, "name" | "city" | "bio" | "phone" | "phoneVerified">>,
+  ) => void;
   onRetry: () => void;
   profile: StudentProfile | null;
 }) {
@@ -377,7 +380,13 @@ export function ProfilePageContent({
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <ProfileForm onSaved={onProfileChange} profile={profile} />
+      <div className="grid min-w-0 content-start gap-5">
+        <ProfileForm onSaved={onProfileChange} profile={profile} />
+        <SecurityCard
+          onPhoneVerified={(phone) => onProfileChange({ phone, phoneVerified: true })}
+          profile={profile}
+        />
+      </div>
       <div className="grid content-start gap-5">
         <VerificationCard profile={profile} />
         <EmailPreferences initial={profile.emailNotifications} />

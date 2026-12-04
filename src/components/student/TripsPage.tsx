@@ -9,6 +9,7 @@ import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatusBadge, bookingStatusTone } from "@/components/ui/StatusBadge";
+import { unpaidHoldNote } from "@/lib/payment-window";
 import { buttonClassName } from "@/components/ui/buttonStyles";
 import { describeRequestError } from "@/lib/request-errors";
 import {
@@ -108,6 +109,7 @@ function TripsLoading() {
 function TripCard({ booking, now }: { booking: StudentBooking; now: number }) {
   const timing = describeTripTiming(booking, now);
   const due = needsPayment(booking);
+  const holdNote = unpaidHoldNote(booking.status, booking.paymentStatus ?? "");
   const href = `/bookings/${encodeURIComponent(booking.id)}`;
 
   return (
@@ -134,6 +136,9 @@ function TripCard({ booking, now }: { booking: StudentBooking; now: number }) {
           ) : null}
           {timing ? <span className="text-meta text-muted">{timing}</span> : null}
         </div>
+        {due && holdNote ? (
+          <p className="m-0 mt-1.5 text-label leading-5 text-warn-ink">{holdNote}</p>
+        ) : null}
         <h3 className="m-0 mt-1.5 text-body leading-snug font-semibold text-ink">
           <Link
             className="text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

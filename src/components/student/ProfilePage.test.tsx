@@ -11,6 +11,8 @@ const profile: StudentProfile = {
   city: "Lahore",
   bio: "Final-year CS student.",
   emailVerified: true,
+  phone: null,
+  hasPassword: true,
   phoneVerified: false,
   verificationStatus: "NONE",
   emailNotifications: true,
@@ -68,11 +70,18 @@ describe("parseProfile", () => {
     expect(parseProfile({ data: null })).toBeNull();
   });
 
-  it("does not expose private fields such as phone or role", () => {
-    const parsed = parseProfile(payload({ phone: "+923001234567", role: "STUDENT" }));
+  it("keeps the student's own phone and password flag but drops other fields such as role", () => {
+    const parsed = parseProfile(
+      payload({ phone: "+923001234567", role: "STUDENT", hasPassword: false }),
+    );
 
-    expect(parsed).not.toHaveProperty("phone");
+    expect(parsed).toMatchObject({ phone: "+923001234567", hasPassword: false });
     expect(parsed).not.toHaveProperty("role");
+    expect(parsed).not.toHaveProperty("password");
+  });
+
+  it("assumes a password exists when the API does not say", () => {
+    expect(parseProfile(payload({}))).toMatchObject({ hasPassword: true, phone: null });
   });
 });
 

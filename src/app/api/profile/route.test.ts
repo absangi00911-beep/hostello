@@ -14,7 +14,7 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-import { PATCH } from "@/app/api/profile/route";
+import { GET, PATCH } from "@/app/api/profile/route";
 import { auth } from "@/lib/auth/config";
 import { db } from "@/lib/db";
 
@@ -116,5 +116,40 @@ describe("PATCH /api/profile", () => {
       where: { id: "user-1" },
       data: { phone: null, phoneVerified: null },
     }));
+  });
+});
+
+describe("GET /api/profile", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "student-1", role: "STUDENT" },
+    } as never);
+  });
+
+  it("reports whether the account has a password without returning the hash", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValue({
+      id: "student-1",
+      name: "Ayesha",
+      password: "$2b$12$hash",
+    } as never);
+
+    const response = await GET(new NextRequest("http://localhost/api/profile"));
+    const body = await response.json();
+
+    expect(body.data.hasPassword).toBe(true);
+    expect(body.data).not.toHaveProperty("password");
+  });
+
+  it("reports false for accounts that sign in with an email code", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValue({
+      id: "student-1",
+      name: "Ayesha",
+      password: null,
+    } as never);
+
+    const body = await (await GET(new NextRequest("http://localhost/api/profile"))).json();
+
+    expect(body.data.hasPassword).toBe(false);
   });
 });
