@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   CreditCard,
   Flag,
+  LifeBuoy,
   ScrollText,
   LayoutDashboard,
   Search,
@@ -48,7 +49,10 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   },
   {
     label: "Operations",
-    items: [{ href: "/admin/bookings", label: "Bookings", short: "Bookings", icon: CalendarCheck }],
+    items: [
+      { href: "/admin/bookings", label: "Bookings", short: "Bookings", icon: CalendarCheck },
+      { href: "/admin/follow-ups", label: "Follow-ups", short: "Follow-up", icon: LifeBuoy },
+    ],
   },
   {
     label: "Money",

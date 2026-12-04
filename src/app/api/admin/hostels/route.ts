@@ -71,10 +71,14 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
+  // Featured placement is a deliberate choice about reviewed, live content. Every
+  // admin status change therefore clears it: a suspended listing must not keep a
+  // slot, and a listing that comes back (after an owner edit or a suspension) has
+  // to be featured again on purpose rather than silently regaining its slot.
   const data: Record<string, unknown> =
-    action === "verify"   ? { verified: true, status: "ACTIVE" } :
-    action === "suspend"  ? { status: "SUSPENDED" } :
-                            { status: "ACTIVE" };
+    action === "verify"   ? { verified: true, status: "ACTIVE", featured: false } :
+    action === "suspend"  ? { status: "SUSPENDED", featured: false } :
+                            { status: "ACTIVE", featured: false };
 
   try {
     const hostel = await db.hostel.findUnique({

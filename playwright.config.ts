@@ -22,6 +22,18 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    // The admin layout changes at three widths, so its responsive spec also runs on a phone
+    // and a tablet. Everything else stays on desktop to keep the suite fast.
+    {
+      name: "admin-phone",
+      testMatch: /admin-responsive\.spec\.ts/,
+      use: { ...devices["Pixel 7"] },
+    },
+    {
+      name: "admin-tablet",
+      testMatch: /admin-responsive\.spec\.ts/,
+      use: { ...devices["iPad Mini"], browserName: "chromium" },
+    },
   ],
   webServer: target.isLocal
     ? {

@@ -8,6 +8,8 @@ export interface AdminSummary {
   payoutsAwaitingTransfer: number;
   openPaymentEvents: number;
   uncertainRefunds: number;
+  blockedDeletions: number;
+  deadPaymentEmails: number;
 }
 
 const KEYS: ReadonlyArray<keyof AdminSummary> = [
@@ -18,6 +20,8 @@ const KEYS: ReadonlyArray<keyof AdminSummary> = [
   "payoutsAwaitingTransfer",
   "openPaymentEvents",
   "uncertainRefunds",
+  "blockedDeletions",
+  "deadPaymentEmails",
 ];
 
 export function parseAdminSummary(payload: unknown): AdminSummary | null {
@@ -53,5 +57,6 @@ export function navBadgeCounts(summary: AdminSummary | null): Record<string, num
     "/admin/payouts": summary.payoutsAwaitingApproval + summary.payoutsAwaitingTransfer,
     "/admin/refunds": summary.uncertainRefunds,
     "/admin/payment-events": summary.openPaymentEvents,
+    "/admin/follow-ups": summary.blockedDeletions + summary.deadPaymentEmails,
   };
 }

@@ -31,6 +31,8 @@ export async function GET() {
       payoutsAwaitingTransfer,
       openPaymentEvents,
       uncertainRefunds,
+      blockedDeletions,
+      deadPaymentEmails,
     ] = await Promise.all([
       db.hostel.count({ where: { status: "PENDING_REVIEW" } }),
       db.user.count({ where: { verificationStatus: "PENDING" } }),
@@ -41,6 +43,8 @@ export async function GET() {
         where: { status: { in: ["RETRYABLE", "RECONCILIATION_REQUIRED"] } },
       }),
       db.booking.count({ where: { refundState: "UNCERTAIN" } }),
+      db.accountDeletionJob.count({ where: { status: "BLOCKED" } }),
+      db.paymentEmailOutbox.count({ where: { status: "DEAD" } }),
     ]);
 
     return NextResponse.json(
@@ -53,6 +57,8 @@ export async function GET() {
           payoutsAwaitingTransfer,
           openPaymentEvents,
           uncertainRefunds,
+          blockedDeletions,
+          deadPaymentEmails,
         },
       },
       { headers: { "Cache-Control": "private, no-store" } },

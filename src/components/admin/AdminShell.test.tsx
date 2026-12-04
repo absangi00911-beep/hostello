@@ -49,6 +49,8 @@ describe("admin summary", () => {
     payoutsAwaitingTransfer: 1,
     openPaymentEvents: 5,
     uncertainRefunds: 0,
+    blockedDeletions: 2,
+    deadPaymentEmails: 1,
   };
 
   it("rejects malformed payloads", () => {
@@ -62,6 +64,7 @@ describe("admin summary", () => {
     expect(counts["/admin/listings"]).toBe(3);
     expect(counts["/admin/payouts"]).toBe(5);
     expect(counts["/admin/payment-events"]).toBe(5);
+    expect(counts["/admin/follow-ups"]).toBe(3);
     expect(navBadgeCounts(null)).toEqual({});
   });
 });

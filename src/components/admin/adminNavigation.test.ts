@@ -8,6 +8,7 @@ describe("ADMIN_WORKSPACE_NAVIGATION", () => {
       { href: "/admin/users", label: "Users" },
       { href: "/admin/listings", label: "Listing review" },
       { href: "/admin/bookings", label: "Bookings" },
+      { href: "/admin/follow-ups", label: "Follow-ups" },
       { href: "/admin/verifications", label: "Student verification" },
       { href: "/admin/roommate-reports", label: "Roommate reports" },
       { href: "/admin/reviews", label: "Reviews" },

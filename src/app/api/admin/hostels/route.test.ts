@@ -147,7 +147,7 @@ describe("PATCH /api/admin/hostels", () => {
       expect(db.hostel.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: "clx000000000000000000001", status: "PENDING_REVIEW" },
-          data: { verified: true, status: "ACTIVE" },
+          data: { verified: true, status: "ACTIVE", featured: false },
         }),
       );
       expect(indexSingleHostel).toHaveBeenCalledWith("hst_1");
@@ -169,7 +169,7 @@ describe("PATCH /api/admin/hostels", () => {
 
       expect(db.hostel.updateMany).toHaveBeenCalledWith(expect.objectContaining({
         where: { id: "clx000000000000000000001", status: "SUSPENDED" },
-        data: { status: "ACTIVE" },
+        data: { status: "ACTIVE", featured: false },
       }));
       expect(indexSingleHostel).toHaveBeenCalledWith("hst_1");
       expect(createNotification).toHaveBeenCalledWith(
@@ -188,7 +188,7 @@ describe("PATCH /api/admin/hostels", () => {
 
       expect(db.hostel.updateMany).toHaveBeenCalledWith(expect.objectContaining({
         where: { id: "clx000000000000000000001", status: "ACTIVE" },
-        data: { status: "SUSPENDED" },
+        data: { status: "SUSPENDED", featured: false },
       }));
       expect(removeHostelIndex).toHaveBeenCalledWith("hst_1");
       expect(createNotification).toHaveBeenCalledWith(

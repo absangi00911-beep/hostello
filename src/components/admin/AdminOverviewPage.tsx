@@ -51,6 +51,13 @@ function buildQueue(summary: AdminSummary): QueueRow[] {
       urgent: true,
     },
     {
+      href: "/admin/follow-ups",
+      label: "Follow-ups stuck on a person",
+      why: `${summary.blockedDeletions} blocked account deletions, ${summary.deadPaymentEmails} payment emails that never sent.`,
+      count: summary.blockedDeletions + summary.deadPaymentEmails,
+      urgent: false,
+    },
+    {
       href: "/admin/payouts",
       label: "Payout batches waiting",
       why: `${summary.payoutsAwaitingApproval} to approve, ${summary.payoutsAwaitingTransfer} approved and awaiting transfer.`,
