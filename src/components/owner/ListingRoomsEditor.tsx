@@ -41,12 +41,18 @@ export function ListingRoomsEditor({
           const id = (field: string) => `room-${index}-${field}`;
           return (
             <li
-              className="grid gap-3 rounded-[12px] border border-line bg-canvas p-4"
+              className="grid gap-4 rounded-xl border border-line bg-canvas p-4 sm:p-5"
               key={room.id ?? `new-${index}`}
             >
               <div className="flex items-center justify-between gap-3">
-                <h3 className="m-0 text-body font-semibold text-ink">
-                  Room type {index + 1}
+                <h3 className="m-0 flex items-center gap-2.5 text-body font-semibold text-ink">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-6 place-items-center rounded-full bg-ink text-meta font-bold text-white"
+                  >
+                    {index + 1}
+                  </span>
+                  <span>Room type {index + 1}</span>
                 </h3>
                 <button
                   aria-label={`Remove room type ${index + 1}`}
@@ -70,7 +76,7 @@ export function ListingRoomsEditor({
                   value={room.name}
                 />
               </Field>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   error={err("pricePerMonth")}
                   hint="Per bed, per month"
@@ -138,7 +144,7 @@ export function ListingRoomsEditor({
       </ol>
       <div>
         <button
-          className={`${secondaryButtonClassName} gap-2`}
+          className={`${secondaryButtonClassName} w-full gap-2 border-dashed sm:w-auto`}
           disabled={rooms.length >= LISTING_LIMITS.roomsMax}
           onClick={() => onChange([...rooms, emptyRoom()])}
           type="button"

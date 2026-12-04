@@ -67,10 +67,18 @@ export function ListingSubmitted({
 }) {
   return (
     <div
-      className="grid gap-4 rounded-[16px] border border-line bg-surface p-6"
+      className="mx-auto grid max-w-xl gap-4 rounded-xl border border-line bg-surface p-6 text-center sm:p-10"
       role="status"
     >
-      <h2 className="m-0 text-title font-semibold text-ink">
+      <span
+        aria-hidden="true"
+        className="mx-auto grid size-12 place-items-center rounded-full bg-brand-soft text-brand-dark"
+      >
+        <svg fill="none" height="24" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" viewBox="0 0 24 24" width="24">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+      <h2 className="m-0 text-headline font-bold tracking-[-0.02em] text-ink">
         {updated ? "Changes saved and submitted for review" : "Listing submitted for review"}
       </h2>
       <p className="m-0 text-body text-muted">
@@ -78,13 +86,13 @@ export function ListingSubmitted({
           ? "Your listing is pending review again and isn't visible to students until it is approved. We'll notify you once it has been reviewed."
           : "Your listing is pending review and isn't visible to students yet. We'll notify you once it has been reviewed."}
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col justify-center gap-3 sm:flex-row">
         <Link className={primaryButtonClassName} href="/owner">
           Back to dashboard
         </Link>
         {onAddAnother ? (
           <button
-            className={secondaryButtonClassName}
+            className={`${secondaryButtonClassName} min-h-12`}
             onClick={onAddAnother}
             type="button"
           >
@@ -99,6 +107,35 @@ export function ListingSubmitted({
 export interface ListingFormProps {
   /** Present when editing: the stored listing and its id. Absent when creating. */
   existing?: { id: string; listing: StoredListing };
+}
+
+const SECTIONS = [
+  ["Basics", "listing-basics"],
+  ["Rooms", "listing-rooms"],
+  ["Amenities", "listing-amenities"],
+  ["Photos", "listing-photos"],
+  ["Stay", "listing-stay"],
+  ["Cancellation", "listing-cancellation"],
+] as const;
+
+/** Light-touch progress hints for the section index. Real validation still happens on submit. */
+function sectionIsFilled(id: string, v: ListingFormValues): boolean {
+  switch (id) {
+    case "listing-basics":
+      return Boolean(v.name.trim() && v.description.trim() && v.gender && v.city && v.address.trim());
+    case "listing-rooms":
+      return v.rooms.length > 0 && v.rooms.every((r) => r.name.trim() && r.pricePerMonth.trim() && r.capacity.trim());
+    case "listing-amenities":
+      return v.amenities.length > 0;
+    case "listing-photos":
+      return v.images.length > 0;
+    case "listing-stay":
+      return Boolean(v.minStay.trim());
+    case "listing-cancellation":
+      return Boolean(v.cancellationPolicy);
+    default:
+      return false;
+  }
 }
 
 export function ListingForm({ existing }: ListingFormProps = {}) {
@@ -200,31 +237,40 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
   const hasSummary = errorMessages.length > 0 || serverError !== null;
 
   return (
-    <form className="grid gap-5" noValidate onSubmit={handleSubmit}>
+    <form
+      className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-8"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <nav
         aria-label="Listing form sections"
-        className="flex gap-2 overflow-x-auto p-1 [scrollbar-width:thin]"
+        className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:px-0 lg:sticky lg:top-24 lg:order-2 lg:mx-0 lg:grid lg:gap-1 lg:overflow-visible lg:rounded-xl lg:border lg:border-line lg:bg-surface lg:p-2 [&::-webkit-scrollbar]:hidden"
       >
-        {[
-          ["Basics", "listing-basics"],
-          ["Rooms", "listing-rooms"],
-          ["Amenities", "listing-amenities"],
-          ["Photos", "listing-photos"],
-          ["Stay", "listing-stay"],
-          ["Cancellation", "listing-cancellation"],
-        ].map(([label, id]) => (
-          <a
-            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line bg-surface px-3 text-label font-semibold text-ink hover:bg-surface-muted focus-visible:outline-offset-[-2px]!"
-            href={`#${id}`}
-            key={id}
-          >
-            {label}
-          </a>
-        ))}
+        <p className="m-0 hidden px-3 pb-1 pt-2 text-meta font-semibold uppercase tracking-[0.08em] text-muted lg:block">
+          On this page
+        </p>
+        {SECTIONS.map(([label, id]) => {
+          const filled = sectionIsFilled(id, values);
+          return (
+            <a
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-label font-semibold text-ink no-underline hover:bg-surface-muted focus-visible:outline-offset-[-2px]! lg:rounded-lg lg:border-0 lg:bg-transparent"
+              href={`#${id}`}
+              key={id}
+            >
+              <span
+                aria-hidden="true"
+                className={`size-2 shrink-0 rounded-full ${filled ? "bg-brand" : "bg-line-strong"}`}
+              />
+              {label}
+              {filled ? <span className="sr-only"> (filled in)</span> : null}
+            </a>
+          );
+        })}
       </nav>
+      <div className="grid min-w-0 gap-4 md:gap-5 lg:order-1">
       {hasSummary ? (
         <div
-          className="rounded-xl bg-surface-muted p-4 text-label text-danger outline-none"
+          className="rounded-xl border border-danger bg-surface p-4 text-label text-danger outline-none"
           ref={summaryRef}
           role="alert"
           tabIndex={-1}
@@ -461,7 +507,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
             const details = CANCELLATION_POLICY_DETAILS[policy];
             return (
               <label
-                className="flex cursor-pointer gap-3 rounded-[12px] border border-line p-4 has-[:checked]:border-brand has-[:checked]:bg-brand-soft"
+                className="flex cursor-pointer gap-3 rounded-xl border border-line p-4 has-[:checked]:border-brand has-[:checked]:bg-brand-soft"
                 key={policy}
               >
                 <input
@@ -489,8 +535,8 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
         </fieldset>
       </FormSection>
 
-      <div className="sticky-form-actions sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-4 border-t border-line bg-canvas px-1 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <button className={primaryButtonClassName} disabled={isSubmitting} type="submit">
+      <div className="sticky-form-actions sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:static md:mx-0 md:rounded-xl md:border md:bg-surface md:p-4 lg:sticky lg:bottom-4">
+        <button className={`${primaryButtonClassName} flex-1 sm:flex-none`} disabled={isSubmitting} type="submit">
           {isSubmitting
             ? isEdit
               ? "Saving…"
@@ -499,7 +545,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
               ? "Save and submit for review"
               : "Submit for review"}
         </button>
-        <Link className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline" href="/owner">
+        <Link className="inline-flex min-h-11 items-center px-2 text-label font-semibold text-brand-dark no-underline hover:underline" href="/owner">
           Cancel
         </Link>
       </div>
@@ -508,6 +554,7 @@ export function ListingForm({ existing }: ListingFormProps = {}) {
           ? "Saving changes sends the listing back to review. It stays hidden from students until it is approved again."
           : "New listings are reviewed before they become visible to students."}
       </p>
+      </div>
     </form>
   );
 }

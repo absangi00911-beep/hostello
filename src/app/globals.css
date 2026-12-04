@@ -113,7 +113,14 @@ html:has(.sticky-form-actions) {
 /* The edit form's two actions wrap onto a second row on narrow phones. */
 @media (max-width: 400px) {
   html:has(.sticky-form-actions) {
-    scroll-padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+}
+
+/* On phones the pinned action bar also sits above the owner tab bar, so reserve both. */
+@media (max-width: 767px) {
+  html:has(.sticky-form-actions) {
+    scroll-padding-bottom: calc(160px + env(safe-area-inset-bottom));
   }
 }
 

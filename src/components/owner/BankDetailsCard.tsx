@@ -121,8 +121,26 @@ export function BankDetailsCard({
       ) : null}
 
       {editing ? (
-        <form className="grid gap-4" noValidate onSubmit={handleSubmit} ref={formRef}>
+        <form className="grid gap-5" noValidate onSubmit={handleSubmit} ref={formRef}>
           {error ? <AuthNotice tone="error">{error}</AuthNotice> : null}
+          <Field
+            error={fieldErrors.bankName}
+            id="bank-name"
+            label="Bank name"
+          >
+            <input
+              {...controlProps("bank-name", fieldErrors.bankName)}
+              autoComplete="off"
+              className={fieldClassName}
+              maxLength={BANK_LIMITS.bankName}
+              onChange={(event) => {
+                setValues({ ...values, bankName: event.currentTarget.value });
+                setFieldErrors((current) => ({ ...current, bankName: undefined }));
+              }}
+              type="text"
+              value={values.bankName}
+            />
+          </Field>
           <Field
             error={fieldErrors.bankAccountTitle}
             id="bank-title"
@@ -160,8 +178,10 @@ export function BankDetailsCard({
                   : "Account number or IBAN.",
               )}
               autoComplete="off"
-              className={fieldClassName}
+              className={`${fieldClassName} font-mono tracking-[0.02em]`}
               inputMode="text"
+              spellCheck={false}
+              autoCapitalize="characters"
               maxLength={BANK_LIMITS.bankAccountNumber}
               onChange={(event) => {
                 setValues({ ...values, bankAccountNumber: event.currentTarget.value });
@@ -171,25 +191,7 @@ export function BankDetailsCard({
               value={values.bankAccountNumber}
             />
           </Field>
-          <Field
-            error={fieldErrors.bankName}
-            id="bank-name"
-            label="Bank name"
-          >
-            <input
-              {...controlProps("bank-name", fieldErrors.bankName)}
-              autoComplete="off"
-              className={fieldClassName}
-              maxLength={BANK_LIMITS.bankName}
-              onChange={(event) => {
-                setValues({ ...values, bankName: event.currentTarget.value });
-                setFieldErrors((current) => ({ ...current, bankName: undefined }));
-              }}
-              type="text"
-              value={values.bankName}
-            />
-          </Field>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row-reverse sm:justify-start">
             <button className={primaryButtonClassName} disabled={isSaving} type="submit">
               <LoadingLabel loading={isSaving} loadingText="Saving…">Save bank details</LoadingLabel>
             </button>
@@ -207,50 +209,46 @@ export function BankDetailsCard({
           </div>
         </form>
       ) : details ? (
-        <div className="grid gap-3">
-          <dl className="m-0 grid gap-2 text-body">
-            <div className="flex flex-wrap gap-x-2">
-              <dt className="text-muted">Account title</dt>
-              <dd className="m-0 font-semibold text-ink">{details.bankAccountTitle}</dd>
+        <div className="grid gap-4">
+          <dl className="m-0 grid overflow-hidden rounded-xl border border-line bg-canvas text-body [&>div]:grid [&>div]:gap-0.5 [&>div]:px-4 [&>div]:py-3 [&>div+div]:border-t [&>div+div]:border-line">
+            <div>
+              <dt className="text-meta font-medium text-muted">Bank</dt>
+              <dd className="m-0 break-words font-semibold text-ink">{details.bankName}</dd>
             </div>
-            <div className="flex flex-wrap gap-x-2">
-              <dt className="text-muted">Account</dt>
-              <dd className="m-0 font-semibold text-ink">
+            <div>
+              <dt className="text-meta font-medium text-muted">Account title</dt>
+              <dd className="m-0 break-words font-semibold text-ink">{details.bankAccountTitle}</dd>
+            </div>
+            <div>
+              <dt className="text-meta font-medium text-muted">Account</dt>
+              <dd className="m-0 break-all font-mono font-semibold tabular-nums text-ink">
                 {maskAccountNumber(details.bankAccountNumber)}
               </dd>
             </div>
-            <div className="flex flex-wrap gap-x-2">
-              <dt className="text-muted">Bank</dt>
-              <dd className="m-0 font-semibold text-ink">{details.bankName}</dd>
-            </div>
           </dl>
-          <div>
-            <button
-              className={secondaryButtonClassName}
-              onClick={startEditing}
-              ref={editButtonRef}
-              type="button"
-            >
-              Change bank details
-            </button>
-          </div>
+          <button
+            className={`${secondaryButtonClassName} w-full`}
+            onClick={startEditing}
+            ref={editButtonRef}
+            type="button"
+          >
+            Change bank details
+          </button>
         </div>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid gap-4 rounded-xl border border-dashed border-line-strong bg-canvas p-4 text-center sm:p-5">
           <p className="m-0 text-body text-ink">
             You haven&apos;t added bank details yet. Add them so we can send
             your payouts.
           </p>
-          <div>
-            <button
-              className={primaryButtonClassName}
-              onClick={startEditing}
-              ref={editButtonRef}
-              type="button"
-            >
-              Add bank details
-            </button>
-          </div>
+          <button
+            className={`${primaryButtonClassName} w-full`}
+            onClick={startEditing}
+            ref={editButtonRef}
+            type="button"
+          >
+            Add bank details
+          </button>
         </div>
       )}
     </FormSection>

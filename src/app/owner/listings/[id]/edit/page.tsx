@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ListingForm } from "@/components/owner/ListingForm";
 import { ListingStatusActions } from "@/components/owner/ListingStatusActions";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { InlineLink, PageHeader } from "@/components/owner/ownerUi";
 import { getListingStatusLabel } from "@/components/owner/ownerListings";
 import { auth } from "@/lib/auth/config";
 import { getOwnerListingForEdit } from "@/lib/owner-listing";
@@ -43,22 +44,15 @@ export default async function EditListingRoute({
             role: session.user.role,
           }}
     >
-      <main id="main-content" className="w-full max-w-3xl pb-20 pt-8 md:pt-10">
-        <Link
-          className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-          href="/owner"
-        >
-          ← Back to dashboard
-        </Link>
-        <h1 className="mb-0 mt-1 text-page-title font-semibold tracking-[-0.03em] text-ink">
-          Edit listing
-        </h1>
-        <p className="mb-6 mt-2 text-body text-muted">
-          {listing.name} · {getListingStatusLabel(listing.status)}
-        </p>
+      <main id="main-content" className="mx-auto w-full max-w-[60rem]">
+        <InlineLink href="/owner">← Back to dashboard</InlineLink>
+        <PageHeader
+          description={`${listing.name} · ${getListingStatusLabel(listing.status)}`}
+          title="Edit listing"
+        />
         {listing.status === "SUSPENDED" ? (
           <p
-            className="rounded-xl bg-surface-muted px-4 py-3 text-body text-ink"
+            className="rounded-xl border border-line bg-surface px-4 py-3 text-body text-ink"
             role="note"
           >
             This listing is suspended and can&apos;t be edited.{" "}

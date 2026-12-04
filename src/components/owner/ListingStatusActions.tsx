@@ -75,9 +75,9 @@ export function ListingStatusActions({
   return (
     <section
       aria-label="Listing status"
-      className="mb-6 grid gap-2 rounded-xl border border-line bg-surface p-4"
+      className="mb-5 flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
     >
-      <p className="m-0 text-label text-muted">{action.help}</p>
+      <p className="m-0 max-w-prose text-label text-muted">{action.help}</p>
       {error ? (
         <p className="m-0 text-label text-danger" role="alert">
           {error}

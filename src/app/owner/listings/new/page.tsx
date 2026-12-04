@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ListingForm } from "@/components/owner/ListingForm";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { InlineLink, PageHeader } from "@/components/owner/ownerUi";
 import { auth } from "@/lib/auth/config";
 
 export const metadata: Metadata = { title: "Add a listing" };
@@ -28,20 +28,12 @@ export default async function NewListingRoute() {
             role: session.user.role,
           }}
     >
-      <main id="main-content" className="w-full max-w-3xl pb-20 pt-8 md:pt-10">
-        <Link
-          className="inline-flex min-h-11 items-center text-label font-semibold text-brand hover:underline"
-          href="/owner"
-        >
-          ← Back to dashboard
-        </Link>
-        <h1 className="mb-0 mt-1 text-page-title font-semibold tracking-[-0.03em] text-ink">
-          Add a listing
-        </h1>
-        <p className="mb-6 mt-2 text-body text-muted">
-          Tell students about your hostel. You can submit once the details and
-          at least one room type are filled in.
-        </p>
+      <main id="main-content" className="mx-auto w-full max-w-[60rem]">
+        <InlineLink href="/owner">← Back to dashboard</InlineLink>
+        <PageHeader
+          description="Tell students about your hostel. You can submit once the details and at least one room type are filled in."
+          title="Add a listing"
+        />
         <ListingForm />
       </main>
     </OwnerShell>

@@ -26,6 +26,14 @@ import { LoadingState } from "@/components/ui/LoadingState";
 
 const PAGE_SIZE = 20;
 
+/** Inclusive number of days in a range, or null when a date can't be read. */
+function countDays(startDate: string, endDate: string): number | null {
+  const start = new Date(startDate).getTime();
+  const end = new Date(endDate).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+  return Math.round((end - start) / 86_400_000) + 1;
+}
+
 const emptyForm: BlockedRangeInput = { startDate: "", endDate: "", reason: "" };
 
 function RangeRow({
@@ -54,19 +62,22 @@ function RangeRow({
     }
   }, [confirming]);
 
+  const days = countDays(range.startDate, range.endDate);
   return (
-    <li className="grid gap-3 rounded-xl border border-line bg-surface p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1">
-          <span className="text-body font-semibold text-ink">{rangeLabel}</span>
-          {range.reason ? (
-            <span className="text-label text-muted">{range.reason}</span>
-          ) : null}
+    <li className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
+        <div className="min-w-0">
+          <p className="m-0 text-body font-semibold text-ink">{rangeLabel}</p>
+          <p className="m-0 mt-0.5 text-label text-muted">
+            {days ? `${days} ${days === 1 ? "day" : "days"}` : null}
+            {days && range.reason ? " · " : null}
+            {range.reason ?? null}
+          </p>
         </div>
         {confirming ? null : (
           <button
             aria-label={`Remove block ${rangeLabel}`}
-            className={secondaryButtonClassName}
+            className={`${secondaryButtonClassName} max-sm:w-full`}
             disabled={isRemoving}
             onClick={() => setConfirming(true)}
             ref={removeButtonRef}
@@ -79,7 +90,7 @@ function RangeRow({
       {confirming ? (
         <div
           aria-label={`Confirm removing block ${rangeLabel}`}
-          className="grid gap-3 rounded-[12px] bg-surface-muted p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="grid gap-3 border-t border-line bg-surface-muted p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand"
           ref={panelRef}
           role="group"
           tabIndex={-1}
@@ -87,7 +98,7 @@ function RangeRow({
           <p className="m-0 text-label text-ink">
             Remove this block? Students will be able to choose move-in dates in this range again.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid gap-2 sm:flex sm:flex-wrap">
             <button
               className={secondaryButtonClassName}
               disabled={isRemoving}
@@ -177,13 +188,14 @@ export function OwnerBlockedDatesContent({
         </AuthNotice>
       ) : null}
 
-      <div className="grid gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:order-2">
         <FormSection
           description="Students can't book a move-in date inside a blocked range. Existing bookings aren't cancelled."
           title="Block new dates"
         >
           <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 min-[420px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               <Field id="blocked-start" label="From">
                 <input
                   className={fieldClassName}
@@ -223,7 +235,7 @@ export function OwnerBlockedDatesContent({
             </Field>
             {formError ? (
               <p
-                className="m-0 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-danger"
+                className="m-0 rounded-xl border border-danger bg-surface px-4 py-3 text-label text-danger"
                 role="alert"
               >
                 {formError}
@@ -231,7 +243,7 @@ export function OwnerBlockedDatesContent({
             ) : null}
             <div>
               <button
-                className={primaryButtonClassName}
+                className={`${primaryButtonClassName} w-full sm:w-auto lg:w-full`}
                 disabled={isSaving}
                 type="submit"
               >
@@ -240,12 +252,14 @@ export function OwnerBlockedDatesContent({
             </div>
           </form>
         </FormSection>
+        </div>
 
+        <div className="min-w-0 lg:order-1">
         <FormSection title="Blocked ranges">
           {isLoading ? (
             <LoadingState className="text-muted" message="Loading blocked dates..." />
           ) : loadError ? (
-            <div className="rounded-xl bg-surface-muted p-4" role="alert">
+            <div className="rounded-xl border border-danger bg-surface p-4" role="alert">
               <p className="m-0 text-danger">{loadError}</p>
               <button
                 className={`${secondaryButtonClassName} mt-3`}
@@ -256,7 +270,7 @@ export function OwnerBlockedDatesContent({
               </button>
             </div>
           ) : ranges.length === 0 ? (
-            <p className="m-0 text-body text-muted">
+            <p className="m-0 rounded-xl border border-dashed border-line-strong bg-canvas px-4 py-8 text-center text-body text-muted">
               No blocked dates. Every date is open for booking.
             </p>
           ) : (
@@ -278,7 +292,7 @@ export function OwnerBlockedDatesContent({
           )}
           {removeError ? (
             <p
-              className="m-0 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-danger"
+              className="m-0 rounded-xl border border-danger bg-surface px-4 py-3 text-label text-danger"
               role="alert"
             >
               {removeError}
@@ -286,7 +300,7 @@ export function OwnerBlockedDatesContent({
           ) : null}
           {moreError ? (
             <p
-              className="m-0 rounded-xl bg-surface-muted px-[13px] py-[11px] text-label text-danger"
+              className="m-0 rounded-xl border border-danger bg-surface px-4 py-3 text-label text-danger"
               role="alert"
             >
               {moreError}
@@ -305,6 +319,7 @@ export function OwnerBlockedDatesContent({
             </div>
           ) : null}
         </FormSection>
+        </div>
       </div>
     </main>
   );

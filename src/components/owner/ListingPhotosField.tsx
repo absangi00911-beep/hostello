@@ -117,10 +117,10 @@ export function ListingPhotosField({
   return (
     <div className="grid gap-3">
       {images.length > 0 ? (
-        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
+        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 xl:grid-cols-4">
           {images.map((url, index) => (
             <li className="grid gap-2" key={`${url}-${index}`}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-surface-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-surface-muted">
                 <Image
                   alt={index === 0 ? "Cover photo" : `Listing photo ${index + 1}`}
                   className="object-cover"
@@ -129,7 +129,7 @@ export function ListingPhotosField({
                   src={url}
                 />
                 {index === 0 ? (
-                  <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-[2px] text-label font-bold text-ink">
+                  <span className="absolute left-2 top-2 rounded-md bg-ink px-2 py-0.5 text-meta font-bold text-white">
                     Cover
                   </span>
                 ) : null}
@@ -163,7 +163,7 @@ export function ListingPhotosField({
         </ul>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 rounded-xl border border-dashed border-line-strong bg-canvas p-4 sm:flex-row sm:items-center">
         <input
           accept={ACCEPTED_IMAGE_TYPES.join(",")}
           aria-label="Add listing photos"
@@ -176,7 +176,7 @@ export function ListingPhotosField({
           type="file"
         />
         <button
-          className={`${secondaryButtonClassName} gap-2`}
+          className={`${secondaryButtonClassName} shrink-0 gap-2 whitespace-nowrap`}
           disabled={isUploading || remaining <= 0}
           onClick={() => inputRef.current?.click()}
           type="button"
