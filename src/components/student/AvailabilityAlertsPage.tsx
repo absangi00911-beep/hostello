@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { AvailabilityAlertForm } from "@/components/student/AvailabilityAlertForm";
 import { AvailabilityAlertList } from "@/components/student/AvailabilityAlertList";
@@ -15,7 +14,6 @@ import {
 import type { AlertRecord } from "@/components/student/availability-alert-types";
 import type { AvailabilityAlertFormInitial } from "@/components/student/availability-alert-form-model";
 import { useAvailabilityAlerts } from "@/components/student/use-availability-alerts";
-import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
 
 export function AvailabilityAlertsPage({
@@ -86,20 +84,7 @@ export function AvailabilityAlertsPage({
   }
 
   return (
-    <main id="main-content" className="flex-1 bg-canvas pt-8 pb-8 text-ink md:py-14">
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]">
-        <AccountPageHeader
-          title="Availability alerts"
-          description="We’ll let you know in Notifications when a hostel matches your dates and guest count."
-          action={
-            <Link
-              className="inline-flex min-h-11 items-center rounded-[8px] border border-line bg-surface px-4 text-label font-semibold text-ink no-underline hover:border-line-strong hover:bg-surface-muted"
-              href="/notifications"
-            >
-              Notifications
-            </Link>
-          }
-        />
+    <div className="text-ink">
 
       {notice && (
         <p aria-live="polite" className="mb-4 text-label text-brand-dark" role="status">
@@ -187,7 +172,6 @@ export function AvailabilityAlertsPage({
           />
         </>
       )}
-      </div>
-    </main>
+    </div>
   );
 }

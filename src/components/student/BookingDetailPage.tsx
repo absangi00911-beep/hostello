@@ -377,15 +377,15 @@ export function BookingDetailPage({
 
   if (isLoading) {
     return (
-      <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
+      <div className="max-w-[860px]">
         <LoadingState className="text-muted" message="Loading booking..." />
-      </main>
+      </div>
     );
   }
 
   if (loadError || !booking) {
     return (
-      <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
+      <div className="max-w-[860px]">
         <p
           className="rounded-xl bg-surface-muted p-4 text-danger"
           role="alert"
@@ -395,7 +395,7 @@ export function BookingDetailPage({
         <Link className={`${secondaryButtonClassName} mt-4`} href="/trips">
           Back to trips
         </Link>
-      </main>
+      </div>
     );
   }
 
@@ -412,13 +412,8 @@ export function BookingDetailPage({
   const place = [booking.hostel.area, booking.hostel.city].filter(Boolean).join(", ");
 
   return (
-    <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 pt-8">
-      <Link className="text-label font-semibold text-brand hover:underline" href="/trips">
-        ← Back to trips
-      </Link>
-      <h1 className="mb-1 mt-3 text-display font-bold text-ink">Your booking</h1>
-
-      <div className="mt-4">
+    <div className="max-w-[860px]">
+      <div>
         {paymentNotice ? (
           <AuthNotice tone={paymentNoticeIsProblem ? "error" : "success"}>
             {paymentNotice}
@@ -638,6 +633,6 @@ export function BookingDetailPage({
           </div>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

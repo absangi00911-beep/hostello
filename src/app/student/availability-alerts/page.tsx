@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AvailabilityAlertsPage } from "@/components/student/AvailabilityAlertsPage";
-import { DesktopAccountHeader } from "@/components/layout/DesktopAccountHeader";
-import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
+import { StudentShell } from "@/components/layout/StudentShell";
 import { auth } from "@/lib/auth/config";
 import {
   buildAvailabilityAlertDestination,
@@ -60,17 +59,18 @@ export default async function AvailabilityAlertsRoute({
   if (session.user.role !== "STUDENT") notFound();
 
   return (
-    <>
-      <DesktopAccountHeader
-        user={{
-          name: session.user.name,
-          email: session.user.email,
-          avatar: session.user.image,
-          role: session.user.role,
-        }}
-      />
+    <StudentShell
+      active="alerts"
+      description="We\u2019ll let you know in Notifications when a hostel matches your dates and guest count."
+      title="Availability alerts"
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        avatar: session.user.image,
+        role: session.user.role,
+      }}
+    >
       <AvailabilityAlertsPage initial={initial ?? undefined} />
-      <MobileTabNavigation activeTab="profile" role="STUDENT" />
-    </>
+    </StudentShell>
   );
 }

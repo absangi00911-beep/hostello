@@ -148,7 +148,6 @@ describe("buildAvailabilityAlertInput", () => {
       />,
     );
 
-    expect(markup).toContain("Availability alerts");
     expect(markup).toContain('role="status"');
     expect(markup).toContain("Loading availability alerts…");
     expect(markup).toContain("hostel_1");

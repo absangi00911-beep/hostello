@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { StudentShell } from "@/components/layout/StudentShell";
 import { ProfilePage } from "@/components/student/ProfilePage";
 import { auth } from "@/lib/auth/config";
 
-export const metadata: Metadata = { title: "Profile" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function ProfileRoute() {
   const session = await auth();
@@ -19,18 +18,18 @@ export default async function ProfileRoute() {
   }
 
   return (
-    <>
-      <SiteHeader
-        hideOnMobile={false}
-        user={{
-          name: session.user.name,
-          email: session.user.email,
-          avatar: session.user.image,
-          role: session.user.role,
-        }}
-      />
+    <StudentShell
+      active="settings"
+      description="Your details, verification and email preferences."
+      title="Settings"
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        avatar: session.user.image,
+        role: session.user.role,
+      }}
+    >
       <ProfilePage />
-      <MobileTabNavigation activeTab="profile" role="STUDENT" />
-    </>
+    </StudentShell>
   );
 }

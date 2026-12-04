@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
 
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { prepareImageForUpload } from "@/lib/client-image-prepare";
@@ -148,20 +146,7 @@ export function StudentVerificationPage() {
   }
 
   return (
-    <main id="main-content" className="flex-1 bg-canvas pt-8 pb-8 md:py-14">
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]">
-        <AccountPageHeader
-          title="Student verification"
-          description="Upload a student ID or enrollment document. Only the HostelLo review team can view it."
-          action={
-            <Link
-              className="inline-flex min-h-11 items-center rounded-[8px] border border-line bg-surface px-4 text-label font-semibold text-ink no-underline hover:border-line-strong hover:bg-surface-muted"
-              href="/profile"
-            >
-              Back to profile
-            </Link>
-          }
-        />
+    <div className="max-w-2xl">
 
       {isLoading ? (
         <LoadingState className="text-muted" message="Loading verification status..." />
@@ -219,7 +204,6 @@ export function StudentVerificationPage() {
           </form>
         </>
       )}
-      </div>
-    </main>
+    </div>
   );
 }

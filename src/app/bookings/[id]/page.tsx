@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
+import { StudentShell } from "@/components/layout/StudentShell";
 import { BookingDetailPage } from "@/components/student/BookingDetailPage";
 import { auth } from "@/lib/auth/config";
 
@@ -28,20 +27,21 @@ export default async function BookingDetailRoute({
   }
 
   return (
-    <>
-      <SiteHeader
-        user={{
-          name: session.user.name,
-          email: session.user.email,
-          avatar: session.user.image,
-          role: session.user.role,
-        }}
-      />
+    <StudentShell
+      active="trips"
+      back={{ href: "/trips", label: "Trips" }}
+      title="Your booking"
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        avatar: session.user.image,
+        role: session.user.role,
+      }}
+    >
       <BookingDetailPage
         bookingId={id}
         paymentCode={typeof payment === "string" ? payment : null}
       />
-      <MobileTabNavigation activeTab="trips" role="STUDENT" />
-    </>
+    </StudentShell>
   );
 }

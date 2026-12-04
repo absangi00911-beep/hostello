@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { DesktopAccountHeader } from "@/components/layout/DesktopAccountHeader";
-import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
+import { StudentShell } from "@/components/layout/StudentShell";
 import { StudentVerificationPage } from "@/components/student/StudentVerificationPage";
 import { auth } from "@/lib/auth/config";
 
@@ -19,17 +18,19 @@ export default async function StudentVerificationRoute() {
   }
 
   return (
-    <>
-      <DesktopAccountHeader
-        user={{
-          name: session.user.name,
-          email: session.user.email,
-          avatar: session.user.image,
-          role: session.user.role,
-        }}
-      />
+    <StudentShell
+      active="settings"
+      back={{ href: "/profile", label: "Settings" }}
+      description="Upload a student ID or enrollment document. Only the HostelLo review team can view it."
+      title="Student verification"
+      user={{
+        name: session.user.name,
+        email: session.user.email,
+        avatar: session.user.image,
+        role: session.user.role,
+      }}
+    >
       <StudentVerificationPage />
-      <MobileTabNavigation activeTab="profile" role="STUDENT" />
-    </>
+    </StudentShell>
   );
 }

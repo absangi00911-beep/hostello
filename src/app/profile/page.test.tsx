@@ -47,9 +47,13 @@ describe("ProfileRoute", () => {
     const markup = renderToStaticMarkup(await ProfileRoute());
 
     expect(markup).toContain("Loading profile...");
+    expect(markup).toContain("<h1");
+    expect(markup).toContain(">Settings</h1>");
+    // Desktop/tablet rail, phone tab bar and the header's account menu.
+    expect(markup).toContain('aria-label="Account sections"');
     expect(markup).toContain('aria-label="Student navigation"');
     expect(markup).toContain('aria-label="Account menu for Account"');
-    const header = markup.match(/<header\b[^>]*>/)?.[0];
-    expect(header).not.toContain("max-width:720px");
+    expect(markup.match(/id="main-content"/g)).toHaveLength(1);
+    expect(markup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/profile"/);
   });
 });

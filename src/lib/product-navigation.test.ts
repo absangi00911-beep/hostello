@@ -17,6 +17,7 @@ const ALL_TAB_IDS: ProductNavigationTabId[] = [
   "trips",
   "messages",
   "profile",
+  "account",
 ];
 
 const HREF_BY_ID: Record<ProductNavigationTabId, string> = {
@@ -25,6 +26,7 @@ const HREF_BY_ID: Record<ProductNavigationTabId, string> = {
   trips: "/trips",
   messages: "/messages",
   profile: "/profile",
+  account: "/student",
 };
 
 type RoleCase = {
@@ -35,13 +37,18 @@ type RoleCase = {
 
 const roleMatrix: RoleCase[] = [
   { label: "guest", role: null, visible: ["explore", "wishlists", "profile"] },
-  { label: "student", role: "STUDENT", visible: ALL_TAB_IDS },
+  {
+    label: "student",
+    role: "STUDENT",
+    // Students get their dashboard ("account") instead of the guest "profile" tab.
+    visible: ["explore", "wishlists", "trips", "messages", "account"],
+  },
   { label: "owner", role: "OWNER", visible: ["explore", "messages"] },
   { label: "admin", role: "ADMIN", visible: ["explore"] },
 ];
 
 describe("productNavigationTabs", () => {
-  it("defines the five product tabs in display order with their routes", () => {
+  it("defines every product tab in display order with its route", () => {
     expect(productNavigationTabs.map((tab) => tab.id)).toEqual(ALL_TAB_IDS);
     for (const tab of productNavigationTabs) {
       expect(tab.href).toBe(HREF_BY_ID[tab.id]);
@@ -151,11 +158,12 @@ describe("getAccountNavigationItems role matrix", () => {
       "student",
       "STUDENT",
       [
-        ["/", "Explore"],
-        ["/wishlists", "Wishlists"],
+        ["/student", "Overview"],
         ["/trips", "Trips"],
+        ["/wishlists", "Wishlists"],
         ["/messages", "Messages"],
-        ["/profile", "Profile"],
+        ["/student/availability-alerts", "Availability alerts"],
+        ["/profile", "Settings"],
         ["/notifications", "Notifications"],
       ],
     ],

@@ -19,6 +19,8 @@ export const productNavigationTabs = [
   { id: "trips", label: "Trips", href: "/trips", icon: Calendar },
   { id: "messages", label: "Messages", href: "/messages", icon: Message },
   { id: "profile", label: "Profile", href: "/profile", icon: UserRound },
+  // Students get their dashboard here instead of the guest "Profile" tab.
+  { id: "account", label: "Account", href: "/student", icon: UserRound },
 ] as const;
 
 export type ProductNavigationTab = (typeof productNavigationTabs)[number];
@@ -46,6 +48,15 @@ const adminNavigationItems: AccountNavigationItem[] = [
   { label: "Search sync", href: "/admin/search-sync" },
 ];
 
+const studentAccountMenuItems: AccountNavigationItem[] = [
+  { label: "Overview", href: "/student" },
+  { label: "Trips", href: "/trips" },
+  { label: "Wishlists", href: "/wishlists" },
+  { label: "Messages", href: "/messages" },
+  { label: "Availability alerts", href: "/student/availability-alerts" },
+  { label: "Settings", href: "/profile" },
+];
+
 const notificationNavigationItem: AccountNavigationItem = {
   label: "Notifications",
   href: "/notifications",
@@ -56,7 +67,7 @@ export function getAccountNavigationItems(
 ): AccountNavigationItem[] {
   const roleItems =
     role === "STUDENT"
-      ? productNavigationTabs.map(({ label, href }) => ({ label, href }))
+      ? studentAccountMenuItems
       : role === "OWNER"
         ? ownerNavigationItems
         : adminNavigationItems;
@@ -69,7 +80,7 @@ export function getProductNavigationTabs(
 ): ProductNavigationTab[] {
   switch (role) {
     case "STUDENT":
-      return [...productNavigationTabs];
+      return productNavigationTabs.filter((tab) => tab.id !== "profile");
     case "OWNER":
       return productNavigationTabs.filter(
         (tab) => tab.id === "explore" || tab.id === "messages",

@@ -4,6 +4,7 @@ const LOGIN_CALLBACK_ORIGIN = "https://hostello.invalid";
 // This is an allowlist of exact paths, never a prefix match, so a callback can
 // only ever land on a page the app itself links here from.
 const RETURN_PATHS = new Set([
+  "/student",
   "/wishlists",
   "/trips",
   "/notifications",

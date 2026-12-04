@@ -146,15 +146,15 @@ describe("WishlistsPage", () => {
       />,
     );
 
-    expect(markup).toContain(
-      "grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))]",
-    );
-    expect(markup).toContain("hostel-card min-w-0 snap-start overflow-hidden rounded-xl");
+    // Two columns on phones, three from tablets, four on wide desktops.
+    expect(markup).toContain("grid-cols-2");
+    expect(markup).toContain("lg:grid-cols-3");
+    expect(markup).toContain("min-[1280px]:grid-cols-4");
     expect(markup).toContain("group-hover:brightness-[0.9]");
     expect(markup).toContain("object-cover");
   });
 
-  it("lets saved-card names and areas wrap to two lines instead of truncating them", () => {
+  it("lets saved-card names wrap to two lines instead of truncating them", () => {
     const markup = renderToStaticMarkup(
       <WishlistsPageContent
         error={null}
@@ -179,27 +179,12 @@ describe("WishlistsPage", () => {
         onRetry={() => {}}
       />,
     );
-    const titleClass = markup.match(
-      /<h2 class="([^"]*)" id="wishlist-hostel-title-hostel-1"/,
-    )?.[1];
-    const areaClass = markup.match(
-      /<span class="([^"]*hostel-card-area[^"]*)">/,
-    )?.[1];
-    const metaClass = markup.match(
-      /<div class="([^"]*hostel-card-meta[^"]*)">/,
-    )?.[1];
+    const titleClass = markup.match(/<h3 class="([^"]*)"/)?.[1];
 
     expect(titleClass).toContain("line-clamp-2");
-    // Cards sit side by side from 721px up, so the title reserves two lines to
-    // keep prices aligned; the single-column phone layout does not need to.
-    expect(titleClass).toContain("[@media(min-width:721px)]:min-h-[2.5em]");
     expect(titleClass).not.toContain("whitespace-nowrap");
     expect(titleClass).not.toContain("text-ellipsis");
-    expect(areaClass).toContain("line-clamp-2");
-    expect(areaClass).not.toContain("whitespace-nowrap");
-    expect(areaClass).not.toContain("text-ellipsis");
-    expect(metaClass).toContain("items-start");
-    expect(metaClass).not.toContain("items-center");
+    expect(markup).toContain("Airport Housing Society");
   });
 
   it("uses the visible hostel title as the saved-card link name", () => {
@@ -234,7 +219,6 @@ describe("WishlistsPage", () => {
     // No explicit label: the link is named from its visible text, so the name
     // always contains what sighted users read (WCAG 2.5.3).
     expect(link).not.toContain("aria-labelledby");
-    expect(link).toContain('id="wishlist-hostel-title-hostel-1"');
     expect(link).toContain("Gulberg Student Stay");
     expect(link).not.toContain(
       'aria-label="View details for Gulberg Student Stay"',

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { DesktopAccountHeader } from "@/components/layout/DesktopAccountHeader";
-import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
+import { StudentShell } from "@/components/layout/StudentShell";
 import { OwnerPageHeader } from "@/components/owner/OwnerPageHeader";
 import { NotificationsPage } from "@/components/notifications/NotificationsPage";
 import { auth } from "@/lib/auth/config";
@@ -23,19 +22,27 @@ export default async function NotificationsRoute() {
     role: session.user.role,
   };
 
+  if (session.user.role === "STUDENT") {
+    return (
+      <StudentShell
+        active="notifications"
+        description="Booking updates and alert matches."
+        title="Notifications"
+        user={user}
+      >
+        <NotificationsPage embedded role="STUDENT" />
+      </StudentShell>
+    );
+  }
+
   return (
     <>
       {session.user.role === "OWNER" ? (
         <OwnerPageHeader user={user} />
-      ) : session.user.role === "ADMIN" ? (
-        <AdminPageHeader user={user} />
       ) : (
-        <DesktopAccountHeader user={user} />
+        <AdminPageHeader user={user} />
       )}
       <NotificationsPage role={session.user.role} />
-      {session.user.role === "STUDENT" && (
-        <MobileTabNavigation activeTab={null} role="STUDENT" />
-      )}
     </>
   );
 }

@@ -178,7 +178,14 @@ const primaryActionClassName =
 const quietActionClassName =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent px-3 py-2 text-label font-semibold text-muted underline-offset-2 hover:text-danger hover:underline disabled:cursor-wait disabled:opacity-60";
 
-export function NotificationsPage({ role }: { role: Role }) {
+export function NotificationsPage({
+  embedded = false,
+  role,
+}: {
+  /** Inside the student shell, which already provides the page frame and title. */
+  embedded?: boolean;
+  role: Role;
+}) {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -379,12 +386,28 @@ export function NotificationsPage({ role }: { role: Role }) {
   }
 
   return (
-    <main id="main-content"
-      aria-busy={isLoading || isLoadingMore}
-      className="flex-1 bg-canvas pt-8 pb-8 md:py-14"
-    >
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]">
-        <AccountPageHeader
+    <Frame embedded={embedded} isBusy={isLoading || isLoadingMore}>
+      <div className={embedded ? "max-w-3xl" : "mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]"}>
+        {embedded ? (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <span aria-live="polite" className="text-label text-muted" role="status">
+              {isLoading
+                ? "Loading…"
+                : unreadCount === 0 && items.length > 0
+                  ? "You’re all caught up."
+                  : `${unreadCount} unread`}
+            </span>
+            <button
+              className={actionClassName}
+              disabled={busyId !== null || unreadCount === 0}
+              onClick={markAllRead}
+              type="button"
+            >
+              Mark all as read
+            </button>
+          </div>
+        ) : (
+          <AccountPageHeader
           title="Notifications"
           description={
             <span aria-live="polite" role="status">
@@ -406,6 +429,7 @@ export function NotificationsPage({ role }: { role: Role }) {
             </button>
           }
         />
+        )}
 
       {actionError ? (
         <div
@@ -543,6 +567,24 @@ export function NotificationsPage({ role }: { role: Role }) {
         </div>
       ) : null}
       </div>
+    </Frame>
+  );
+}
+
+function Frame({
+  children,
+  embedded,
+  isBusy,
+}: {
+  children: React.ReactNode;
+  embedded: boolean;
+  isBusy: boolean;
+}) {
+  return embedded ? (
+    <div aria-busy={isBusy}>{children}</div>
+  ) : (
+    <main aria-busy={isBusy} className="flex-1 bg-canvas pt-8 pb-8 md:py-14" id="main-content">
+      {children}
     </main>
   );
 }

@@ -8,7 +8,7 @@ const tabs = [
   { id: "wishlists", label: "Wishlists", href: "/wishlists" },
   { id: "trips", label: "Trips", href: "/trips" },
   { id: "messages", label: "Messages", href: "/messages" },
-  { id: "profile", label: "Profile", href: "/profile" },
+  { id: "account", label: "Account", href: "/student" },
 ] as const;
 
 describe("MobileTabNavigation", () => {
@@ -75,7 +75,7 @@ describe("MobileTabNavigation", () => {
   });
 
   it.each([
-    ["STUDENT", ["explore", "wishlists", "trips", "messages", "profile"]],
+    ["STUDENT", ["explore", "wishlists", "trips", "messages", "account"]],
     ["OWNER", ["explore", "messages"]],
     ["ADMIN", ["explore"]],
     [null, ["explore", "wishlists", "profile"]],

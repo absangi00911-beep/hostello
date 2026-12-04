@@ -1,265 +1,142 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  EmailPreferences,
-  parseProfile,
-  ProfilePage,
-  ProfilePageContent,
-} from "./ProfilePage";
+import { EmailPreferences, ProfilePageContent, parseProfile } from "./ProfilePage";
+import type { StudentProfile } from "./student-data";
 
-describe("ProfilePage", () => {
-  it("renders an accessible initial loading state", () => {
-    const markup = renderToStaticMarkup(<ProfilePage />);
+const profile: StudentProfile = {
+  name: "Ayesha Khan",
+  email: "ayesha@example.com",
+  avatar: null,
+  city: "Lahore",
+  bio: "Final-year CS student.",
+  emailVerified: true,
+  phoneVerified: false,
+  verificationStatus: "NONE",
+  emailNotifications: true,
+  createdAt: "2026-01-15T00:00:00.000Z",
+  counts: { bookings: 2, favorites: 3, reviews: 0, priceAlerts: 1 },
+};
 
-    expect(markup).toContain("Loading profile...");
-    expect(markup).toContain('role="status"');
-    expect(markup).toContain('aria-busy="true"');
+function render(overrides: Partial<StudentProfile> = {}) {
+  return renderToStaticMarkup(
+    <ProfilePageContent
+      error={null}
+      isLoading={false}
+      onRetry={() => {}}
+      profile={{ ...profile, ...overrides }}
+    />,
+  );
+}
+
+describe("parseProfile", () => {
+  const payload = (data: Record<string, unknown>) => ({
+    data: {
+      name: "Ayesha Khan",
+      avatar: null,
+      city: null,
+      createdAt: "2026-01-15T00:00:00.000Z",
+      _count: { bookings: 1, favorites: 2, reviews: 3 },
+      ...data,
+    },
   });
 
-  it("renders student summary counts without a dead host-signup action", () => {
-    const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        onRetry={() => {}}
-        profile={{
-          name: "Alex Student",
-          avatar: null,
-          city: "Lahore",
-          createdAt: "2024-06-10T00:00:00.000Z",
-          emailNotifications: true,
-          counts: { bookings: 2, favorites: 5, reviews: 1 },
-        }}
-        isLoading={false}
-      />,
+  it("reads the fields the settings page needs", () => {
+    const parsed = parseProfile(
+      payload({
+        email: "a@example.com",
+        emailVerified: "2026-01-16T00:00:00.000Z",
+        emailNotifications: false,
+        verificationStatus: "APPROVED",
+        bio: "  hello  ",
+      }),
     );
 
-    expect(markup).toContain("Alex Student");
-    expect(markup).toContain("Lahore");
-    expect(markup).toContain("Member since");
-    expect(markup).toContain("Bookings");
-    expect(markup).toContain("Saved hostels");
-    expect(markup).toContain("Reviews");
-    expect(markup).not.toContain('href="/signup?role=OWNER"');
-    expect(markup).not.toContain("Become a host");
-    expect(markup).not.toContain("student@example.com");
-    expect(markup).not.toContain("03001234567");
+    expect(parsed).toMatchObject({
+      email: "a@example.com",
+      emailVerified: true,
+      emailNotifications: false,
+      verificationStatus: "APPROVED",
+      bio: "hello",
+      counts: { bookings: 1, favorites: 2, reviews: 3, priceAlerts: 0 },
+    });
   });
 
-  it("gives every activity row a hint, including reviews", () => {
-    const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        onRetry={() => {}}
-        profile={{
-          name: "Alex Student",
-          avatar: null,
-          city: "Lahore",
-          createdAt: "2026-11-15T00:00:00.000Z",
-          emailNotifications: true,
-          counts: { bookings: 0, favorites: 0, reviews: 0 },
-        }}
-        isLoading={false}
-      />,
-    );
-
-    expect(markup).toContain("Member since");
-    expect(markup).toContain("Nov 2026");
-    expect(markup).toContain("Reviews you have written");
-    expect(markup).toContain(">Sign out</button>");
+  it("treats missing notification settings as on and rejects malformed counts", () => {
+    expect(parseProfile(payload({}))?.emailNotifications).toBe(true);
+    expect(parseProfile(payload({ _count: { bookings: -1, favorites: 0, reviews: 0 } }))).toBeNull();
+    expect(parseProfile({ data: null })).toBeNull();
   });
 
-  it("shows a profile retry action after an API error", () => {
+  it("does not expose private fields such as phone or role", () => {
+    const parsed = parseProfile(payload({ phone: "+923001234567", role: "STUDENT" }));
+
+    expect(parsed).not.toHaveProperty("phone");
+    expect(parsed).not.toHaveProperty("role");
+  });
+});
+
+describe("ProfilePageContent", () => {
+  it("renders an editable form prefilled with the saved details", () => {
+    const markup = render();
+
+    expect(markup).toContain('for="profile-name"');
+    expect(markup).toContain('value="Ayesha Khan"');
+    expect(markup).toContain('value="Lahore"');
+    expect(markup).toContain("Final-year CS student.");
+    expect(markup).toContain("Save changes");
+    // Nothing to save until something changes.
+    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*type="submit"/);
+  });
+
+  it("explains each verification state and links to the right action", () => {
+    expect(render()).toContain("Verify student status");
+    expect(render({ verificationStatus: "PENDING" })).toContain("In review");
+    expect(render({ verificationStatus: "REJECTED" })).toContain("Send a new document");
+    const approved = render({ verificationStatus: "APPROVED" });
+    expect(approved).toContain("Verified student");
+    expect(approved).not.toContain('href="/profile/verification"');
+  });
+
+  it("flags an unconfirmed email", () => {
+    expect(render({ emailVerified: false })).toContain("Not confirmed");
+    expect(render()).toContain("Confirmed");
+  });
+
+  it("offers sign out", () => {
+    expect(render()).toContain("Sign out");
+  });
+
+  it("shows a retryable error instead of a form when the profile is missing", () => {
     const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error="Profile service unavailable."
-        onRetry={() => {}}
-        profile={null}
-        isLoading={false}
-      />,
+      <ProfilePageContent error="Could not load your profile." isLoading={false} onRetry={() => {}} profile={null} />,
     );
 
     expect(markup).toContain('role="alert"');
-    expect(markup).toContain("Profile service unavailable.");
-    expect(markup).toContain("border-danger");
-    expect(markup).toContain("text-danger");
-    expect(markup).not.toContain("#e7c9c4");
-    expect(markup).not.toContain("#8c2822");
-    expect(markup).toContain("Try again");
+    expect(markup).toContain("Could not load your profile.");
+    expect(markup).not.toContain("profile-name");
   });
 
-  it("uses the semantic danger pattern for the missing-profile fallback", () => {
+  it("renders an accessible loading state", () => {
     const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        onRetry={() => {}}
-        profile={null}
-        isLoading={false}
-      />,
+      <ProfilePageContent error={null} isLoading onRetry={() => {}} profile={null} />,
     );
 
-    expect(markup).toContain("Could not load your profile. Please try again.");
-    expect(markup).toContain("border-danger");
-    expect(markup).toContain("text-danger");
-    expect(markup).not.toContain("#e7c9c4");
-    expect(markup).not.toContain("#8c2822");
+    expect(markup).toContain("Loading profile...");
+    expect(markup).toContain('aria-busy="true"');
   });
+});
 
-  it("shows the verified badge and bio when the profile has them", () => {
-    const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        onRetry={() => {}}
-        profile={{
-          name: "Alex Student",
-          avatar: null,
-          city: "Lahore",
-          bio: "Final-year CS student.",
-          verificationStatus: "APPROVED",
-          createdAt: "2024-06-10T00:00:00.000Z",
-          emailNotifications: true,
-          counts: { bookings: 2, favorites: 5, reviews: 1 },
-        }}
-        isLoading={false}
-      />,
-    );
-
-    expect(markup).toContain("Verified student");
-    expect(markup).toContain("Final-year CS student.");
-    expect(markup).toContain("You&#x27;re a verified student");
-  });
-
-  it("offers to resubmit when verification was rejected", () => {
-    const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        onRetry={() => {}}
-        profile={{
-          name: "Alex Student",
-          avatar: null,
-          city: null,
-          verificationStatus: "REJECTED",
-          createdAt: "2024-06-10T00:00:00.000Z",
-          emailNotifications: true,
-          counts: { bookings: 0, favorites: 0, reviews: 0 },
-        }}
-        isLoading={false}
-      />,
-    );
-
-    expect(markup).toContain("Resubmit");
-    expect(markup).toContain('href="/profile/verification"');
-    expect(markup).not.toContain("Verified student");
-  });
-
-  it("parses optional bio and verification status", () => {
-    const parsed = parseProfile({
-      data: {
-        name: "Alex Student",
-        avatar: null,
-        city: null,
-        bio: "  Hello  ",
-        verificationStatus: "PENDING",
-        createdAt: "2024-06-10T00:00:00.000Z",
-        _count: { bookings: 0, favorites: 0, reviews: 0 },
-      },
-    });
-
-    expect(parsed?.bio).toBe("Hello");
-    expect(parsed?.verificationStatus).toBe("PENDING");
-  });
-
-  it("points empty activity rows at hostel search", () => {
-    const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        isLoading={false}
-        onRetry={() => {}}
-        profile={{
-          name: "Alex Student",
-          avatar: null,
-          city: null,
-          createdAt: "2024-06-10T00:00:00.000Z",
-          emailNotifications: true,
-          counts: { bookings: 0, favorites: 0, reviews: 0 },
-        }}
-      />,
-    );
-
-    expect(markup).toContain('href="/search"');
-    expect(markup).toContain("Find your first hostel");
-    expect(markup).not.toContain('href="/trips"');
-    expect(markup).not.toContain('href="/wishlists"');
-  });
-
-  it("links filled activity rows through and keeps the account shortcuts", () => {
-    const markup = renderToStaticMarkup(
-      <ProfilePageContent
-        error={null}
-        isLoading={false}
-        onRetry={() => {}}
-        profile={{
-          name: "Alex Student",
-          avatar: null,
-          city: "Lahore",
-          createdAt: "2024-06-10T00:00:00.000Z",
-          emailNotifications: true,
-          counts: { bookings: 2, favorites: 5, reviews: 1 },
-        }}
-      />,
-    );
-
-    expect(markup).toContain('href="/trips"');
-    expect(markup).toContain('href="/wishlists"');
-    expect(markup).toContain('aria-label="Account shortcuts"');
-    expect(markup).toContain('href="/messages"');
-  });
-
-  it("keeps private profile fields out of the student profile model", () => {
-    expect(
-      parseProfile({
-        data: {
-          name: "Alex Student",
-          email: "student@example.com",
-          phone: "03001234567",
-          avatar: null,
-          city: "Lahore",
-          createdAt: "2024-06-10T00:00:00.000Z",
-          _count: { bookings: 2, favorites: 5, reviews: 1 },
-        },
-      }),
-    ).toEqual({
-      name: "Alex Student",
-      avatar: null,
-      city: "Lahore",
-      createdAt: "2024-06-10T00:00:00.000Z",
-      emailNotifications: true,
-      counts: { bookings: 2, favorites: 5, reviews: 1 },
-    });
-  });
-
-  it("treats email notifications as on unless the account turned them off", () => {
-    const base = {
-      name: "Alex Student",
-      avatar: null,
-      city: null,
-      createdAt: "2024-06-10T00:00:00.000Z",
-      _count: { bookings: 0, favorites: 0, reviews: 0 },
-    };
-
-    expect(parseProfile({ data: base })?.emailNotifications).toBe(true);
-    expect(parseProfile({ data: { ...base, emailNotifications: true } })?.emailNotifications).toBe(true);
-    expect(parseProfile({ data: { ...base, emailNotifications: false } })?.emailNotifications).toBe(false);
-  });
-
-  it("shows the price alert email setting, checked or not to match the account", () => {
+describe("EmailPreferences", () => {
+  it("renders a labelled switch that matches the account setting", () => {
     const on = renderToStaticMarkup(<EmailPreferences initial />);
     const off = renderToStaticMarkup(<EmailPreferences initial={false} />);
 
-    expect(on).toContain('aria-label="Email preferences"');
+    expect(on).toContain('role="switch"');
+    expect(on).toContain('aria-checked="true"');
+    expect(on).toContain('aria-labelledby="price-alert-emails-label"');
     expect(on).toContain("Price alert emails");
-    expect(on).toContain("Booking and account");
-    expect(on).toMatch(/<input[^>]*type="checkbox"[^>]*checked=""|<input[^>]*checked=""[^>]*type="checkbox"/);
-    expect(off).not.toMatch(/checked=""/);
+    expect(off).toContain('aria-checked="false"');
+    expect(on).toContain("Booking and account emails are always sent.");
   });
 });

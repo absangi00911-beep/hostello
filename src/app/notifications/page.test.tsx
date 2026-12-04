@@ -38,7 +38,7 @@ describe("NotificationsRoute", () => {
     }
   });
 
-  it("shows student mobile navigation without marking another tab current", async () => {
+  it("shows the student frame with Notifications current and Account lit on phones", async () => {
     mocks.auth.mockResolvedValue({
       user: { id: "student-1", name: "Student User", role: "STUDENT" },
     });
@@ -46,8 +46,11 @@ describe("NotificationsRoute", () => {
     const markup = renderToStaticMarkup(await NotificationsRoute());
 
     expect(markup).toContain('aria-label="Student navigation"');
-    expect(markup).toContain('href="/profile"');
-    expect(markup).not.toContain('aria-current="page"');
+    expect(markup).toContain('aria-label="Account sections"');
+    // Notifications has no tab of its own, so the Account tab stays lit.
+    expect(markup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/notifications"/);
+    expect(markup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/student"/);
+    expect(markup.match(/id="main-content"/g)).toHaveLength(1);
   });
 
   it.each([

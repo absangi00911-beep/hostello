@@ -132,11 +132,12 @@ describe("BrowseAccountMenu", () => {
     [
       "STUDENT",
       [
-        ["/", "Explore"],
-        ["/wishlists", "Wishlists"],
+        ["/student", "Overview"],
         ["/trips", "Trips"],
+        ["/wishlists", "Wishlists"],
         ["/messages", "Messages"],
-        ["/profile", "Profile"],
+        ["/student/availability-alerts", "Availability alerts"],
+        ["/profile", "Settings"],
       ],
       [],
     ],

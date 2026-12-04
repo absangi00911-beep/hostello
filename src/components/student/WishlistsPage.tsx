@@ -1,111 +1,62 @@
 "use client";
 
-import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
-import { AuthNotice } from "@/components/auth/AuthNotice";
-import { requestFavoriteChange } from "@/lib/hostel-favorite";
 import Link from "next/link";
-import { Star } from "@/components/icons/HostelloIcons";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AuthNotice } from "@/components/auth/AuthNotice";
+import { Heart } from "@/components/icons/HostelloIcons";
 import type { HostelListing } from "@/components/home/HostelRow";
-import { hostelCardImageClassName } from "@/components/hostel-card-styles";
-import { HostelCardImage } from "@/components/HostelCardImage";
-import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
-import { describeRequestError } from "@/lib/request-errors";
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { buttonClassName } from "@/components/ui/buttonStyles";
+import { requestFavoriteChange } from "@/lib/hostel-favorite";
+import { describeRequestError } from "@/lib/request-errors";
+import { SavedHostelCard } from "./SavedHostelCard";
+import { EmptyPanel, FilterChips, Notice, focusRing, type ChipOption } from "./kit";
+import { parseFavoritesPage, readApiError, type FavoritesPage } from "./student-data";
 
-interface FavoritesPage {
-  data: HostelListing[];
-  page: number;
-  hasMore: boolean;
-}
+type SortKey = "saved" | "price-asc" | "price-desc" | "rating";
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
+const sortLabels: Record<SortKey, string> = {
+  saved: "Recently saved",
+  "price-asc": "Price: low to high",
+  "price-desc": "Price: high to low",
+  rating: "Top rated",
+};
 
-function isHostelListing(value: unknown): value is HostelListing {
-  return (
-    isRecord(value) &&
-    typeof value.id === "string" &&
-    typeof value.slug === "string" &&
-    typeof value.name === "string" &&
-    typeof value.city === "string" &&
-    (typeof value.area === "string" || value.area === null) &&
-    typeof value.pricePerMonth === "number" &&
-    Number.isFinite(value.pricePerMonth) &&
-    (typeof value.coverImage === "string" || value.coverImage === null) &&
-    Array.isArray(value.images) &&
-    value.images.every((image) => typeof image === "string") &&
-    typeof value.rating === "number" &&
-    Number.isFinite(value.rating) &&
-    typeof value.reviewCount === "number" &&
-    Number.isFinite(value.reviewCount)
-  );
-}
-
-function readApiError(value: unknown): string | null {
-  return isRecord(value) && typeof value.error === "string"
-    ? value.error
-    : null;
-}
-
-function parseFavoritesPage(value: unknown): FavoritesPage | null {
-  if (
-    !isRecord(value) ||
-    !Array.isArray(value.data) ||
-    !value.data.every(isHostelListing) ||
-    typeof value.page !== "number" ||
-    !Number.isInteger(value.page) ||
-    value.page < 1 ||
-    typeof value.hasMore !== "boolean" ||
-    (value.hasMore && value.data.length === 0)
-  ) {
-    return null;
-  }
-
-  return {
-    data: value.data,
-    page: value.page,
-    hasMore: value.hasMore,
-  };
-}
-
-async function loadFavorites(
-  page: number,
-  signal?: AbortSignal,
-): Promise<FavoritesPage> {
-  const response = await fetch(`/api/favorites?page=${page}&limit=20`, {
-    signal,
-  });
+async function loadFavorites(page: number, signal?: AbortSignal): Promise<FavoritesPage> {
+  const response = await fetch(`/api/favorites?page=${page}&limit=20`, { signal });
   const payload: unknown = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      readApiError(payload) ?? "Could not load your saved hostels.",
-    );
+    throw new Error(readApiError(payload) ?? "Could not load your saved hostels.");
   }
 
   const result = parseFavoritesPage(payload);
   if (!result || result.page !== page) {
     throw new Error("The saved-hostel response was invalid. Please try again.");
   }
-
   return result;
 }
 
+const gridClassName = "m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-3 min-[1280px]:grid-cols-4";
+
 function LoadingCards() {
   return (
-    <div
-      aria-hidden="true"
-      className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-x-4 gap-y-6 [@media(max-width:720px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:720px)]:gap-5"
-    >
-      {Array.from({ length: 3 }, (_, index) => (
-        <div className="min-w-0 motion-safe:animate-pulse" key={index}>
-          <div className="mb-3 aspect-[1.18] rounded-xl bg-surface-muted" />
-          <div className="mb-2 h-[14px] w-[76%] rounded-lg bg-surface-muted" />
-          <div className="h-[11px] w-[48%] rounded-lg bg-surface-muted" />
-        </div>
-      ))}
+    <div aria-busy="true" role="status">
+      <p className="sr-only">Loading saved hostels...</p>
+      <div aria-hidden="true" className={gridClassName}>
+        {Array.from({ length: 6 }, (_, index) => (
+          <div className="overflow-hidden rounded-xl border border-line bg-surface" key={index}>
+            <Skeleton className="aspect-[4/3] rounded-none" />
+            <div className="grid gap-2 p-3">
+              <Skeleton className="h-4 w-4/5" />
+              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-4 w-2/5" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -138,168 +89,153 @@ export function WishlistsPageContent({
   saveError?: string | null;
   statusMessage?: string;
 }) {
-  return (
-    <main id="main-content" className="flex-1 bg-canvas pt-8 pb-8 md:py-14">
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]">
-        <AccountPageHeader
-          title="Wishlists"
-          description="Hostels you have saved for later."
-        />
+  const [city, setCity] = useState("all");
+  const [sort, setSort] = useState<SortKey>("saved");
 
-        {isLoading ? (
-          <section
-            aria-busy="true"
-            className="py-8 text-label text-muted"
-            role="status"
-          >
-            <p className="m-0">Loading saved hostels...</p>
-            <LoadingCards />
-          </section>
-        ) : error && hostels.length === 0 ? (
-          <LoadErrorPanel message={error} onRetry={onRetry} />
-        ) : hostels.length === 0 ? (
-          <section
-            className="rounded-xl border border-line bg-surface p-7"
-            role="status"
-          >
-            <h2 className="m-0 text-title font-semibold text-ink">
-              No saved hostels yet
-            </h2>
-            <p className="mt-2 mb-4 text-body text-muted">
-              Save a hostel while exploring and it will appear here.
-            </p>
-            <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 py-2.5 font-semibold text-white"
-              href="/"
-            >
+  const cities = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const hostel of hostels) counts.set(hostel.city, (counts.get(hostel.city) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [hostels]);
+
+  // A city that no longer has any loaded hostel (all removed and reloaded) falls back to "all".
+  const activeCity = cities.some(([name]) => name === city) ? city : "all";
+
+  const visible = useMemo(() => {
+    const filtered = activeCity === "all" ? hostels : hostels.filter((hostel) => hostel.city === activeCity);
+    if (sort === "saved") return filtered;
+    return [...filtered].sort((a, b) =>
+      sort === "price-asc"
+        ? a.pricePerMonth - b.pricePerMonth
+        : sort === "price-desc"
+          ? b.pricePerMonth - a.pricePerMonth
+          : b.rating - a.rating || b.reviewCount - a.reviewCount,
+    );
+  }, [hostels, activeCity, sort]);
+
+  if (isLoading) return <LoadingCards />;
+  if (error && hostels.length === 0) return <LoadErrorPanel message={error} onRetry={onRetry} />;
+
+  if (hostels.length === 0) {
+    return (
+      <div className="rounded-xl border border-line bg-surface">
+        <EmptyPanel
+          actions={
+            <Link className={buttonClassName("primary")} href="/">
               Explore hostels
             </Link>
-          </section>
-        ) : (
-          <>
-            {error && (
-              <p
-                className="mb-5 rounded-xl border border-danger bg-surface p-3 text-label text-danger"
-                role="alert"
-              >
-                {error}{" "}
-                <button
-                  className="ml-1 border-0 bg-transparent p-0 font-semibold text-current underline underline-offset-2 disabled:opacity-60"
-                  disabled={isLoadingMore}
-                  onClick={onLoadMore}
-                  type="button"
-                >
-                  Try again
-                </button>
-              </p>
-            )}
-            <p className="sr-only" role="status">
-              {statusMessage}
-            </p>
-            {saveError ? <AuthNotice tone="error">{saveError}</AuthNotice> : null}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-x-4 gap-y-6 [@media(max-width:720px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:720px)]:gap-5">
-              {hostels.map((hostel) => {
-                const image = hostel.coverImage || hostel.images[0];
-                const removed = removedSlugs.has(hostel.slug);
-                return (
-                  <article
-                    className={`hostel-card min-w-0 snap-start overflow-hidden rounded-xl border border-line bg-surface ${
-                      removed ? "opacity-70" : ""
-                    }`}
-                    key={hostel.id}
-                  >
-                    <Link
-                      className="hostel-card-link group block min-w-0 text-inherit"
-                      href={`/hostels/${hostel.slug}`}
-                    >
-                      <div className="hostel-card-image relative aspect-[1.18] overflow-hidden bg-brand-soft">
-                        <HostelCardImage
-                          alt=""
-                          className={hostelCardImageClassName}
-                          sizes="(max-width: 720px) 90vw, (max-width: 1100px) 45vw, 25vw"
-                          src={image}
-                        />
-                      </div>
-                      <div className="hostel-card-details px-[10px] pt-[11px] pb-3 [@media(max-width:720px)]:px-[9px] [@media(max-width:720px)]:pt-[10px] [@media(max-width:720px)]:pb-[11px]">
-                        <h2
-                          className="m-0 mb-[6px] overflow-hidden text-body font-semibold leading-[1.25] tracking-normal line-clamp-2 [@media(min-width:721px)]:min-h-[2.5em]"
-                          id={`wishlist-hostel-title-${hostel.id}`}
-                          title={hostel.name}
-                        >
-                          {hostel.name}
-                        </h2>
-                        <p className="hostel-card-price m-0 mb-[9px] overflow-hidden text-label leading-[1.43] font-semibold text-ellipsis whitespace-nowrap [@media(max-width:720px)]:text-label [font-family:var(--font-inter),_sans-serif]">
-                          PKR {hostel.pricePerMonth.toLocaleString("en-PK")}
-                          <span className="text-meta font-[450] text-muted [@media(max-width:720px)]:text-meta">
-                            {" / month"}
-                          </span>
-                        </p>
-                        <div className="hostel-card-meta flex items-start justify-between gap-[7px] text-meta text-muted [@media(max-width:720px)]:text-meta">
-                          <span className="hostel-card-area min-w-0 flex-1 overflow-hidden line-clamp-2">
-                            {hostel.area || hostel.city}
-                          </span>
-                          <span
-                            aria-label={
-                              hostel.reviewCount > 0
-                                ? `Rated ${hostel.rating.toFixed(1)} out of 5`
-                                : "No ratings yet"
-                            }
-                            className="hostel-card-rating inline-flex min-w-0 flex-[0_0_auto] items-center gap-1 font-semibold text-ink"
-                            role="img"
-                          >
-                            {hostel.reviewCount > 0 ? (
-                              <>
-                                <Star
-                                  aria-hidden="true"
-                                  className="text-[#a66a18]"
-                                  fill="currentColor"
-                                  size={14}
-                                />
-                                {hostel.rating.toFixed(1)}
-                              </>
-                            ) : (
-                              "New"
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                    <div className="flex items-center justify-between gap-2 border-t border-line px-[10px]">
-                      <span className="text-meta text-muted">
-                        {removed ? "Removed from Wishlists" : "Saved"}
-                      </span>
-                      <button
-                        aria-label={
-                          removed
-                            ? `Save ${hostel.name} to Wishlists again`
-                            : `Remove ${hostel.name} from Wishlists`
-                        }
-                        className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-2 text-label font-semibold text-brand-dark underline-offset-2 hover:underline disabled:cursor-wait disabled:opacity-60"
-                        disabled={pendingSlug === hostel.slug}
-                        onClick={() => onToggleSaved(hostel, !removed)}
-                        type="button"
-                      >
-                        <LoadingLabel loading={pendingSlug === hostel.slug} loadingText="Updating…">{removed ? "Save again" : "Remove"}</LoadingLabel>
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            {hasMore && (
-              <button
-                className="mt-7 mx-auto flex min-h-11 min-w-[140px] items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 font-semibold text-ink btn-secondary disabled:cursor-wait disabled:opacity-60"
-                disabled={isLoadingMore}
-                onClick={onLoadMore}
-                type="button"
-              >
-                <LoadingLabel loading={isLoadingMore} loadingText="Loading...">Show more</LoadingLabel>
-              </button>
-            )}
-          </>
-        )}
+          }
+          body="Save a hostel while exploring and it will appear here."
+          icon={Heart}
+          title="No saved hostels yet"
+        />
       </div>
-    </main>
+    );
+  }
+
+  const cityOptions: ChipOption<string>[] = [
+    { value: "all", label: "All cities", count: hostels.length },
+    ...cities.map(([name, count]) => ({ value: name, label: name, count })),
+  ];
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      {error ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Notice tone="danger">{error}</Notice>
+          <button
+            className="btn-secondary inline-flex min-h-11 items-center rounded-lg border border-control-border bg-surface px-4 text-label font-semibold text-ink disabled:opacity-60"
+            disabled={isLoadingMore}
+            onClick={onLoadMore}
+            type="button"
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
+      <p className="sr-only" role="status">
+        {statusMessage}
+      </p>
+      {saveError ? <AuthNotice tone="error">{saveError}</AuthNotice> : null}
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        {cities.length > 1 ? (
+          <FilterChips label="Filter by city" onChange={setCity} options={cityOptions} value={activeCity} />
+        ) : (
+          <p className="m-0 text-label text-muted">
+            {hostels.length} saved {hostels.length === 1 ? "hostel" : "hostels"}
+          </p>
+        )}
+        <div className="flex items-center gap-2 md:flex-none">
+          <label className="text-label font-semibold text-muted" htmlFor="wishlist-sort">
+            Sort
+          </label>
+          <select
+            className={`min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-label font-semibold text-ink md:flex-none ${focusRing}`}
+            id="wishlist-sort"
+            onChange={(event) => setSort(event.currentTarget.value as SortKey)}
+            value={sort}
+          >
+            {(Object.keys(sortLabels) as SortKey[]).map((key) => (
+              <option key={key} value={key}>
+                {sortLabels[key]}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <ul className={gridClassName}>
+        {visible.map((hostel) => {
+          const removed = removedSlugs.has(hostel.slug);
+          const pending = pendingSlug === hostel.slug;
+          return (
+            <li className="min-w-0" key={hostel.id}>
+              <SavedHostelCard
+                dimmed={removed}
+                footer={
+                  <div className="flex items-center justify-between gap-2 pl-3">
+                    <span className="text-meta text-muted">
+                      {removed ? "Removed from Wishlists" : "Saved"}
+                    </span>
+                    <button
+                      aria-label={
+                        removed
+                          ? `Save ${hostel.name} to Wishlists again`
+                          : `Remove ${hostel.name} from Wishlists`
+                      }
+                      className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg border-0 bg-transparent px-3 text-label font-semibold text-brand-dark underline-offset-2 hover:underline disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
+                      disabled={pending}
+                      onClick={() => onToggleSaved(hostel, !removed)}
+                      type="button"
+                    >
+                      <LoadingLabel loading={pending} loadingText="Updating…">
+                        {removed ? "Save again" : "Remove"}
+                      </LoadingLabel>
+                    </button>
+                  </div>
+                }
+                hostel={hostel}
+                sizes="(max-width: 720px) 48vw, (max-width: 1100px) 30vw, 22vw"
+              />
+            </li>
+          );
+        })}
+      </ul>
+
+      {hasMore ? (
+        <button
+          className="btn-secondary mx-auto inline-flex min-h-11 min-w-[9rem] items-center justify-center rounded-lg border border-control-border bg-surface px-4 font-semibold text-ink hover:bg-surface-muted disabled:cursor-wait disabled:opacity-60"
+          disabled={isLoadingMore}
+          onClick={onLoadMore}
+          type="button"
+        >
+          <LoadingLabel loading={isLoadingMore} loadingText="Loading...">
+            Show more
+          </LoadingLabel>
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -329,9 +265,7 @@ export function WishlistsPage() {
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(
-            describeRequestError(cause, "Could not load your saved hostels. Please try again."),
-          );
+          setError(describeRequestError(cause, "Could not load your saved hostels. Please try again."));
         }
       })
       .finally(() => {
@@ -350,9 +284,7 @@ export function WishlistsPage() {
       setPage(result.page);
       setHasMore(result.hasMore);
     } catch (cause) {
-      setError(
-        describeRequestError(cause, "Could not load more saved hostels. Please try again."),
-      );
+      setError(describeRequestError(cause, "Could not load more saved hostels. Please try again."));
     } finally {
       setIsLoadingMore(false);
     }

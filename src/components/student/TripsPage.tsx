@@ -1,109 +1,64 @@
 "use client";
 
-import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
-import { StatusBadge, bookingStatusTone } from "@/components/ui/StatusBadge";
-import { FallbackImage } from "@/components/FallbackImage";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { FallbackImage } from "@/components/FallbackImage";
+import { Calendar, Search } from "@/components/icons/HostelloIcons";
 import { hostelCardImageClassName } from "@/components/hostel-card-styles";
-import { AccountPageHeader } from "@/components/layout/AccountPageHeader";
-import { describeRequestError } from "@/lib/request-errors";
+import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StatusBadge, bookingStatusTone } from "@/components/ui/StatusBadge";
+import { buttonClassName } from "@/components/ui/buttonStyles";
+import { describeRequestError } from "@/lib/request-errors";
+import {
+  EmptyPanel,
+  FilterChips,
+  Notice,
+  formatDateRange,
+  formatPkr,
+  inputClassName,
+  type ChipOption,
+} from "./kit";
+import {
+  bookingStatuses,
+  describeTripTiming,
+  needsPayment,
+  parseBookingsPage,
+  readApiError,
+  tripPhase,
+  type BookingsPage,
+  type StudentBooking,
+  type TripPhase,
+} from "./student-data";
 
-const bookingStatuses = {
-  PENDING: "Pending",
-  CONFIRMED: "Confirmed",
-  CANCELLED: "Cancelled",
-  COMPLETED: "Completed",
-} as const;
+type TripFilter = "all" | "upcoming" | "past" | "cancelled";
+type TripGroup = "upcoming" | "past" | "cancelled";
 
-type BookingStatus = keyof typeof bookingStatuses;
+const groupOf: Record<TripPhase, TripGroup> = {
+  current: "upcoming",
+  upcoming: "upcoming",
+  pending: "upcoming",
+  past: "past",
+  cancelled: "cancelled",
+};
 
-interface StudentBooking {
-  id: string;
-  checkIn: string;
-  checkOut: string;
-  status: BookingStatus;
-  hostel: {
-    name: string;
-    slug: string;
-    coverImage: string | null;
-    city: string;
-  };
-}
+const groupTitles: Record<TripGroup, string> = {
+  upcoming: "Upcoming",
+  past: "Past",
+  cancelled: "Cancelled",
+};
 
-interface BookingsPage {
-  data: StudentBooking[];
-  page: number;
-  hasMore: boolean;
-}
+const phaseRank: Record<TripPhase, number> = {
+  current: 0,
+  upcoming: 1,
+  pending: 2,
+  past: 3,
+  cancelled: 4,
+};
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function isBookingStatus(value: unknown): value is BookingStatus {
-  return typeof value === "string" && Object.hasOwn(bookingStatuses, value);
-}
-
-function isStudentBooking(value: unknown): value is StudentBooking {
-  if (
-    !isRecord(value) ||
-    typeof value.id !== "string" ||
-    typeof value.checkIn !== "string" ||
-    !Number.isFinite(Date.parse(value.checkIn)) ||
-    typeof value.checkOut !== "string" ||
-    !Number.isFinite(Date.parse(value.checkOut)) ||
-    Date.parse(value.checkOut) <= Date.parse(value.checkIn) ||
-    !isBookingStatus(value.status) ||
-    !isRecord(value.hostel)
-  ) {
-    return false;
-  }
-
-  return (
-    typeof value.hostel.name === "string" &&
-    typeof value.hostel.slug === "string" &&
-    typeof value.hostel.city === "string" &&
-    (typeof value.hostel.coverImage === "string" ||
-      value.hostel.coverImage === null)
-  );
-}
-
-function readApiError(value: unknown): string | null {
-  return isRecord(value) && typeof value.error === "string"
-    ? value.error
-    : null;
-}
-
-function parseBookingsPage(value: unknown): BookingsPage | null {
-  if (
-    !isRecord(value) ||
-    !Array.isArray(value.data) ||
-    !value.data.every(isStudentBooking) ||
-    typeof value.page !== "number" ||
-    !Number.isInteger(value.page) ||
-    value.page < 1 ||
-    typeof value.hasMore !== "boolean" ||
-    (value.hasMore && value.data.length === 0)
-  ) {
-    return null;
-  }
-
-  return {
-    data: value.data,
-    page: value.page,
-    hasMore: value.hasMore,
-  };
-}
-
-async function loadBookings(
-  page: number,
-  signal?: AbortSignal,
-): Promise<BookingsPage> {
-  const response = await fetch(`/api/bookings?page=${page}&limit=20`, {
-    signal,
-  });
+async function loadBookings(page: number, signal?: AbortSignal): Promise<BookingsPage> {
+  const response = await fetch(`/api/bookings?page=${page}&limit=20`, { signal });
   const payload: unknown = await response.json();
 
   if (!response.ok) {
@@ -114,42 +69,104 @@ async function loadBookings(
   if (!result || result.page !== page) {
     throw new Error("The trips response was invalid. Please try again.");
   }
-
   return result;
 }
 
-const dateFormatter = new Intl.DateTimeFormat("en-PK", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+/** Upcoming first (soonest on top), then past (latest on top), cancelled last. */
+function compareTrips(now: number) {
+  return (a: StudentBooking, b: StudentBooking) => {
+    const phaseA = tripPhase(a, now);
+    const phaseB = tripPhase(b, now);
+    if (phaseRank[phaseA] !== phaseRank[phaseB]) return phaseRank[phaseA] - phaseRank[phaseB];
+    const direction = groupOf[phaseA] === "upcoming" ? 1 : -1;
+    return direction * (Date.parse(a.checkIn) - Date.parse(b.checkIn));
+  };
+}
 
 function TripsLoading() {
   return (
-    <section
-      aria-busy="true"
-      className="py-8 text-label text-muted"
-      role="status"
-    >
-      <p className="m-0">Loading trips...</p>
-      <div aria-hidden="true" className="mt-4 grid gap-4">
-        {[0, 1, 2].map((item) => (
-          <div
-            className="grid gap-5 rounded-xl border border-line bg-surface p-3 motion-safe:animate-pulse md:grid-cols-[minmax(180px,240px)_minmax(0,1fr)]"
-            key={item}
-          >
-            <div className="min-h-[150px] rounded-[10px] bg-surface-muted" />
-            <div className="grid content-center gap-3 py-1 md:px-1">
-              <div className="h-4 w-1/4 rounded bg-surface-muted" />
-              <div className="h-6 w-2/3 rounded bg-surface-muted" />
-              <div className="h-4 w-1/2 rounded bg-surface-muted" />
-              <div className="h-6 w-20 rounded-md bg-surface-muted" />
-            </div>
+    <section aria-busy="true" className="grid gap-3" role="status">
+      <p className="sr-only">Loading trips...</p>
+      {[0, 1, 2].map((item) => (
+        <div
+          aria-hidden="true"
+          className="flex gap-3 rounded-xl border border-line bg-surface p-3 sm:gap-4 sm:p-4"
+          key={item}
+        >
+          <Skeleton className="h-24 w-24 flex-none rounded-lg sm:h-28 sm:w-40" />
+          <div className="grid flex-1 content-start gap-2.5">
+            <Skeleton className="h-5 w-20" />
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </section>
+  );
+}
+
+function TripCard({ booking, now }: { booking: StudentBooking; now: number }) {
+  const timing = describeTripTiming(booking, now);
+  const due = needsPayment(booking);
+  const href = `/bookings/${encodeURIComponent(booking.id)}`;
+
+  return (
+    <li className="relative flex gap-3 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-line-strong motion-reduce:transition-none sm:gap-4 sm:p-4">
+      <div className="relative h-24 w-24 flex-none overflow-hidden rounded-lg bg-brand-soft sm:h-32 sm:w-44">
+        <FallbackImage
+          alt=""
+          className={hostelCardImageClassName}
+          fallback={<span className="flex size-full bg-brand-soft" />}
+          fill
+          sizes="(max-width: 640px) 96px, 176px"
+          src={booking.hostel.coverImage}
+        />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <StatusBadge status={booking.status.toLowerCase()} tone={bookingStatusTone[booking.status]}>
+            {bookingStatuses[booking.status]}
+          </StatusBadge>
+          {due ? (
+            <StatusBadge tone="warning">
+              {booking.paymentStatus === "FAILED" ? "Payment failed" : "Payment due"}
+            </StatusBadge>
+          ) : null}
+          {timing ? <span className="text-meta text-muted">{timing}</span> : null}
+        </div>
+        <h3 className="m-0 mt-1.5 text-body leading-snug font-semibold text-ink">
+          <Link
+            className="text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            href={href}
+          >
+            {booking.hostel.name}
+          </Link>
+        </h3>
+        <p className="m-0 text-label text-muted">{booking.hostel.city}</p>
+        <p className="m-0 mt-1 text-label text-ink">
+          <time dateTime={booking.checkIn}>{formatDateRange(booking.checkIn, booking.checkOut).split(" – ")[0]}</time>
+          <span aria-hidden="true"> – </span>
+          <time dateTime={booking.checkOut}>{formatDateRange(booking.checkIn, booking.checkOut).split(" – ")[1]}</time>
+          {typeof booking.total === "number" ? (
+            <span className="text-muted"> · {formatPkr(booking.total)}</span>
+          ) : null}
+        </p>
+        <div className="relative z-10 mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-2">
+          {due ? (
+            <Link className={`${buttonClassName("primary")} min-h-11 px-4`} href={href}>
+              {booking.paymentStatus === "FAILED" ? "Retry payment" : "Pay now"}
+            </Link>
+          ) : (
+            <Link className={buttonClassName("link")} href={href}>
+              View booking
+            </Link>
+          )}
+          <Link className={`${buttonClassName("link")} text-muted`} href={`/hostels/${booking.hostel.slug}`}>
+            Hostel page
+          </Link>
+        </div>
+      </div>
+    </li>
   );
 }
 
@@ -159,6 +176,7 @@ export function TripsPageContent({
   hasMore,
   isLoading,
   isLoadingMore,
+  now,
   onLoadMore,
   onRetry,
 }: {
@@ -167,127 +185,170 @@ export function TripsPageContent({
   hasMore: boolean;
   isLoading: boolean;
   isLoadingMore: boolean;
+  /** Fixed clock for tests; defaults to the current time. */
+  now?: number;
   onLoadMore: () => void;
   onRetry: () => void;
 }) {
-  return (
-    <main id="main-content" className="flex-1 bg-canvas pt-8 pb-8 md:py-14">
-      <div className="mx-auto w-[min(calc(100%-var(--page-gutter-mobile)),640px)] md:w-[min(1040px,calc(100%-var(--page-gutter-total)))]">
-        <AccountPageHeader
-          title="Trips"
-          description="Your hostel bookings and stay dates."
-        />
+  const [filter, setFilter] = useState<TripFilter>("all");
+  const [query, setQuery] = useState("");
+  const [defaultClock] = useState(() => Date.now());
+  const clock = now ?? defaultClock;
 
-        {isLoading ? (
-          <TripsLoading />
-        ) : error && bookings.length === 0 ? (
-          <LoadErrorPanel message={error} onRetry={onRetry} />
-        ) : bookings.length === 0 ? (
-          <section
-            className="rounded-xl border border-line bg-surface p-7"
-            role="status"
-          >
-            <h2 className="m-0 text-title font-semibold text-ink">
-              No trips yet
-            </h2>
-            <p className="mt-2 mb-4 text-body text-muted">
-              Your hostel bookings will appear here.
-            </p>
-            <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 py-2.5 font-semibold text-white"
-              href="/"
-            >
+  const grouped = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const matching = needle
+      ? bookings.filter((booking) =>
+          `${booking.hostel.name} ${booking.hostel.city}`.toLowerCase().includes(needle),
+        )
+      : bookings;
+    const result: Record<TripGroup, StudentBooking[]> = { upcoming: [], past: [], cancelled: [] };
+    for (const booking of [...matching].sort(compareTrips(clock))) {
+      result[groupOf[tripPhase(booking, clock)]].push(booking);
+    }
+    return result;
+  }, [bookings, query, clock]);
+
+  const options: ChipOption<TripFilter>[] = [
+    { value: "all", label: "All", count: bookings.length },
+    { value: "upcoming", label: "Upcoming", count: grouped.upcoming.length },
+    { value: "past", label: "Past", count: grouped.past.length },
+    { value: "cancelled", label: "Cancelled", count: grouped.cancelled.length },
+  ];
+  const visibleGroups = (Object.keys(groupTitles) as TripGroup[]).filter(
+    (group) => (filter === "all" || filter === group) && grouped[group].length > 0,
+  );
+
+  if (isLoading) return <TripsLoading />;
+  if (error && bookings.length === 0) return <LoadErrorPanel message={error} onRetry={onRetry} />;
+
+  if (bookings.length === 0) {
+    return (
+      <div className="rounded-xl border border-line bg-surface">
+        <EmptyPanel
+          actions={
+            <Link className={buttonClassName("primary")} href="/">
               Explore hostels
             </Link>
-          </section>
-        ) : (
-          <>
-            {error && (
-              <p
-                className="mb-5 rounded-xl border border-danger bg-surface p-3 text-label text-danger"
-                role="alert"
-              >
-                {error}{" "}
+          }
+          body="Your hostel bookings will appear here."
+          icon={Calendar}
+          title="No trips yet"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      {error ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Notice tone="danger">{error}</Notice>
+          <button
+            className="btn-secondary inline-flex min-h-11 items-center rounded-lg border border-control-border bg-surface px-4 text-label font-semibold text-ink disabled:opacity-60"
+            disabled={isLoadingMore}
+            onClick={onLoadMore}
+            type="button"
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <FilterChips label="Filter trips" onChange={setFilter} options={options} value={filter} />
+        <div className="relative md:w-72">
+          <label className="sr-only" htmlFor="trip-search">
+            Search trips
+          </label>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+            size={17}
+          />
+          <input
+            autoComplete="off"
+            className={`${inputClassName} pl-9`}
+            id="trip-search"
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder="Search hostel or city"
+            type="search"
+            value={query}
+          />
+        </div>
+      </div>
+
+      {visibleGroups.length === 0 ? (
+        <div className="rounded-xl border border-line bg-surface">
+          <EmptyPanel
+            actions={
+              query ? (
                 <button
-                  className="ml-1 border-0 bg-transparent p-0 font-semibold text-current underline underline-offset-2 disabled:opacity-60"
-                  disabled={isLoadingMore}
-                  onClick={onLoadMore}
+                  className="btn-secondary inline-flex min-h-11 items-center rounded-lg border border-control-border bg-surface px-4 text-label font-semibold text-ink"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("all");
+                  }}
                   type="button"
                 >
-                  Try again
+                  Clear search
                 </button>
-              </p>
+              ) : undefined
+            }
+            body={
+              query
+                ? hasMore
+                  ? "Only trips already loaded are searched. Show more below to include older ones."
+                  : "Try a different hostel name or city."
+                : "Nothing in this view right now."
+            }
+            icon={Calendar}
+            title={
+              query
+                ? `No trips match "${query.trim()}"`
+                : filter === "upcoming"
+                  ? "No upcoming stays"
+                  : filter === "past"
+                    ? "No past stays yet"
+                    : "No cancelled bookings"
+            }
+          />
+        </div>
+      ) : (
+        visibleGroups.map((group) => (
+          <section aria-labelledby={`trips-${group}`} key={group}>
+            {filter === "all" && visibleGroups.length > 1 ? (
+              <h2 className="m-0 mb-2.5 text-label font-semibold text-muted" id={`trips-${group}`}>
+                {groupTitles[group]}
+                <span className="ml-1.5 tabular-nums">{grouped[group].length}</span>
+              </h2>
+            ) : (
+              <h2 className="sr-only" id={`trips-${group}`}>
+                {groupTitles[group]} trips
+              </h2>
             )}
-            <div className="grid gap-4">
-              {bookings.map((booking) => (
-                <article
-                  className="grid gap-5 overflow-hidden rounded-xl border border-line bg-surface p-3 md:grid-cols-[minmax(180px,240px)_minmax(0,1fr)]"
-                  key={booking.id}
-                >
-                  <Link
-                    aria-label={`View details for ${booking.hostel.name}`}
-                    className="group relative block min-h-[150px] overflow-hidden rounded-[10px] bg-brand-soft"
-                    href={`/hostels/${booking.hostel.slug}`}
-                  >
-                    <FallbackImage
-                      alt={booking.hostel.name}
-                      className={hostelCardImageClassName}
-                      fallback={<span className="flex h-full w-full bg-brand-soft" />}
-                      fill
-                      sizes="(max-width: 720px) 36vw, 220px"
-                      src={booking.hostel.coverImage}
-                    />
-                  </Link>
-                  <div className="min-w-0 self-center py-1 md:px-1">
-                    <p className="m-0 mb-2 text-label text-muted">
-                      {booking.hostel.city}
-                    </p>
-                    <h2 className="m-0 mb-2 text-title font-semibold leading-[1.3] text-ink">
-                      <Link className="text-inherit no-underline" href={`/hostels/${booking.hostel.slug}`}>
-                        {booking.hostel.name}
-                      </Link>
-                    </h2>
-                    <p className="m-0 mb-3 text-label text-muted">
-                      <time dateTime={booking.checkIn}>
-                        {dateFormatter.format(new Date(booking.checkIn))}
-                      </time>
-                      <span aria-hidden="true"> – </span>
-                      <time dateTime={booking.checkOut}>
-                        {dateFormatter.format(new Date(booking.checkOut))}
-                      </time>
-                    </p>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <StatusBadge
-                        status={booking.status.toLowerCase()}
-                        tone={bookingStatusTone[booking.status]}
-                      >
-                        {bookingStatuses[booking.status]}
-                      </StatusBadge>
-                      <Link
-                        className="inline-flex min-h-11 items-center text-label font-semibold text-brand-dark no-underline hover:underline"
-                        href={`/bookings/${encodeURIComponent(booking.id)}`}
-                      >
-                        View booking
-                      </Link>
-                    </div>
-                  </div>
-                </article>
+            <ul className="m-0 grid list-none gap-3 p-0">
+              {grouped[group].map((booking) => (
+                <TripCard booking={booking} key={booking.id} now={clock} />
               ))}
-            </div>
-            {hasMore && (
-              <button
-                className="mt-7 mx-auto flex min-h-11 min-w-[140px] items-center justify-center rounded-lg border border-line bg-white px-4 py-2.5 font-semibold text-ink btn-secondary disabled:cursor-wait disabled:opacity-60"
-                disabled={isLoadingMore}
-                onClick={onLoadMore}
-                type="button"
-              >
-                <LoadingLabel loading={isLoadingMore} loadingText="Loading...">Show more</LoadingLabel>
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </main>
+            </ul>
+          </section>
+        ))
+      )}
+
+      {hasMore ? (
+        <button
+          className="btn-secondary mx-auto inline-flex min-h-11 min-w-[9rem] items-center justify-center rounded-lg border border-control-border bg-surface px-4 font-semibold text-ink hover:bg-surface-muted disabled:cursor-wait disabled:opacity-60"
+          disabled={isLoadingMore}
+          onClick={onLoadMore}
+          type="button"
+        >
+          <LoadingLabel loading={isLoadingMore} loadingText="Loading...">
+            Show more
+          </LoadingLabel>
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -313,9 +374,7 @@ export function TripsPage() {
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(
-            describeRequestError(cause, "Could not load your trips. Please try again."),
-          );
+          setError(describeRequestError(cause, "Could not load your trips. Please try again."));
         }
       })
       .finally(() => {
@@ -334,9 +393,7 @@ export function TripsPage() {
       setPage(result.page);
       setHasMore(result.hasMore);
     } catch (cause) {
-      setError(
-        describeRequestError(cause, "Could not load more trips. Please try again."),
-      );
+      setError(describeRequestError(cause, "Could not load more trips. Please try again."));
     } finally {
       setIsLoadingMore(false);
     }
