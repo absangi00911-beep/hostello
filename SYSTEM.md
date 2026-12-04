@@ -34,11 +34,11 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 <!-- docs-check:begin -->
 | Fact | Value |
 |---|---:|
-| Page files (`src/app/**/page.tsx`) | 45 |
+| Page files (`src/app/**/page.tsx`) | 46 |
 | API route handler files | 93 |
 | Prisma models | 35 |
 | Prisma migrations | 40 |
-| Vitest test files | 343 |
+| Vitest test files | 344 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
 <!-- docs-check:end -->

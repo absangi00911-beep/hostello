@@ -163,6 +163,7 @@ describe("getAccountNavigationItems role matrix", () => {
         ["/wishlists", "Wishlists"],
         ["/messages", "Messages"],
         ["/student/availability-alerts", "Availability alerts"],
+        ["/student/price-alerts", "Price alerts"],
         ["/profile", "Settings"],
         ["/notifications", "Notifications"],
       ],

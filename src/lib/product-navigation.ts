@@ -54,6 +54,7 @@ const studentAccountMenuItems: AccountNavigationItem[] = [
   { label: "Wishlists", href: "/wishlists" },
   { label: "Messages", href: "/messages" },
   { label: "Availability alerts", href: "/student/availability-alerts" },
+  { label: "Price alerts", href: "/student/price-alerts" },
   { label: "Settings", href: "/profile" },
 ];
 

@@ -18,6 +18,7 @@ const NOT_FOUND_TITLE = "We can't find that page";
 const studentPages = [
   "/student",
   "/student/availability-alerts",
+  "/student/price-alerts",
   "/wishlists",
   "/trips",
   "/profile",

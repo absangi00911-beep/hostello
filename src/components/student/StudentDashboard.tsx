@@ -13,6 +13,7 @@ import {
   type HostelloIcon,
   Mail,
   Message,
+  Money,
   Receipt,
   Settings,
   ShieldCheck,
@@ -494,6 +495,7 @@ function TrustCard({
 
 const moreLinks: { href: string; label: string; hint: string; icon: HostelloIcon }[] = [
   { href: "/student/availability-alerts", label: "Availability alerts", hint: "Be told when a room opens up", icon: BellRing },
+  { href: "/student/price-alerts", label: "Price alerts", hint: "Be told when a saved hostel gets cheaper", icon: Money },
   { href: "/notifications", label: "Notifications", hint: "Booking and alert updates", icon: Bell },
   { href: "/profile", label: "Settings", hint: "Profile, emails and sign out", icon: Settings },
 ];

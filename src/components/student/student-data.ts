@@ -375,3 +375,65 @@ export function parseUnreadConversations(value: unknown): UnreadConversations | 
   if (!isRecord(value) || !isFiniteNumber(value.total)) return null;
   return { conversations: Math.max(0, Math.floor(value.total)) };
 }
+
+/* ------------------------------------------------------------- price alerts */
+
+export interface PriceAlert {
+  id: string;
+  targetPrice: number;
+  active: boolean;
+  hostel: {
+    id: string;
+    name: string;
+    slug: string;
+    city: string;
+    coverImage: string | null;
+    pricePerMonth: number;
+  };
+}
+
+export function parsePriceAlert(value: unknown): PriceAlert | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    !isFiniteNumber(value.targetPrice) ||
+    typeof value.active !== "boolean" ||
+    !isRecord(value.hostel)
+  ) {
+    return null;
+  }
+  const hostel = value.hostel;
+  if (
+    typeof hostel.id !== "string" ||
+    typeof hostel.name !== "string" ||
+    typeof hostel.slug !== "string" ||
+    typeof hostel.city !== "string" ||
+    !isFiniteNumber(hostel.pricePerMonth)
+  ) {
+    return null;
+  }
+  return {
+    id: value.id,
+    targetPrice: value.targetPrice,
+    active: value.active,
+    hostel: {
+      id: hostel.id,
+      name: hostel.name,
+      slug: hostel.slug,
+      city: hostel.city,
+      coverImage: typeof hostel.coverImage === "string" ? hostel.coverImage : null,
+      pricePerMonth: hostel.pricePerMonth,
+    },
+  };
+}
+
+export function parsePriceAlerts(value: unknown): PriceAlert[] | null {
+  if (!isRecord(value) || !Array.isArray(value.data)) return null;
+  const alerts = value.data.map(parsePriceAlert);
+  return alerts.every((alert): alert is PriceAlert => alert !== null) ? alerts : null;
+}
+
+/** True when the hostel already costs no more than the student's target. */
+export function isAtOrBelowTarget(alert: PriceAlert): boolean {
+  return alert.hostel.pricePerMonth <= alert.targetPrice;
+}

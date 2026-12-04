@@ -4,6 +4,7 @@ import {
   Heart,
   Home,
   Message,
+  Money,
   Bell,
   Calendar,
   Settings,
@@ -25,6 +26,7 @@ export type StudentNavId =
   | "trips"
   | "wishlists"
   | "alerts"
+  | "price-alerts"
   | "messages"
   | "notifications"
   | "settings";
@@ -61,6 +63,13 @@ export const studentNavigationGroups: readonly StudentNavGroup[] = [
         label: "Alerts",
         href: "/student/availability-alerts",
         icon: BellRing,
+        tab: "account",
+      },
+      {
+        id: "price-alerts",
+        label: "Price alerts",
+        href: "/student/price-alerts",
+        icon: Money,
         tab: "account",
       },
     ],
