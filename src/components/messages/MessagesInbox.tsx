@@ -15,11 +15,14 @@ import { ScrollAwareSurface } from "@/components/layout/ScrollAwareSurface";
 interface MessagesInboxProps {
   currentUserId: string;
   currentUser: BrowseAccountUser;
+  /** Render inside another page frame (the student shell) instead of owning the page. */
+  embedded?: boolean;
 }
 
 export function MessagesInbox({
   currentUserId,
   currentUser,
+  embedded = false,
 }: MessagesInboxProps) {
   const inbox = useMessagesInbox();
   const [mobileThreadVisible, setMobileThreadVisible] = useState(
@@ -30,24 +33,35 @@ export function MessagesInbox({
     setMobileThreadVisible(Boolean(inbox.selectedConversationId));
   }, [inbox.selectedConversationId]);
 
+  const Root = embedded ? "div" : "main";
+
   return (
-    <main id="main-content" className="flex flex-1 flex-col bg-canvas [@media(max-width:720px)]:pb-[calc(64px+env(safe-area-inset-bottom))]">
-      <ScrollAwareSurface
-        as="header"
-        className="sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-5 bg-surface px-5 py-3 md:px-8"
-        scrolledClassName="shadow-[0_4px_12px_rgb(0_0_0_/_8%)]"
-      >
-        <HostelloBrand
-          className="inline-flex items-center font-black tracking-[-0.04em] text-ink no-underline [@media(max-width:720px)]:hidden"
-        />
-        <div className="inline-flex items-center gap-4">
-          <BrowseAccountMenu user={currentUser} />
-        </div>
-      </ScrollAwareSurface>
+    <Root
+      {...(embedded ? {} : { id: "main-content" })}
+      className={
+        embedded
+          ? "grid gap-4"
+          : "flex flex-1 flex-col bg-canvas [@media(max-width:720px)]:pb-[calc(64px+env(safe-area-inset-bottom))]"
+      }
+    >
+      {embedded ? null : (
+        <ScrollAwareSurface
+          as="header"
+          className="sticky top-0 z-30 flex min-h-[72px] items-center justify-between gap-5 bg-surface px-5 py-3 md:px-8"
+          scrolledClassName="shadow-[0_4px_12px_rgb(0_0_0_/_8%)]"
+        >
+          <HostelloBrand
+            className="inline-flex items-center font-black tracking-[-0.04em] text-ink no-underline [@media(max-width:720px)]:hidden"
+          />
+          <div className="inline-flex items-center gap-4">
+            <BrowseAccountMenu user={currentUser} />
+          </div>
+        </ScrollAwareSurface>
+      )}
 
       {inbox.hasPendingInquiry && (
         <section
-          className="mx-5 mt-4 rounded-lg border border-line bg-warn-soft p-4 text-warn-ink md:mx-8"
+          className={`rounded-lg border border-line bg-warn-soft p-4 text-warn-ink ${embedded ? "" : "mx-5 mt-4 md:mx-8"}`}
           aria-live="polite"
         >
           {!inbox.pendingError ? (
@@ -76,12 +90,19 @@ export function MessagesInbox({
         </section>
       )}
 
-      <div className="grid min-h-[calc(100dvh-72px)] flex-1 grid-cols-[minmax(320px,390px)_minmax(0,1fr)] overflow-hidden border-b border-line bg-surface [@media(max-width:720px)]:min-h-[calc(100dvh-136px)] [@media(max-width:720px)]:grid-cols-1">
+      <div
+        className={
+          embedded
+            ? "grid h-[calc(100dvh-12rem)] min-h-[34rem] [&_textarea]:min-h-14! grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border border-line bg-surface min-[721px]:h-[calc(100dvh-11rem)] min-[721px]:min-h-[30rem] min-[721px]:[&_textarea]:min-h-[84px]! min-[721px]:grid-cols-[minmax(240px,300px)_minmax(0,1fr)] min-[1024px]:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] [&>*]:h-full [&>*]:min-h-0 [&>*]:overflow-hidden [&_[aria-live=polite]]:min-h-0"
+            : "grid min-h-[calc(100dvh-72px)] flex-1 grid-cols-[minmax(320px,390px)_minmax(0,1fr)] overflow-hidden border-b border-line bg-surface [@media(max-width:720px)]:min-h-[calc(100dvh-136px)] [@media(max-width:720px)]:grid-cols-1"
+        }
+      >
         <div
           className={`min-w-0 ${mobileThreadVisible ? "[@media(max-width:720px)]:hidden" : ""}`}
         >
           <ConversationList
             conversations={inbox.conversations}
+            embedded={embedded}
             currentUserId={currentUserId}
             error={inbox.listError}
             loading={inbox.listLoading}
@@ -102,11 +123,11 @@ export function MessagesInbox({
           />
         </div>
         <div
-          className={`min-w-0 ${mobileThreadVisible ? "" : "[@media(max-width:720px)]:hidden"}`}
+          className={`min-w-0 ${embedded ? "flex flex-col" : ""} ${mobileThreadVisible ? "" : "[@media(max-width:720px)]:hidden"}`}
         >
           <button
             aria-label="Back to inbox"
-            className="hidden min-h-11 items-center gap-2 border-0 border-b border-line bg-transparent px-5 text-label font-semibold text-ink [@media(max-width:720px)]:flex"
+            className="hidden min-h-11 w-full items-center gap-2 border-0 border-b border-line bg-transparent px-5 text-label font-semibold text-ink [@media(max-width:720px)]:flex"
             onClick={() => setMobileThreadVisible(false)}
             type="button"
           >
@@ -141,6 +162,6 @@ export function MessagesInbox({
           />
         </div>
       </div>
-    </main>
+    </Root>
   );
 }

@@ -91,7 +91,7 @@ export function ConversationThread({
   }
 
   return (
-    <section className="flex min-w-0 flex-col" aria-label="Conversation">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Conversation">
       <div className="flex min-h-[78px] items-center justify-between gap-[14px] border-b border-line px-5 py-[14px]">
         <div>
           <p className="m-0 mb-1 text-label font-bold uppercase tracking-[0.09em] text-muted">

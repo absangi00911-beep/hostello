@@ -701,3 +701,22 @@ describe("MessagesInbox API behavior", () => {
     expect(storage.removeItem).not.toHaveBeenCalled();
   });
 });
+
+describe("MessagesInbox embedded in the student shell", () => {
+  it("drops its own header and main landmark and keeps a single h1 on the page", () => {
+    inboxMock.listLoading = false;
+    const markup = renderToStaticMarkup(
+      <MessagesInbox
+        currentUser={{ role: "STUDENT" }}
+        currentUserId="student-1"
+        embedded
+      />,
+    );
+
+    expect(markup).not.toContain("<header");
+    expect(markup).not.toContain("<main");
+    expect(markup).not.toContain("<h1");
+    expect(markup).toContain("Conversations</h2>");
+    expect(markup).toContain('aria-label="Search conversations"');
+  });
+});

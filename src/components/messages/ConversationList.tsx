@@ -29,9 +29,12 @@ interface ConversationListProps {
   onSearchChange: (search: string) => void;
   onUnreadOnlyChange: (unreadOnly: boolean) => void;
   onRefresh: () => void;
+  /** Inside a page that already has its own h1. */
+  embedded?: boolean;
 }
 
 interface ConversationListHeaderProps {
+  embedded?: boolean;
   total: number;
   loading: boolean;
   searchQuery: string;
@@ -42,6 +45,7 @@ interface ConversationListHeaderProps {
 }
 
 function ConversationListHeader({
+  embedded = false,
   total,
   loading,
   searchQuery,
@@ -57,9 +61,13 @@ function ConversationListHeader({
     <>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <h1 className="m-0 text-headline font-semibold tracking-[-0.045em] text-ink">
-            Messages
-          </h1>
+          {embedded ? (
+            <h2 className="m-0 text-title font-semibold text-ink">Conversations</h2>
+          ) : (
+            <h1 className="m-0 text-headline font-semibold tracking-[-0.045em] text-ink">
+              Messages
+            </h1>
+          )}
           <span
             aria-label={`Total ${total} conversations`}
             className="grid h-6 min-w-6 place-items-center rounded-full bg-surface-muted px-1.5 text-meta font-bold text-muted"
@@ -226,6 +234,7 @@ export function ConversationList({
   onSearchChange,
   onUnreadOnlyChange,
   onRefresh,
+  embedded = false,
 }: ConversationListProps) {
   return (
     <aside
@@ -233,6 +242,7 @@ export function ConversationList({
       aria-label="Conversation list"
     >
       <ConversationListHeader
+        embedded={embedded}
         loading={loading}
         onRefresh={onRefresh}
         onSearchChange={onSearchChange}
@@ -281,7 +291,7 @@ export function ConversationList({
               <li className="border-t border-line first:border-t-0" key={conversation.id}>
                 <button
                   aria-current={selected ? "page" : undefined}
-                  className={`flex w-full min-w-0 items-center gap-[11px] p-[14px_16px] text-left text-inherit transition-colors hover:bg-surface-muted ${selected ? "bg-surface-muted shadow-[inset_3px_0_0_var(--brand)]" : "bg-transparent"}`}
+                  className={`flex w-full min-w-0 items-center gap-[11px] border-0 p-[14px_16px] text-left text-inherit transition-colors hover:bg-surface-muted ${selected ? "bg-surface-muted shadow-[inset_3px_0_0_var(--brand)]" : "bg-transparent"}`}
                   onClick={() => onSelect(conversation.id)}
                   type="button"
                 >
