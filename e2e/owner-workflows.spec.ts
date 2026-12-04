@@ -542,16 +542,16 @@ test("owner confirms a paid booking and declines another after confirmation", as
   });
 
   await page.goto("/owner/bookings");
-  await expect(page.getByRole("listitem")).toHaveCount(2);
-  const confirmCard = page
-    .getByRole("listitem")
+  // The sidebar navigation is also a list, so only count the booking cards in <main>.
+  const bookingCards = page.getByRole("main").getByRole("listitem");
+  await expect(bookingCards).toHaveCount(2);
+  const confirmCard = bookingCards
     .filter({ hasText: confirmStudentName });
   await confirmCard.getByRole("button", { name: "Confirm booking" }).click();
   await expect(page.getByRole("status")).toContainText("Booking confirmed.");
   await expect(confirmCard).toHaveCount(0);
 
-  const declineCard = page
-    .getByRole("listitem")
+  const declineCard = bookingCards
     .filter({ hasText: declineStudentName });
   await declineCard.getByRole("button", { name: "Decline", exact: true }).click();
   const confirmation = page.getByRole("group", {

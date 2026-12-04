@@ -14,7 +14,7 @@ export function SiteFooter() {
   const { footer } = siteCopy;
 
   return (
-    <footer className="border-t border-line bg-white max-[720px]:group-has-[[data-mobile-bottom-bar]]/body:pb-[calc(80px+env(safe-area-inset-bottom))]">
+    <footer className="border-t border-line bg-white max-[720px]:group-has-[[data-mobile-bottom-bar]]/body:pb-[calc(80px+env(safe-area-inset-bottom))] max-[767px]:group-has-[[data-shell-bottom-bar]]/body:pb-[calc(88px+env(safe-area-inset-bottom))]">
       <div className="mx-auto flex w-[min(1920px,calc(100%-var(--page-gutter-mobile)))] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 min-[961px]:w-[min(1920px,calc(100%-var(--page-gutter-total)))]">
         <nav aria-label={footer.navLabel} className="-ml-2 flex flex-wrap">
           <Link className={linkClassName} href="/terms">

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { StudentShell } from "@/components/layout/StudentShell";
-import { OwnerPageHeader } from "@/components/owner/OwnerPageHeader";
+import { OwnerShell } from "@/components/owner/OwnerShell";
+import { PageHeader } from "@/components/owner/ownerUi";
 import { NotificationsPage } from "@/components/notifications/NotificationsPage";
 import { auth } from "@/lib/auth/config";
 
@@ -35,13 +36,23 @@ export default async function NotificationsRoute() {
     );
   }
 
+  if (session.user.role === "OWNER") {
+    return (
+      <OwnerShell user={user}>
+        <main id="main-content" className="w-full">
+          <PageHeader
+            description="Booking updates, reviews and alerts."
+            title="Notifications"
+          />
+          <NotificationsPage embedded role="OWNER" />
+        </main>
+      </OwnerShell>
+    );
+  }
+
   return (
     <>
-      {session.user.role === "OWNER" ? (
-        <OwnerPageHeader user={user} />
-      ) : (
-        <AdminPageHeader user={user} />
-      )}
+      <AdminPageHeader user={user} />
       <NotificationsPage role={session.user.role} />
     </>
   );

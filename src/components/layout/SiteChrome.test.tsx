@@ -55,6 +55,13 @@ describe("SiteFooter", () => {
     expect(markup).not.toMatch(/(?<![:\]-])pb-\[calc\(80px/);
   });
 
+  it("also clears the owner and admin tab bars, which show up to 767px", () => {
+    expect(markup).toContain(
+      "max-[767px]:group-has-[[data-shell-bottom-bar]]/body:pb-[calc(88px+env(safe-area-inset-bottom))]",
+    );
+    expect(markup).not.toMatch(/(?<![:\]-])pb-\[calc\(88px/);
+  });
+
   it("renders the server's year first, so hydration matches a prerendered page", () => {
     const year = renderToStaticMarkup(<CopyrightYear serverYear={2025} />);
 

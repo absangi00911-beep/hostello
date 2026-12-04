@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({ auth: vi.fn() }));
 
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/notifications",
   useRouter: () => ({ refresh: vi.fn() }),
   redirect: (destination: string) => {
     throw new Error(`NEXT_REDIRECT:${destination}`);
@@ -50,6 +51,19 @@ describe("NotificationsRoute", () => {
     // Notifications has no tab of its own, so the Account tab stays lit.
     expect(markup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/notifications"/);
     expect(markup).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/student"/);
+    expect(markup.match(/id="main-content"/g)).toHaveLength(1);
+  });
+
+  it("shows owners the owner workspace with a single main landmark", async () => {
+    mocks.auth.mockResolvedValue({
+      user: { id: "owner-1", name: "Owner User", role: "OWNER" },
+    });
+
+    const markup = renderToStaticMarkup(await NotificationsRoute());
+
+    expect(markup).toContain('aria-label="Workspace navigation"');
+    expect(markup).toContain('aria-label="Owner navigation"');
+    expect(markup).not.toMatch(/aria-current="page"[^>]*href="\/owner\/bookings"/);
     expect(markup.match(/id="main-content"/g)).toHaveLength(1);
   });
 

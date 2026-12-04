@@ -220,6 +220,13 @@ Keep borders 1px wide and use `{colors.line}` by default. Interactive form contr
 - Preserve the page context where the dialog is secondary to the task.
 - Use no marketing copy or third-party branding inside HostelLo account flows.
 
+### Owner workspace
+- One frame, `OwnerShell`, wraps every owner screen and `/notifications` for owners: a 16rem labelled sidebar from 1024px, a 4.5rem icon rail from 768px, and below 768px a top bar plus a fixed bottom tab bar (Dashboard, Bookings, Analytics, Earnings, More).
+- Fixed bottom bars carry `data-shell-bottom-bar` so the site footer reserves space beneath them; owner and admin shells both do this.
+- Screens compose the shared pieces in `src/components/owner/ownerUi.tsx` (`PageHeader`, `Panel`, `StatStrip`, `FilterTabs`, `EmptyState`) instead of local one-off layouts.
+- Figures are never truncated; stat strips reflow (revenue gets its own row on phones) rather than clipping amounts.
+- Charts always ship a table alternative (see Analytics monthly performance).
+
 ### Status and Feedback
 - **Danger:** `{colors.danger}` text on `{colors.warn-soft}` surfaces.
 - **Warning:** `{colors.warn-ink}` text on `{colors.warn-soft}` surfaces.

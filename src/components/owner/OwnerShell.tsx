@@ -46,9 +46,13 @@ const PRIMARY_TABS = [
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-/** Which nav destination a pathname belongs to. Listing screens belong to the dashboard. */
-export function resolveActiveHref(pathname: string | null): string {
+/**
+ * Which nav destination a pathname belongs to. Listing screens belong to the dashboard, and
+ * pages that live outside /owner (such as /notifications) light nothing.
+ */
+export function resolveActiveHref(pathname: string | null): string | null {
   if (!pathname) return "/owner";
+  if (pathname !== "/owner" && !pathname.startsWith("/owner/")) return null;
   const match = OWNER_WORKSPACE_NAVIGATION.filter(
     (item) => item.href !== "/owner",
   ).find(
@@ -164,7 +168,7 @@ function BottomTab({
   );
 }
 
-function MoreMenu({ activeHref }: { activeHref: string }) {
+function MoreMenu({ activeHref }: { activeHref: string | null }) {
   const overflow = OWNER_WORKSPACE_NAVIGATION.filter(
     (item) => !(PRIMARY_TABS as readonly string[]).includes(item.href),
   );
@@ -265,6 +269,9 @@ export function OwnerShell({
   const current = OWNER_WORKSPACE_NAVIGATION.find(
     (item) => item.href === activeHref,
   );
+  const currentLabel =
+    current?.label ??
+    (pathname?.startsWith("/notifications") ? "Notifications" : "Dashboard");
 
   return (
     <div className="flex min-w-0 flex-1 bg-canvas text-ink">
@@ -324,7 +331,7 @@ export function OwnerShell({
               <p className="m-0 hidden min-w-0 truncate text-label text-muted md:block">
                 <span>Host</span>
                 <span aria-hidden="true" className="mx-2 text-line-strong">/</span>
-                <span className="font-semibold text-ink">{current?.label ?? "Dashboard"}</span>
+                <span className="font-semibold text-ink">{currentLabel}</span>
               </p>
             </div>
             <BrowseAccountMenu user={user} />
@@ -338,6 +345,7 @@ export function OwnerShell({
 
       <nav
         aria-label="Owner navigation"
+        data-shell-bottom-bar=""
         className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-5 border-t border-line bg-surface px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 md:hidden"
       >
         {PRIMARY_TABS.map((href) => {
