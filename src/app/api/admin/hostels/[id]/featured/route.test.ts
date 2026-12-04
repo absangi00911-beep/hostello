@@ -19,7 +19,8 @@ vi.mock("@/lib/db", () => ({
   db: { hostel: { findUnique: mocks.findUnique, count: mocks.count, update: mocks.update } },
 }));
 
-import { MAX_FEATURED_LISTINGS, POST } from "./route";
+import { MAX_FEATURED_LISTINGS } from "@/lib/featured-listings";
+import { POST } from "./route";
 
 const call = (body: unknown, id = "h1") =>
   POST(
