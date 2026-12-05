@@ -7,7 +7,7 @@ vi.mock("@/lib/env-validation", () => ({
 
 import { proxy } from "@/proxy";
 
-describe("proxy CSRF policy for email verification", () => {
+describe("proxy CSRF policy", () => {
   beforeEach(() => {
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://hostello.test");
   });
@@ -15,7 +15,7 @@ describe("proxy CSRF policy for email verification", () => {
 
   it("rejects cross-origin token-consumption POSTs", () => {
     const response = proxy(new NextRequest(
-      "https://hostello.test/api/auth/verify-email",
+      "https://hostello.test/api/auth/reset-password",
       {
         method: "POST",
         headers: { origin: "https://attacker.test" },
@@ -26,9 +26,9 @@ describe("proxy CSRF policy for email verification", () => {
     expect(response.headers.get("content-type")).toContain("application/json");
   });
 
-  it("allows read-only token-preview GETs without an Origin header", () => {
+  it("allows read-only GETs without an Origin header", () => {
     const response = proxy(new NextRequest(
-      "https://hostello.test/api/auth/verify-email?token=preview",
+      "https://hostello.test/api/hostels?city=Lahore",
     ));
 
     expect(response.status).toBe(200);

@@ -59,7 +59,6 @@ function renderLoginDialog({
       emailCodeEnabled={emailCodeEnabled}
       googleEnabled={googleEnabled}
       open
-      verified={false}
     />,
   );
 }

@@ -168,16 +168,11 @@ test("login_opens_as_a_shareable_dialog_over_hostel_discovery", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("direct_login_url_keeps_the_listings_context_and_displays_auth_feedback", async ({
-  page,
-}) => {
-  await page.goto("/login?verified=1");
+test("direct_login_url_keeps_the_listings_context", async ({ page }) => {
+  await page.goto("/login");
 
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.locator(".browse-home")).toBeVisible();
-  await expect(
-    page.getByRole("status").getByText("Your email has been verified."),
-  ).toBeVisible();
 });
 
 test("login_shows_an_actionable_error_for_existing_oauth_accounts", async ({

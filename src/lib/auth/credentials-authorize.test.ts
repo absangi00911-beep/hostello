@@ -27,7 +27,7 @@ const user = {
   password: "hashed-password",
   avatar: null,
   role: "STUDENT",
-  emailVerified: null,
+  emailVerified: new Date("2026-01-01T00:00:00Z"),
   tokenVersion: 2,
 };
 
@@ -127,7 +127,7 @@ describe("authorizeCredentials", () => {
         tokenVersion: user.tokenVersion,
       });
 
-    expect(db.user.findUnique).toHaveBeenCalledWith({ where: { email: user.email } });
+    expect(db.user.findUnique).toHaveBeenCalledWith({ where: { email: user.email.toLowerCase() } });
     expect(compare).toHaveBeenCalledWith("password123", user.password);
     expect(logOperationalEvent).toHaveBeenCalledWith(
       "info",
@@ -135,6 +135,23 @@ describe("authorizeCredentials", () => {
       expect.objectContaining({ role: user.role, principal_hash: "opaque-hash", ip_hash: "opaque-hash" }),
       { request_id: "req_test" },
     );
+  });
+
+  it("refuses a password on an address that was never proven", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValue({ ...user, emailVerified: null } as never);
+    vi.mocked(compare).mockResolvedValue(true);
+
+    await expect(authorizeCredentials({ email: user.email, password: "password123" }, request))
+      .resolves.toBeNull();
+  });
+
+  it("looks the account up in lower case, as accounts store it", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValue(user as never);
+    vi.mocked(compare).mockResolvedValue(true);
+
+    await authorizeCredentials({ email: "Student@Example.com", password: "password123" }, request);
+
+    expect(db.user.findUnique).toHaveBeenCalledWith({ where: { email: "student@example.com" } });
   });
 
   it("rejects a suspended account even with the correct password", async () => {

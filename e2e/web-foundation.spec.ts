@@ -542,7 +542,7 @@ test("login_dialog_uses_tailwind_styles_and_fits_desktop_and_mobile", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/login?error=expired-token");
+  await page.goto("/login?error=AccessDenied");
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();

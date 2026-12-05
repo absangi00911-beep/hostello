@@ -100,6 +100,13 @@ export async function POST(req: NextRequest) {
       });
       if (claim.count !== 1) return false;
 
+      // The link went to the account's address, so using it proves the address.
+      // An account may only hold a password once that is recorded.
+      await tx.user.updateMany({
+        where: { id: record.userId, emailVerified: null },
+        data: { emailVerified: usedAt },
+      });
+
       await tx.user.update({
         where: { id: record.userId },
         data: {

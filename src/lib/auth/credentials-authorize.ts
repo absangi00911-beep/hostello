@@ -17,6 +17,7 @@ import {
   LOGIN_WINDOW_MS,
   loginIpLimitKey,
 } from "@/lib/auth/login-limits";
+import { normalizeLoginEmail } from "@/lib/auth/email-otp";
 
 export const credentialLoginSchema = z.object({
   email: z.string().email(),
@@ -156,9 +157,11 @@ export async function authorizeCredentials(
   const logIdentifiers = getLogIdentifiers(clientIp, email);
 
   try {
-    const user = await db.user.findUnique({ where: { email } });
+    // Addresses are stored in lower case by sign-up and email-code sign-in.
+    const user = await db.user.findUnique({ where: { email: normalizeLoginEmail(email) } });
     const valid = await compare(password, user?.password ?? DUMMY_PASSWORD_HASH);
-    if (!user?.password || user.deletionRequestedAt || user.suspendedAt || !valid) {
+    // A password is only honoured once the address behind it has been proven.
+    if (!user?.password || !user.emailVerified || user.deletionRequestedAt || user.suspendedAt || !valid) {
       logOperationalEvent("warn", "auth.login.rejected", {
         reason: "invalid_credentials",
         ...logIdentifiers,

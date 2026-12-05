@@ -15,7 +15,6 @@ const FAIL_CLOSED_FILES = [
   "src/app/api/auth/email-otp/route.ts",
   "src/app/api/auth/email-otp/verify/route.ts",
   "src/app/api/auth/phone/request-otp/route.ts",
-  "src/app/api/auth/resend-verification/route.ts",
   "src/app/api/profile/change-password/route.ts",
   "src/app/api/auth/delete-account/route.ts",
 ];

@@ -10,6 +10,7 @@ import { z } from "zod";
 import { rateLimit, getIp } from "@/lib/rate-limit";
 import { getAppOrigin } from "@/lib/app-url";
 import { readBoundedJson } from "@/lib/bounded-json";
+import { normalizeLoginEmail } from "@/lib/auth/email-otp";
 
 const schema = z.object({ email: z.string().email() });
 
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
     }
 
-    const { email } = parsed.data;
+    const email = normalizeLoginEmail(parsed.data.email);
     const user = await db.user.findUnique({
       where: { email },
       select: { id: true, name: true, email: true },

@@ -1,6 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SignupForm, validateSignupPassword } from "./SignupForm";
+
+vi.mock("next-auth/react", () => ({ signIn: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
+}));
 
 describe("SignupForm", () => {
   it("keeps native required-field validation enabled", () => {

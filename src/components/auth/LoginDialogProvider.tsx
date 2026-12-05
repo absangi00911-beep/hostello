@@ -41,7 +41,6 @@ export function LoginDialogProvider({
           emailCodeEnabled={emailCodeEnabled}
           googleEnabled={googleEnabled}
           onClose={() => setIsOpen(false)}
-          verified={false}
         />
       )}
     </LoginDialogContext.Provider>

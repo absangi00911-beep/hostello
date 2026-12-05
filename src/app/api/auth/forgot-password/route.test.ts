@@ -83,6 +83,18 @@ describe("POST /api/auth/forgot-password", () => {
     expect(mocks.sendEmail).not.toHaveBeenCalled();
   });
 
+  it("looks the address up in lower case, as accounts store it", async () => {
+    await POST(new NextRequest("https://hostello.test/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "Student@Example.com" }),
+    }));
+
+    expect(mocks.userFindUnique).toHaveBeenCalledWith(expect.objectContaining({
+      where: { email: "student@example.com" },
+    }));
+  });
+
   it("uses the configured app origin even when forwarded host headers are spoofed", async () => {
     const response = await POST(makeRequest({
       "x-forwarded-host": "attacker.example",

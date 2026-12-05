@@ -138,6 +138,34 @@ describe("email OTP routes", () => {
     });
   });
 
+  it("prints the code to the terminal in local development without an email key", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.sendEmail.mockResolvedValue({ success: true, dev: true });
+
+    const response = await requestOtp(
+      makeRequest("https://hostello.test/api/auth/email-otp", { email: "student@example.com" }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(mocks.emailOtp.mock.calls[0][0].code));
+    warn.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  it("never prints the code outside local development", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.sendEmail.mockResolvedValue({ success: true, dev: true });
+
+    const response = await requestOtp(
+      makeRequest("https://hostello.test/api/auth/email-otp", { email: "student@example.com" }),
+    );
+
+    expect(response.status).toBe(503);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it("rejects malformed email input before creating a token", async () => {
     const response = await requestOtp(
       makeRequest("https://hostello.test/api/auth/email-otp", {

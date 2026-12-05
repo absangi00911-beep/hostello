@@ -35,10 +35,10 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 | Fact | Value |
 |---|---:|
 | Page files (`src/app/**/page.tsx`) | 49 |
-| API route handler files | 98 |
+| API route handler files | 96 |
 | Prisma models | 35 |
-| Prisma migrations | 41 |
-| Vitest test files | 360 |
+| Prisma migrations | 42 |
+| Vitest test files | 359 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
 <!-- docs-check:end -->
@@ -276,6 +276,7 @@ Money is stored as integer PKR and converted to paisas only at the Safepay bound
 | Webhook delivery is idempotent | Unique body hash on `SafepayWebhookEvent` | |
 | Late-payment outcomes are traceable | Unique source webhook and tracker on immutable `LatePaymentResolution` rows | |
 | One review per student per hostel | Database unique constraint | |
+| A password exists only on a proven email address | PostgreSQL CHECK `users_password_requires_verified_email` | |
 | Payout audit events cannot change | Database triggers reject update, delete and truncate; CHECK constraints on the table | |
 | APPROVED payout has a timestamp and different creator/approver | PostgreSQL CHECK plus transactional conditional update | Admin identity/session assurance remains limited (R-10) |
 | A booking joins at most one payout and cannot be cancelled after a batch claims it | Conditional updates with `payoutId: null` in the write predicate | Application only |
@@ -443,9 +444,8 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 
 | Area | Endpoints | Access |
 |---|---|---|
-| Sign-up and sign-in | `/api/auth/signup`, `/api/auth/[...nextauth]` (Auth.js: credentials, Google, session, sign-out), `/api/auth/email-otp` (request a sign-in code), `/api/auth/email-otp/verify` (verify the code) | Public |
-| Email verification and password reset | `/api/auth/verify-email` (GET renders a confirmation form, POST consumes the token), `/api/auth/forgot-password`, `/api/auth/reset-password` | Public |
-| | `/api/auth/resend-verification` | Signed in |
+| Sign-up and sign-in | `/api/auth/email-otp` (email a six-digit code), `/api/auth/email-otp/verify` (exchange the code for a one-use grant), `/api/auth/signup` (create a password account; needs that grant), `/api/auth/[...nextauth]` (Auth.js: credentials, email code, Google, session, sign-out) | Public |
+| Password reset | `/api/auth/forgot-password`, `/api/auth/reset-password` | Public |
 | Phone verification | `/api/auth/phone/request-otp`, `/api/auth/phone/verify-otp` | Signed in |
 | Account | `/api/auth/delete-account` (not for admins), `/api/profile`, `/api/profile/change-password`, `/api/profile/sign-out-everywhere` (revoke all sessions) | Signed in |
 | | `/api/profile/reviews` (paginated list of the signed-in student's reviews and owner replies) | Student |
@@ -487,7 +487,15 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 
 ## 7. Authentication and authorization
 
-**Sign-in.** Email and password through the Auth.js Credentials provider, plus optional Google OAuth (Prisma adapter; creates a student account with a verified email). Passwords use bcrypt cost 12 and are limited to 72 UTF-8 bytes so bcrypt never silently truncates them.
+**Sign-up.** An account is created only after the person proves they can read the address:
+
+1. The form posts the address to `/api/auth/email-otp`, which emails a six-digit code (stored hashed, 10-minute expiry; 3 requests per address and 10 per IP per 15 minutes).
+2. `/api/auth/email-otp/verify` exchanges the code for a one-use grant that lasts 5 minutes (5 attempts per address and 10 per IP per 15 minutes).
+3. `/api/auth/signup` consumes the grant, creates the account with `emailVerified` set, and the browser signs in.
+
+No account or profile data is stored before step 3, so nobody can set a password, phone number or role on an address they cannot read. Sign-up never changes an existing account: someone who has just proven the address is told the account exists and can log in. Without a Resend key, `next dev` prints codes to its terminal.
+
+**Sign-in.** Email and password, or a six-digit email code, through Auth.js Credentials providers, plus optional Google OAuth (Prisma adapter, no automatic account linking). Password sign-in is refused unless the address is verified. Google sign-in currently fails with `AccessDenied` for any Google account that is not already linked (R-10). Passwords use bcrypt cost 12 and are limited to 72 UTF-8 bytes so bcrypt never silently truncates them.
 
 **Sessions.** JWT in an HTTP-only cookie. The JWT callback checks `tokenVersion` on every session read, against a Redis cache with a 5-minute TTL and a database fallback. A stale or malformed token yields no session. Password change and reset increment `tokenVersion`; any role change must do the same and invalidate the cache entry. No explicit session lifetime is configured, so the Auth.js default (30 days) applies.
 
@@ -497,9 +505,9 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 
 **Verification.**
 
-- Email: a hashed single-use token. The link's GET only renders a confirmation form; a same-origin POST consumes it, so mail scanners cannot.
+- Email: proven by an emailed code before a password account exists; email-code sign-in and password reset prove it too. A database CHECK constraint rejects a password on an unverified address, whichever code path writes it.
 - Phone: six-digit code, 10-minute expiry, five attempts, consumed atomically with the change it authorizes.
-- Email, phone and student verification are recorded on the user but **no endpoint requires them** (D-5).
+- Phone and student verification are recorded on the user but **no endpoint requires them** (D-5).
 
 **Roles and ownership.**
 
@@ -583,7 +591,7 @@ Helper scripts: `scripts/schedule-cron-jobs.ts`, `scripts/check-price-alerts.ts`
 | Channel | Provider | Used for |
 |---|---|---|
 | In-app | `Notification` table, read through `/api/notifications` | Booking requested, confirmed, cancelled, completed, refunded; message received; review received; listing approved or rejected; student verification decided; price and availability alerts |
-| Email | Resend | Verification and welcome, password reset, booking lifecycle, refunds, price alerts, admin moderation, support and report mail. Price-alert and global preferences can be changed through signed unsubscribe links |
+| Email | Resend | Sign-up and sign-in codes (sign-up cannot work without delivery), welcome, password reset, booking lifecycle, refunds, price alerts, admin moderation, support and report mail. Price-alert and global preferences can be changed through signed unsubscribe links |
 | SMS | Twilio | Phone verification codes only. Without credentials the code is logged in development |
 
 **Delivery guarantees.**
@@ -633,7 +641,7 @@ Implemented controls are described in §§3, 6–8, and 12–14; open gaps are t
 
 | Threat | Existing controls | Gaps |
 |---|---|---|
-| **Account takeover** (credential stuffing, stolen token) | IP and account throttles, bcrypt, `tokenVersion` revocation, hashed single-use reset tokens | Lockout can be abused; email-existence leaks; no admin MFA (R-10) |
+| **Account takeover** (credential stuffing, stolen token, registering someone else's email) | IP and account throttles, bcrypt, `tokenVersion` revocation, hashed single-use codes and reset tokens, email proven before a password account exists | Lockout can be abused; password-reset response time can reveal whether an email exists; no admin MFA (R-10) |
 | **Forged or replayed payment event** | HMAC-SHA512 on the raw body, merchant key, exact tracker, amount and currency, body-hash dedupe, QStash-signed worker | Merchant and refund behavior unproven in sandbox (R-04) |
 | **Overbooking** | Optimistic lock and post-update check on `Room.available` | Not date-aware, never restored on completion, no database constraint (R-01) |
 | **Double or fraudulent refund** | Conditional claim that pins the refund amount inputs (B-001), append-only audit events, `UNCERTAIN` state for unknown provider outcomes | Single admin can approve; stuck-refund sweeper missing (R-04, R-10) |
@@ -733,7 +741,7 @@ Each needs a decision from you before the related code is written.
 
 **D-5. Verification gates and trust and safety.**
 
-- Which actions require a verified email, a verified phone, or a verified student?
+- Which actions require a verified phone or a verified student? (Password accounts always have a verified email.)
 - Add an admin user-management API (list, suspend, change role) that bumps `tokenVersion`.
 - Distinct-admin approval for every payout batch is implemented. Admin MFA and second-person review thresholds for refunds remain open.
 - Add a durable audit log for admin booking and listing actions.
@@ -757,9 +765,9 @@ Each needs a decision from you before the related code is written.
 | R-07 | P1 | **Background delivery partly durable.** Payment confirmation emails now enqueue typed user/booking references in the payment transaction, retry through a bounded QStash worker, suppress raw provider errors and expire rows under the minimal-retention policy. The outbox does not cover signup/reset/price-alert emails; price-alert duplicate-send window remains. QStash console delivery and alerting remain unverified | `src/lib/payment-email-outbox.ts`, `email.ts`, `payment/webhook`, `cron/drain-payment-email-outbox` | Verify scheduled delivery in an approved sandbox; separately decide broader email-outbox scope and close price-alert duplicate sends |
 | R-08 | P1 | **Notification race in `createBooking`.** **Status: fixed in code on October 24, 2026.** The pre-payment owner notification, which ran on the global client inside the transaction and referenced an uncommitted booking, was removed. An unpaid booking is invisible to the owner, so the webhook's notification after payment, now written in the payment transaction, is the only one | `booking-service.ts`, `webhook/route.ts` | None |
 | R-09 | P1 | **Client contract and end-to-end coverage.** First-party student, owner, and admin screens now exist in the same Next.js application. The repository has Playwright specs, but browser-runtime flows have not been verified against disposable local services. Do not infer that every emitted/auth/payment link is covered by this UI; perform an end-to-end link and role-flow audit before release. A separate-client CORS/bearer-token contract, OpenAPI, versioning, and a stable error catalogue are not established | app routes, `e2e/`, `proxy.ts`, `next.config.ts` | Run the disposable browser suite and audit emitted links; decide separately before adding an external client |
-| R-10 | P1 | **Account security and admin controls.** Credential login now uses a generic invalid-credentials response, performs a bcrypt cost-12 check for unknown accounts, and keys the account throttle by account-and-IP so one source cannot lock out all other users. Signup still answers 409 for existing emails; per-IP limits may collide with carrier NAT and campus networks _(verify with real traffic)_; no endpoint requires verification; no user suspension; no admin MFA or second approver for refunds (payout batch maker/checker is implemented); 30-day JWTs for all roles; admin booking and listing actions are only logged to stdout | `credentials-authorize.ts`, `login-limits.ts`, `signup/route.ts`, `auth/config.ts` | D-5 |
+| R-10 | P1 | **Account security and admin controls.** Credential login now uses a generic invalid-credentials response, performs a bcrypt cost-12 check for unknown accounts, and keys the account throttle by account-and-IP so one source cannot lock out all other users. Sign-up reports an existing email only to someone who has just proven it; per-IP limits may collide with carrier NAT and campus networks _(verify with real traffic)_; no endpoint requires phone or student verification; Google sign-in rejects every not-yet-linked Google account with `AccessDenied`, and loosening only the `signIn` callback would be unsafe, because Auth.js links an unknown Google account to whoever the session cookie names without the `tokenVersion` check, so a revoked cookie could attach one; no user suspension; no admin MFA or second approver for refunds (payout batch maker/checker is implemented); 30-day JWTs for all roles; admin booking and listing actions are only logged to stdout | `credentials-authorize.ts`, `login-limits.ts`, `signup/route.ts`, `auth/config.ts` | D-5 |
 | R-11 | P1 | **Uploads.** **Status: partly fixed in code on November 9, 2026** — public listing images are signature-checked, decoded with a 20-million-pixel ceiling, auto-oriented, and re-encoded as JPEG/PNG/WebP with source metadata removed before R2 storage; the input and sanitized output are capped at 4 MB. Owner/Admin authorization applies with or without `hostelId`; the per-user limit is 20 uploads per 10 minutes. Legacy student documents may still sit in the public bucket, and their retention policy is unresolved | `upload/route.ts`, `public-listing-image.ts`, `packages/shared/src/constants/config.ts` | Resolve legacy-document handling and retention policy; consider optional image resizing |
-| R-12 | P1 | **Database integrity and capacity.** No CHECK constraints outside the payout audit table; free-string status columns; plaintext owner bank details on `User`; `Hostel.rooms` and `capacity` denormalized; duplicate indexes (`users.email`, `hostels.slug`); phone codes stored in plaintext; pool `max` unset (default 10 per instance) and one `DATABASE_URL` for runtime and migrations | `schema.prisma`, `db.ts`, `prisma.config.ts` | CHECKs and enums; pooled runtime URL with a pool cap, direct migration URL |
+| R-12 | P1 | **Database integrity and capacity.** No CHECK constraints on booking dates or amounts, or on `Room.available`; free-string status columns; plaintext owner bank details on `User`; `Hostel.rooms` and `capacity` denormalized; duplicate indexes (`users.email`, `hostels.slug`); phone codes stored in plaintext; pool `max` unset (default 10 per instance) and one `DATABASE_URL` for runtime and migrations | `schema.prisma`, `db.ts`, `prisma.config.ts` | CHECKs and enums; pooled runtime URL with a pool cap, direct migration URL |
 | R-13 | P1 | **Search.** **Status: `filter_by` injection fixed in code on November 7, 2026** (city, gender and amenity values are backtick-quoted with backticks stripped). Open: zero-hit queries run `ILIKE` scans without trigram indexes; no university or distance search; availability endpoint uncached | `typesense.ts`, `hostel-search.ts` | Trigram index; geo and campus filters; cache availability |
 | R-14 | P1 | **Configuration safety.** **Status: fixed in code (E2E bypass October 21; remaining configuration and timeout controls October 24 and November 5, 2026).** Production requires explicit Safepay environment configuration and rejects placeholder or malformed Resend keys; missing payout-encryption or Twilio settings warn at startup; `sendEmail` reports failure in production instead of success when it cannot send; Safepay checkout, Twilio, and Resend calls time out. Provider sandbox validation remains open under R-04 | `env-validation.ts`, `email.ts`, `safepay.ts`, `sms.ts` | Complete sandbox validation |
 | R-15 | P1 | **PostgreSQL CI coverage is narrow and its new gates need a passing run.** The checked-in guarded suite covers availability-alert and seat-hold concurrency only; booking/payment concurrency and migration-constraint coverage are not present in the current guarded suite. CI and the independent production quality gate now provision ephemeral PostgreSQL services to run the existing suite | §14.4 | Add tests for uncovered production paths and confirm the CI gates pass |

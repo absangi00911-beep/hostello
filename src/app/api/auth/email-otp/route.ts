@@ -70,7 +70,11 @@ export async function POST(req: NextRequest) {
       to: email,
       ...loginOtpEmail({ code }),
     });
-    if (!delivery.success || delivery.dev) {
+    if (delivery.dev && process.env.NODE_ENV === "development") {
+      // `next dev` without a Resend key has no inbox, so the code goes to the
+      // terminal. Without this, sign-up cannot be tried locally.
+      console.warn(`[email-otp] No email key configured. Code for ${email}: ${code}`);
+    } else if (!delivery.success || delivery.dev) {
       await db.verificationToken.deleteMany({
         where: { identifier, token: codeToken },
       });

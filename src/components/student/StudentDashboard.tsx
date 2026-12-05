@@ -422,7 +422,7 @@ function buildTrustSteps(profile: StudentProfile): ProgressStep[] {
     { label: "Create your account", state: "done" },
     {
       label: "Confirm your email",
-      hint: profile.emailVerified ? profile.email ?? undefined : "Check your inbox for the link",
+      hint: profile.emailVerified ? profile.email ?? undefined : "Log in with an email code to confirm it",
       state: profile.emailVerified ? "done" : "todo",
     },
     {

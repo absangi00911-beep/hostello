@@ -7,10 +7,12 @@ vi.mock("@/components/auth/BrowseAccountMenu", () => ({
   BrowseAccountMenu: () => <div data-testid="account-menu" />,
 }));
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
+vi.mock("next-auth/react", () => ({ signIn: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (destination: string) => {
     throw new Error(`NEXT_REDIRECT:${destination}`);
   },
+  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
 }));
 
 import SignupPage from "./page";

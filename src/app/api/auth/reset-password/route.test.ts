@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => {
   const tx = {
     passwordResetToken: { updateMany: vi.fn() },
-    user: { update: vi.fn() },
+    user: { update: vi.fn(), updateMany: vi.fn() },
   };
   return {
     tx,
@@ -57,6 +57,7 @@ describe("POST /api/auth/reset-password", () => {
     mocks.tokenFindFirst.mockResolvedValue(RECORD);
     mocks.tx.passwordResetToken.updateMany.mockResolvedValue({ count: 1 });
     mocks.tx.user.update.mockResolvedValue({});
+    mocks.tx.user.updateMany.mockResolvedValue({ count: 1 });
     mocks.transaction.mockImplementation(async (operation) => operation(mocks.tx));
     mocks.invalidateLocalSessionCache.mockResolvedValue(undefined);
   });
@@ -76,6 +77,17 @@ describe("POST /api/auth/reset-password", () => {
       data: { password: "password-hash", tokenVersion: { increment: 1 } },
     }));
     expect(mocks.invalidateLocalSessionCache).toHaveBeenCalledWith(RECORD.userId);
+  });
+
+  it("records the address as proven before setting the password", async () => {
+    await POST(makeRequest());
+
+    expect(mocks.tx.user.updateMany).toHaveBeenCalledWith({
+      where: { id: RECORD.userId, emailVerified: null },
+      data: { emailVerified: expect.any(Date) },
+    });
+    expect(mocks.tx.user.updateMany.mock.invocationCallOrder[0])
+      .toBeLessThan(mocks.tx.user.update.mock.invocationCallOrder[0]);
   });
 
   it("rejects a token another request has already claimed", async () => {

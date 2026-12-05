@@ -2,6 +2,19 @@
 
 Revision history of the HostelLo system design document and repository audits. Entries 1.4 to 3.127 were moved verbatim from `SYSTEM.md` §19 on October 20, 2026; rows 3.127, 3.115 and 3.114 were out of order in the original and are preserved as found. From version 4.0 on, add new entries at the top.
 
+## Unreleased (December 5, 2026)
+
+Account takeover fix: an account can no longer be registered on an email address the person cannot read.
+
+- **Sign-up:** the form emails a six-digit code, creates the account only after the code is entered, then signs the person in. `/api/auth/signup` requires the one-use grant from `/api/auth/email-otp/verify` and reports an existing account only to someone holding it. Signing up with an address that already has an account changes nothing.
+- **Removed:** the verification-link flow (`/api/auth/verify-email`, `/api/auth/resend-verification`, their email templates) and the account-exists email.
+- **Sign-in and recovery:** password sign-in requires a verified address and looks it up in lower case; a password reset marks the address verified; a password change that was already running cannot overwrite a newer password.
+- **Database:** migration `20261205130000_password_requires_verified_email` removes the password, linked logins, sessions, phone number and payout details from password accounts that never verified their email, lowercases stored addresses where that causes no collision, and adds a CHECK constraint so a password cannot be stored on an unverified address. The constraint is declared before the clean-up and validated after it, so a sign-up through the previous version cannot make the migration fail. It has not been applied to any shared or production database.
+- **Operations:** sign-up now depends on working email delivery. `next dev` without a Resend key prints codes to its terminal.
+- **Known, not fixed here:** Google sign-in rejects every Google account that is not already linked (`SYSTEM.md`, R-10).
+- **Local verification:** typecheck, lint, docs check, 27 script tests and the full Vitest suite (362 files and 2,517 tests; 2 files and 10 tests skipped) pass. Every migration applies to an empty PostgreSQL database with `psql`; the new one also upgrades a populated database, and the guarded PostgreSQL test and the seed script pass afterwards. A production build compiles with the Google font stubbed. Sign-up attack scenarios and the phone-width sign-up screens were run against a local app with a stand-in mail server.
+- **Not verified:** real email delivery, `prisma migrate deploy`, remote CI, staging and production.
+
 ## Unreleased (December 1, 2026)
 
 Remaining Phase 0 UI punch-list fixes.

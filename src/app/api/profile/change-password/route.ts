@@ -111,13 +111,21 @@ export async function POST(req: NextRequest) {
 
     // Update password and increment tokenVersion to revoke all sessions.
     // See comment block at top of file for mechanism and why this is needed.
-    await db.user.update({
-      where: { id: user.id },
+    // Conditional on the hash checked above: if a password reset replaced it
+    // while this request was running, this request must not overwrite it.
+    const changed = await db.user.updateMany({
+      where: { id: user.id, password: user.password },
       data: {
         password: hashedPassword,
         tokenVersion: { increment: 1 },
       },
     });
+    if (changed.count !== 1) {
+      return NextResponse.json(
+        { error: "Your password changed while this request was running. Sign in again." },
+        { status: 409 },
+      );
+    }
 
     // Clear in-process token-version cache for immediate effect on this instance.
     // Other instances will detect revocation on their next session check.

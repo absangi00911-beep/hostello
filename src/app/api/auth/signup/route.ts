@@ -3,32 +3,37 @@ import { runAfterResponse } from "@/lib/background";
 // Path: src/app/api/auth/signup/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { hash } from "bcryptjs";
+import { z } from "zod";
 import { BCRYPT_COST } from "@/lib/password-hash";
 import { db } from "@/lib/db";
 import { signupSchema } from "@/lib/validations";
 import { sendEmail } from "@/lib/email";
 import { welcomeEmail } from "@/lib/email-templates/welcome";
-import { verificationEmail } from "@/lib/email-templates/verification";
 import { rateLimit, getIp } from "@/lib/rate-limit";
-import { createHmac, randomBytes } from "crypto";
-import { accountExistsEmail } from "@/lib/email-templates/account-exists";
 import { hashOneTimeToken } from "@/lib/one-time-token";
-import { getAppOrigin } from "@/lib/app-url";
+import { emailLoginGrantIdentifier, normalizeLoginEmail } from "@/lib/auth/email-otp";
 import { readBoundedJson } from "@/lib/bounded-json";
 
-// One response for every valid signup so the endpoint cannot be used to find
-// out which addresses are registered. Do not add fields that differ by case.
-const SIGNUP_OK_MESSAGE = "Account created successfully.";
+// The grant from /api/auth/email-otp/verify: the requester entered a code that
+// was sent to the address.
+const proofSchema = z.object({ grant: z.string().regex(/^[a-f0-9]{64}$/i) });
 
-function accountExistsThrottleKey(email: string): string {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) throw new Error("Authentication service unavailable.");
-  const digest = createHmac("sha256", secret)
-    .update(`signup-exists\0${email.trim().toLowerCase()}`)
-    .digest("hex");
-  return `signup-exists:${digest}`;
-}
+const PROOF_REQUIRED = {
+  error: "Your email code has expired. Request a new one.",
+  code: "email_proof_required",
+};
+const ACCOUNT_EXISTS = {
+  error: "An account with this email already exists. Log in instead.",
+  code: "account_exists",
+};
 
+/**
+ * POST /api/auth/signup
+ *
+ * Creates a password account, and only for someone who has proven the address.
+ * Nothing is stored for an address before that, so nobody can register an email
+ * that is not theirs and wait for its owner to arrive.
+ */
 export async function POST(req: NextRequest) {
   // 5 signups per IP per hour
   const rl = await rateLimit(`signup:${getIp(req)}`, { limit: 5, windowMs: 60 * 60 * 1000, failClosed: true });
@@ -51,81 +56,57 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, password, phone, role } = parsed.data;
-
-    const existing = await db.user.findUnique({ where: { email } });
-    if (existing) {
-      // Do the same expensive hash as a real signup so response time does not
-      // reveal that the address is registered.
-      await hash(password, BCRYPT_COST);
-
-      // Tell the real owner instead of the requester. Limited to one notice
-      // per address per hour so signup cannot be used to spam someone's inbox.
-      const origin = getAppOrigin();
-      const notice = accountExistsEmail({
-        name: existing.name,
-        loginUrl: `${origin}/login`,
-        resetUrl: `${origin}/forgot-password`,
-      });
-      void runAfterResponse("email.account_exists", async () => {
-        const limit = await rateLimit(accountExistsThrottleKey(existing.email), {
-          limit: 1,
-          windowMs: 60 * 60 * 1000,
-          failClosed: true,
-        });
-        if (limit.ok) await sendEmail({ to: existing.email, ...notice });
-      });
-
-      return NextResponse.json({ message: SIGNUP_OK_MESSAGE }, { status: 201 });
+    const proof = proofSchema.safeParse(body.data);
+    if (!proof.success) {
+      return NextResponse.json(PROOF_REQUIRED, { status: 400 });
     }
 
+    const { name, password, phone, role } = parsed.data;
+    const email = normalizeLoginEmail(parsed.data.email);
     const hashed = await hash(password, BCRYPT_COST);
+    const now = new Date();
 
-    const user = await db.user.create({
-      data: {
-        name,
-        email,
-        password: hashed,
-        phone: phone || null,
-        role,
-        // emailVerified is intentionally null until the user clicks the link
-      },
-      select: { id: true, name: true, email: true, role: true },
+    const outcome = await db.$transaction(async (tx) => {
+      // Claiming the grant first makes it single-use.
+      const claimed = await tx.verificationToken.deleteMany({
+        where: {
+          identifier: emailLoginGrantIdentifier(email),
+          token: hashOneTimeToken(proof.data.grant),
+          expires: { gt: now },
+        },
+      });
+      if (claimed.count !== 1) return { status: "proof-required" } as const;
+
+      // Only someone who receives mail at this address gets this far, so saying
+      // that an account exists tells a stranger nothing.
+      const existing = await tx.user.findUnique({ where: { email }, select: { id: true } });
+      if (existing) return { status: "exists" } as const;
+
+      const user = await tx.user.create({
+        data: { name, email, password: hashed, phone: phone || null, role, emailVerified: now },
+        select: { name: true, email: true, role: true },
+      });
+      return { status: "created", user } as const;
     });
 
-    const origin = getAppOrigin();
-
-    // Store the verification token before responding, so a signup that returns
-    // 201 always has a valid token. A failure here never breaks signup; the user
-    // can request a new link with /api/auth/resend-verification.
-    let verifyUrl: string | null = null;
-    try {
-      // Delete any lingering tokens for this address
-      await db.verificationToken.deleteMany({ where: { identifier: email } });
-
-      const token = randomBytes(32).toString("hex");
-      const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 h
-
-      await db.verificationToken.create({
-        data: { token: hashOneTimeToken(token), identifier: email, expires },
-      });
-      verifyUrl = `${origin}/api/auth/verify-email?token=${token}`;
-    } catch (err) {
-      console.error("[signup] Failed to store verification token:", getSafeErrorSummary(err));
+    if (outcome.status === "proof-required") {
+      return NextResponse.json(PROOF_REQUIRED, { status: 400 });
+    }
+    if (outcome.status === "exists") {
+      return NextResponse.json(ACCOUNT_EXISTS, { status: 409 });
     }
 
-    // The emails are sent after the response so they are not cut off.
-    if (verifyUrl) {
-      const link = verifyUrl;
-      void runAfterResponse("email.verification", () =>
-        sendEmail({ to: user.email, ...verificationEmail({ name: user.name, verifyUrl: link }) }),
-      );
-    }
-    const welcomeTemplate = welcomeEmail({ name: user.name, role: user.role as "STUDENT" | "OWNER" });
-    void runAfterResponse("email.welcome", () => sendEmail({ to: user.email, ...welcomeTemplate }));
+    const { user } = outcome;
+    const welcome = welcomeEmail({ name: user.name, role: user.role as "STUDENT" | "OWNER" });
+    // Sent after the response so it is not cut off.
+    void runAfterResponse("email.welcome", () => sendEmail({ to: user.email, ...welcome }));
 
-    return NextResponse.json({ message: SIGNUP_OK_MESSAGE }, { status: 201 });
+    return NextResponse.json({ message: "Account created successfully." }, { status: 201 });
   } catch (err) {
+    // Two proven requests for one address raced and the other one created it.
+    if ((err as { code?: unknown } | null)?.code === "P2002") {
+      return NextResponse.json(ACCOUNT_EXISTS, { status: 409 });
+    }
     console.error("[POST /api/auth/signup]", getSafeErrorSummary(err));
     return NextResponse.json(
       { error: "Something went wrong. Please try again." },

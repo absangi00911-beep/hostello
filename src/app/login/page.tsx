@@ -13,10 +13,9 @@ export default async function LoginPage({
   searchParams: Promise<{
     callbackUrl?: string | string[];
     error?: string;
-    verified?: string;
   }>;
 }) {
-  const { callbackUrl, error, verified } = await searchParams;
+  const { callbackUrl, error } = await searchParams;
   const session = await auth();
   const accountUser = session?.user
     ? {
@@ -35,7 +34,6 @@ export default async function LoginPage({
         emailCodeEnabled={signInMethods.emailCode}
         error={error}
         googleEnabled={signInMethods.google}
-        verified={verified === "1"}
       />
     </>
   );

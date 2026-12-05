@@ -39,15 +39,6 @@ function getAuthErrorMessage(error?: string): string | null {
   if (error === "OAuthAccountNotLinked") {
     return "This email is already linked to an account. Enter it to receive a login code.";
   }
-  if (error === "expired-token") {
-    return "That verification link has expired. Request a new one to continue.";
-  }
-  if (error === "invalid-token") {
-    return "That verification link is invalid. Request a new one to continue.";
-  }
-  if (error === "server-error") {
-    return "We couldn't verify your email just now. Please try again.";
-  }
   return "We couldn't log you in. Check your details and try again.";
 }
 
@@ -58,7 +49,6 @@ export default function LoginDialog({
   googleEnabled,
   onClose,
   open = true,
-  verified,
 }: {
   callbackUrl: string;
   error?: string;
@@ -66,7 +56,6 @@ export default function LoginDialog({
   googleEnabled: boolean;
   onClose?: () => void;
   open?: boolean;
-  verified: boolean;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -397,11 +386,6 @@ export default function LoginDialog({
                 : "Choose the name people will see on your HostelLo profile."}
           </Dialog.Description>
 
-          {verified && (
-            <AuthNotice tone="success">
-              Your email has been verified. Log in to continue.
-            </AuthNotice>
-          )}
           {errorMessage && (
             <AuthNotice id="login-dialog-error" tone="error">
               {errorMessage}

@@ -160,3 +160,14 @@ The admin-roles migration creates the `AdminRole` enum and adds the nullable
 has not been applied locally, to shared databases, or to production. An `ADMIN`
 created afterwards without a tier has no admin permissions until a Super admin
 assigns one; the seed script and the admin end-to-end fixtures set `SUPER_ADMIN`.
+
+The password-requires-verified-email migration changes data: accounts that hold
+a password but never verified their email lose the password, linked logins,
+sessions, phone number and payout details, and mixed-case email addresses are
+lowercased where that cannot collide. It also adds a CHECK constraint on
+`users`. It is authored only and has not been applied to shared databases or to
+production; verify each target separately before release.
+Merging to `main` applies it to production through the deploy workflow. It is
+not compatible with the previous code: the old sign-up is refused by the new
+constraint from the migration step until the new version is live, and stays
+refused if that deploy fails. This release assumes there are no real users yet.
