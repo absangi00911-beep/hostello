@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fieldClassName,
@@ -131,7 +132,7 @@ function SuspensionControl({ user, onChange }: { user: AdminUser; onChange: Susp
   );
 }
 
-function AccountActions({
+export function AccountActions({
   user,
   onRevoke,
   onSuspension,
@@ -223,7 +224,7 @@ function RevokeControl({ user, onRevoke }: { user: AdminUser; onRevoke: RevokeAc
   );
 }
 
-function Flags({ user }: { user: AdminUser }) {
+export function Flags({ user }: { user: AdminUser }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <StatusBadge tone="neutral">{ROLE_LABEL[user.role]}</StatusBadge>
@@ -254,7 +255,11 @@ function UserCard({
   return (
     <li className="grid gap-3 rounded-xl border border-line bg-surface p-4">
       <div className="min-w-0">
-        <p className="m-0 text-body font-semibold text-ink">{user.name}</p>
+        <p className="m-0 text-body font-semibold text-ink">
+          <Link className="text-ink no-underline hover:underline" href={`/admin/users/${encodeURIComponent(user.id)}`}>
+            {user.name}
+          </Link>
+        </p>
         <p className="m-0 break-all text-label text-muted">{user.email}</p>
       </div>
       <Flags user={user} />
@@ -294,7 +299,12 @@ function UsersTable({
           {users.map((user) => (
             <tr key={user.id} className="align-top hover:bg-surface-muted/60">
               <th className="px-4 py-3 text-left font-normal" scope="row">
-                <span className="block font-semibold text-ink">{user.name}</span>
+                <Link
+                  className="block font-semibold text-ink no-underline hover:underline"
+                  href={`/admin/users/${encodeURIComponent(user.id)}`}
+                >
+                  {user.name}
+                </Link>
                 <span className="block break-all text-muted">{user.email}</span>
               </th>
               <td className="px-4 py-3"><Flags user={user} /></td>

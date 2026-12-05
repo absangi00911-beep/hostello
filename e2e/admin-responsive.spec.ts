@@ -20,7 +20,8 @@ const adminId = `c${suffix}`;
 const adminEmail = `e2e-admin-responsive-${suffix}@example.test`;
 const hasPrerequisites = Boolean(process.env.AUTH_SECRET && process.env.DATABASE_URL);
 
-const ROUTES = [
+// Titles must be stable across workers, so the user-detail route is a label plus a path built at run time.
+const ROUTES: { label: string; path: () => string }[] = [
   "/admin",
   "/admin/users",
   "/admin/listings",
@@ -33,7 +34,9 @@ const ROUTES = [
   "/admin/payment-events",
   "/admin/search-sync",
   "/admin/audit-log",
-] as const;
+]
+  .map((route) => ({ label: route, path: () => route }))
+  .concat({ label: "/admin/users/[id]", path: () => `/admin/users/${adminId}` });
 
 // Tailwind's md breakpoint: below it the layout is the phone layout.
 const MD = 768;
@@ -101,8 +104,8 @@ test.beforeEach(async ({ context, baseURL }) => {
 });
 
 for (const route of ROUTES) {
-  test(`${route} fits the viewport and shows the right navigation`, async ({ page }) => {
-    await page.goto(route);
+  test(`${route.label} fits the viewport and shows the right navigation`, async ({ page }) => {
+    await page.goto(route.path());
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // Let the page's own requests settle so loading, error and loaded states are all measured.
     await page.waitForLoadState("networkidle").catch(() => undefined);
