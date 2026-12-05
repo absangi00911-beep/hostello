@@ -352,6 +352,77 @@ function PhoneSection({
   );
 }
 
+/* ------------------------------------------------------------ all devices */
+
+function DevicesSection() {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSignOutEverywhere() {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await postJson("/api/profile/sign-out-everywhere", {});
+      if (!result.ok) {
+        setError(readApiError(result.payload) ?? "Could not sign you out everywhere.");
+        setBusy(false);
+        return;
+      }
+      await signOut({ redirectTo: "/login" });
+    } catch (cause) {
+      setError(describeRequestError(cause, "Could not sign you out everywhere. Please try again."));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="m-0 text-body font-semibold text-ink">Signed-in devices</h3>
+          <p className="m-0 mt-0.5 text-label text-muted">
+            Lost a phone or used a shared computer? Sign out everywhere, including here.
+          </p>
+        </div>
+        {confirming ? null : (
+          <button className={secondaryButton} onClick={() => setConfirming(true)} type="button">
+            Sign out everywhere
+          </button>
+        )}
+      </div>
+      {confirming ? (
+        <div className="mt-4 grid max-w-md gap-3">
+          {error ? <Notice tone="danger">{error}</Notice> : null}
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={`${buttonClassName("primary")} min-h-11 px-5`}
+              disabled={busy}
+              onClick={() => void handleSignOutEverywhere()}
+              type="button"
+            >
+              <LoadingLabel loading={busy} loadingText="Signing out…">
+                Yes, sign out everywhere
+              </LoadingLabel>
+            </button>
+            <button
+              className={secondaryButton}
+              disabled={busy}
+              onClick={() => {
+                setConfirming(false);
+                setError(null);
+              }}
+              type="button"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------ delete account */
 
 function DeleteSection({ hasPassword }: { hasPassword: boolean }) {
@@ -474,6 +545,8 @@ export function SecurityCard({
           phone={profile.phone}
           verified={profile.phoneVerified}
         />
+        <hr className="m-0 border-0 border-t border-line" />
+        <DevicesSection />
         <hr className="m-0 border-0 border-t border-line" />
         <DeleteSection hasPassword={profile.hasPassword} />
       </div>

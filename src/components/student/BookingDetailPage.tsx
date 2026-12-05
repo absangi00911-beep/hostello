@@ -448,6 +448,20 @@ export function BookingDetailPage({
           {booking.hostel.address ? (
             <p className="m-0 text-label text-muted">{booking.hostel.address}</p>
           ) : null}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              className={`${secondaryButtonClassName} min-h-11`}
+              href={`/hostels/${booking.hostel.slug}#hostel-host-title`}
+            >
+              Message host
+            </Link>
+            <Link
+              className={`${secondaryButtonClassName} min-h-11`}
+              href={`/hostels/${booking.hostel.slug}`}
+            >
+              Hostel page
+            </Link>
+          </div>
         </div>
       </section>
 

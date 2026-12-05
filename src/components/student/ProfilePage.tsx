@@ -7,7 +7,7 @@ import { CircleCheck, ShieldAlert, ShieldCheck } from "@/components/icons/Hostel
 import { LoadErrorPanel } from "@/components/ui/LoadErrorPanel";
 import { LoadingLabel } from "@/components/ui/LoadingLabel";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { buttonClassName } from "@/components/ui/buttonStyles";
 import { describeRequestError } from "@/lib/request-errors";
 import {
@@ -26,44 +26,15 @@ import {
   parseProfile,
   readApiError,
   type StudentProfile,
-  type VerificationStatus,
 } from "./student-data";
 import { SecurityCard } from "./SecurityCard";
+import { verificationCopy } from "./verification-copy";
 
 export { parseProfile };
 
 const NAME_MAX = 100;
 const BIO_MAX = 500;
 
-const verificationCopy: Record<
-  VerificationStatus,
-  { label: string; tone: StatusTone; body: string; action: string | null }
-> = {
-  NONE: {
-    label: "Not verified",
-    tone: "neutral",
-    body: "Upload your student ID to earn the verified badge. Hosts see it on your booking requests.",
-    action: "Verify student status",
-  },
-  PENDING: {
-    label: "In review",
-    tone: "warning",
-    body: "We are checking your document. You will get a notification when it is done.",
-    action: "View submission",
-  },
-  APPROVED: {
-    label: "Verified student",
-    tone: "info",
-    body: "Your badge is shown to hosts on every booking request.",
-    action: null,
-  },
-  REJECTED: {
-    label: "Needs another look",
-    tone: "danger",
-    body: "The last document could not be accepted. Send a clearer photo to try again.",
-    action: "Send a new document",
-  },
-};
 
 /* ------------------------------------------------------------ edit profile */
 

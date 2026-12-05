@@ -29,6 +29,7 @@ describe("SecurityCard", () => {
     expect(markup).toContain(">Security<");
     expect(markup).toContain(">Change password<");
     expect(markup).toContain(">Add number<");
+    expect(markup).toContain(">Sign out everywhere<");
     expect(markup).toContain(">Delete account…<");
     // Forms stay closed until asked for.
     expect(markup).not.toContain('type="password"');

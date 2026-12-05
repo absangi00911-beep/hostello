@@ -35,10 +35,10 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 | Fact | Value |
 |---|---:|
 | Page files (`src/app/**/page.tsx`) | 48 |
-| API route handler files | 95 |
+| API route handler files | 96 |
 | Prisma models | 35 |
 | Prisma migrations | 40 |
-| Vitest test files | 349 |
+| Vitest test files | 350 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
 <!-- docs-check:end -->
@@ -447,7 +447,7 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 | Email verification and password reset | `/api/auth/verify-email` (GET renders a confirmation form, POST consumes the token), `/api/auth/forgot-password`, `/api/auth/reset-password` | Public |
 | | `/api/auth/resend-verification` | Signed in |
 | Phone verification | `/api/auth/phone/request-otp`, `/api/auth/phone/verify-otp` | Signed in |
-| Account | `/api/auth/delete-account` (not for admins), `/api/profile`, `/api/profile/change-password` | Signed in |
+| Account | `/api/auth/delete-account` (not for admins), `/api/profile`, `/api/profile/change-password`, `/api/profile/sign-out-everywhere` (revoke all sessions) | Signed in |
 | | `/api/profile/reviews` (paginated list of the signed-in student's reviews and owner replies) | Student |
 | Student verification | `/api/user/verify-student`, `/api/user/verify-student/upload` | Student |
 | Hostels | `/api/hostels` (GET search is public; POST creates a listing as Owner), `/api/hostels/nearby` (POST nearby search; 25 km radius), `/api/hostels/mine` | Public / Owner |

@@ -16,21 +16,21 @@ export function AvailabilityAlertStayFields({ values, update }: Props) {
       <legend className="mb-1 text-label font-semibold text-ink">
         Stay details
       </legend>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-label font-medium">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="grid min-w-0 gap-1 text-label font-medium">
           Check-in
           <input
-            className="min-h-11 rounded-lg border border-line px-3 font-normal"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-line px-3 font-normal"
             onChange={(event) => update("checkIn", event.target.value)}
             required
             type="date"
             value={values.checkIn}
           />
         </label>
-        <label className="grid gap-1 text-label font-medium">
+        <label className="grid min-w-0 gap-1 text-label font-medium">
           Check-out
           <input
-            className="min-h-11 rounded-lg border border-line px-3 font-normal"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-line px-3 font-normal"
             onChange={(event) => update("checkOut", event.target.value)}
             required
             type="date"
@@ -41,7 +41,7 @@ export function AvailabilityAlertStayFields({ values, update }: Props) {
       <label className="grid gap-1 text-label font-medium sm:max-w-xs">
         Guests (1–4)
         <select
-          className="min-h-11 rounded-lg border border-line bg-white px-3 font-normal"
+          className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 font-normal"
           onChange={(event) => update("guests", event.target.value)}
           value={values.guests}
         >

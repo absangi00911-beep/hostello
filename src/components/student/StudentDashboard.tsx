@@ -249,6 +249,12 @@ function NextStay({
             >
               Hostel page
             </Link>
+            <Link
+              className={buttonClassName("secondary")}
+              href={`/hostels/${booking.hostel.slug}#hostel-host-title`}
+            >
+              Message host
+            </Link>
           </div>
         </div>
       </div>
@@ -534,7 +540,7 @@ function MoreLinks({ className }: { className?: string }) {
 export function StudentDashboard(): ReactNode {
   const profile = useApiResource("/api/profile", parseProfile, "Could not load your profile.");
   const bookings = useApiResource(
-    "/api/bookings?page=1&limit=20",
+    "/api/bookings?page=1&limit=50",
     parseBookingsPage,
     "Could not load your trips.",
   );
