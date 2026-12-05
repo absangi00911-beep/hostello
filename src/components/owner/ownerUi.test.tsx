@@ -57,6 +57,18 @@ describe("StatStrip", () => {
     expect(markup).toContain(">10<");
   });
 
+  it("keeps the strip valid: only dt/dd inside each group, hints included", () => {
+    const markup = renderToStaticMarkup(
+      <StatStrip label="Summary">
+        <Stat hint="64.1% of requests" label="Confirmed" value="41" />
+      </StatStrip>,
+    );
+
+    expect(markup).not.toContain("<p");
+    expect(markup.match(/<dd/g)).toHaveLength(2);
+    expect(markup).toContain("64.1% of requests");
+  });
+
   it("never truncates a figure, so long amounts stay readable on phones", () => {
     const markup = renderToStaticMarkup(<Stat emphasis label="Revenue" value="PKR 1,840,000" />);
 

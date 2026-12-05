@@ -174,7 +174,9 @@ function MoreMenu({ activeHref }: { activeHref: string | null }) {
   );
   const overflowActive = overflow.some((item) => item.href === activeHref);
   return (
-    <DropdownMenu.Root>
+    // Non-modal: a modal menu marks the rest of the page aria-hidden, which strands the focusable
+    // skip links (axe: aria-hidden-focus). This menu is a short list of links, so it doesn't need to trap.
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         className={`flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-0 bg-transparent text-meta font-semibold ${focusRing} ${
           overflowActive ? "text-brand-dark" : "text-muted"

@@ -110,7 +110,7 @@ export function Stat({
       >
         {value}
       </dd>
-      {hint ? <p className="mb-0 mt-1 text-meta text-muted">{hint}</p> : null}
+      {hint ? <dd className="m-0 mt-1 text-meta text-muted">{hint}</dd> : null}
     </div>
   );
 }

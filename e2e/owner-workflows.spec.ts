@@ -302,7 +302,7 @@ async function fillNewListing(page: Page) {
   await page.getByLabel("Area (optional)").fill("Johar Town");
   await page.getByLabel("Full address").fill("E2E Test Road, Lahore");
   await page.getByLabel("Room name").fill("Two-bed room");
-  await page.getByLabel("Price per month (Rs.)").fill("15000");
+  await page.getByLabel("Price per month (PKR)").fill("15000");
   await page.getByLabel("Beds in this room type").fill("2");
   await page.getByLabel("Wi-Fi").check();
   await page.getByRole("radio", { name: /^Flexible/ }).check();
@@ -375,10 +375,10 @@ test("owner edits and adds rooms on their own listing", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Edit listing" })).toBeVisible();
   await expect(page.getByLabel("Room name").first()).toHaveValue("Existing two-bed room");
   await page.getByLabel("Room name").first().fill("Updated two-bed room");
-  await page.getByLabel("Price per month (Rs.)").first().fill("13500");
+  await page.getByLabel("Price per month (PKR)").first().fill("13500");
   await page.getByRole("button", { name: "Add another room type" }).click();
   await page.getByLabel("Room name").nth(1).fill("New four-bed room");
-  await page.getByLabel("Price per month (Rs.)").nth(1).fill("11000");
+  await page.getByLabel("Price per month (PKR)").nth(1).fill("11000");
   await page.getByLabel("Beds in this room type").nth(1).fill("4");
   await page.getByRole("button", { name: "Save and submit for review" }).click();
 
