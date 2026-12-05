@@ -24,7 +24,8 @@ async function readOptionalReason(req: NextRequest): Promise<string | null> {
 
 /**
  * DELETE /api/reviews/[id]
- * Admin moderation endpoint for removing a review.
+ * Admins remove any review (moderation, audited). A student may remove only
+ * their own review, which lets them write a fresh one afterwards.
  */
 export async function DELETE(
   req: NextRequest,
@@ -35,11 +36,12 @@ export async function DELETE(
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (session.user.role !== "ADMIN") {
+    const isAdmin = session.user.role === "ADMIN";
+    if (!isAdmin && session.user.role !== "STUDENT") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const moderationLimit = await rateLimit(`admin-review-delete:${session.user.id}`, {
+    const moderationLimit = await rateLimit(`${isAdmin ? "admin-review-delete" : "review-delete"}:${session.user.id}`, {
       limit: 30,
       windowMs: 60_000,
     });
@@ -62,9 +64,11 @@ export async function DELETE(
     const deleted = await db.$transaction(async (tx) => {
       const review = await tx.review.findUnique({
         where: { id },
-        select: { id: true, hostelId: true, rating: true },
+        select: { id: true, hostelId: true, rating: true, userId: true },
       });
-      if (!review) return null;
+      // A student asking for someone else's review gets the same answer as a
+      // missing one, so ids cannot be probed.
+      if (!review || (!isAdmin && review.userId !== session.user.id)) return null;
 
       await tx.review.delete({ where: { id: review.id } });
 
@@ -92,18 +96,20 @@ export async function DELETE(
       return NextResponse.json({ error: "Review not found." }, { status: 404 });
     }
 
-    await recordAdminAudit({
-      actorId: session.user.id,
-      action: "review.delete",
-      targetType: "review",
-      targetId: id,
-      detail: [
-        typeof deleted.rating === "number" ? `${deleted.rating}-star review` : null,
-        reason,
-      ]
-        .filter(Boolean)
-        .join(" · ") || null,
-    });
+    if (isAdmin) {
+      await recordAdminAudit({
+        actorId: session.user.id,
+        action: "review.delete",
+        targetType: "review",
+        targetId: id,
+        detail: [
+          typeof deleted.rating === "number" ? `${deleted.rating}-star review` : null,
+          reason,
+        ]
+          .filter(Boolean)
+          .join(" · ") || null,
+      });
+    }
 
     void runAfterResponse("search.index_hostel", () => indexSingleHostel(deleted.hostelId));
 

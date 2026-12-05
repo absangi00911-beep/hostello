@@ -437,3 +437,76 @@ export function parsePriceAlerts(value: unknown): PriceAlert[] | null {
 export function isAtOrBelowTarget(alert: PriceAlert): boolean {
   return alert.hostel.pricePerMonth <= alert.targetPrice;
 }
+
+/* ------------------------------------------------------------------ reviews */
+
+export interface StudentReview {
+  id: string;
+  rating: number;
+  title: string | null;
+  comment: string;
+  cleanliness: number;
+  location: number;
+  value: number;
+  safety: number;
+  ownerReply: string | null;
+  createdAt: string;
+  hostel: { id: string; name: string; slug: string; city: string };
+}
+
+export function parseStudentReview(value: unknown): StudentReview | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    !isFiniteNumber(value.rating) ||
+    typeof value.comment !== "string" ||
+    typeof value.createdAt !== "string" ||
+    !isRecord(value.hostel) ||
+    typeof value.hostel.id !== "string" ||
+    typeof value.hostel.name !== "string" ||
+    typeof value.hostel.slug !== "string"
+  ) {
+    return null;
+  }
+  const part = (key: string) => (isFiniteNumber(value[key]) ? (value[key] as number) : 0);
+  return {
+    id: value.id,
+    rating: value.rating,
+    title: typeof value.title === "string" && value.title ? value.title : null,
+    comment: value.comment,
+    cleanliness: part("cleanliness"),
+    location: part("location"),
+    value: part("value"),
+    safety: part("safety"),
+    ownerReply: typeof value.ownerReply === "string" && value.ownerReply ? value.ownerReply : null,
+    createdAt: value.createdAt,
+    hostel: {
+      id: value.hostel.id,
+      name: value.hostel.name,
+      slug: value.hostel.slug,
+      city: typeof value.hostel.city === "string" ? value.hostel.city : "",
+    },
+  };
+}
+
+export function parseStudentReviews(value: unknown): StudentReview[] | null {
+  if (!isRecord(value) || !Array.isArray(value.data)) return null;
+  const reviews = value.data.map(parseStudentReview);
+  return reviews.every((review): review is StudentReview => review !== null) ? reviews : null;
+}
+
+/** Completed stays whose hostel the student has not reviewed yet, one per hostel. */
+export function staysAwaitingReview(
+  bookings: StudentBooking[],
+  reviews: StudentReview[],
+): StudentBooking[] {
+  const reviewed = new Set(reviews.map((review) => review.hostel.slug));
+  const seen = new Set<string>();
+  return bookings.filter((booking) => {
+    if (booking.status !== "COMPLETED" || reviewed.has(booking.hostel.slug) || seen.has(booking.hostel.slug)) {
+      return false;
+    }
+    seen.add(booking.hostel.slug);
+    return true;
+  });
+}

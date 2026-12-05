@@ -19,6 +19,7 @@ const studentPages = [
   "/student",
   "/student/availability-alerts",
   "/student/price-alerts",
+  "/student/reviews",
   "/wishlists",
   "/trips",
   "/profile",

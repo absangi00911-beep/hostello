@@ -53,21 +53,36 @@ function readApiError(payload: unknown): string | null {
 const inputClassName =
   "min-h-[44px] w-full rounded-[8px] border border-muted bg-white px-3 text-body text-ink focus-visible:border-brand! focus-visible:outline-brand!";
 
+export type ReviewDraft = {
+  rating: number;
+  title: string | null;
+  comment: string;
+} & Record<SubRatingKey, number>;
+
 export function BookingReviewForm({
   hostelId,
   hostelName,
+  initial,
+  onCancel,
+  onSaved,
 }: {
   hostelId: string;
   hostelName: string;
+  /** Pre-fills the form when editing a review that already exists. */
+  initial?: ReviewDraft;
+  onCancel?: () => void;
+  /** Called after a successful save instead of showing the thank-you message. */
+  onSaved?: () => void;
 }) {
-  const [rating, setRating] = useState(0);
-  const [title, setTitle] = useState("");
-  const [comment, setComment] = useState("");
+  const editing = initial !== undefined;
+  const [rating, setRating] = useState(initial?.rating ?? 0);
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [comment, setComment] = useState(initial?.comment ?? "");
   const [details, setDetails] = useState<Record<SubRatingKey, number>>({
-    cleanliness: 0,
-    location: 0,
-    value: 0,
-    safety: 0,
+    cleanliness: initial?.cleanliness ?? 0,
+    location: initial?.location ?? 0,
+    value: initial?.value ?? 0,
+    safety: initial?.safety ?? 0,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -105,7 +120,8 @@ export function BookingReviewForm({
         );
         return;
       }
-      setSubmitted(true);
+      if (onSaved) onSaved();
+      else setSubmitted(true);
     } catch {
       setErrorMessage("We couldn't submit your review. Please try again.");
     } finally {
@@ -132,11 +148,12 @@ export function BookingReviewForm({
       className="mt-5 rounded-xl border border-line bg-surface p-5"
     >
       <h2 className="m-0 mb-1 text-body font-semibold text-ink">
-        Review your stay
+        {editing ? `Edit your review of ${hostelName}` : "Review your stay"}
       </h2>
       <p className="mb-4 mt-0 text-label text-muted">
-        Help other students by sharing how {hostelName} was. Submitting again
-        updates your earlier review.
+        {editing
+          ? "Your changes replace the earlier review."
+          : `Help other students by sharing how ${hostelName} was. Submitting again updates your earlier review.`}
       </p>
 
       {errorMessage ? (
@@ -234,13 +251,27 @@ export function BookingReviewForm({
           </span>
         </label>
 
-        <button
-          className="inline-flex min-h-[46px] cursor-pointer items-center justify-center justify-self-start rounded-[8px] border-0 bg-brand px-5 text-body font-[650] text-white enabled:hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
-          disabled={isSubmitting}
-          type="submit"
-        >
-          <LoadingLabel loading={isSubmitting} loadingText="Submitting…">Submit review</LoadingLabel>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            className="inline-flex min-h-[46px] cursor-pointer items-center justify-center justify-self-start rounded-[8px] border-0 bg-brand px-5 text-body font-[650] text-white enabled:hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
+            disabled={isSubmitting}
+            type="submit"
+          >
+            <LoadingLabel loading={isSubmitting} loadingText={editing ? "Saving…" : "Submitting…"}>
+              {editing ? "Save changes" : "Submit review"}
+            </LoadingLabel>
+          </button>
+          {onCancel ? (
+            <button
+              className="inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-[8px] border border-control-border bg-surface px-5 text-body font-[650] text-ink disabled:opacity-70"
+              disabled={isSubmitting}
+              onClick={onCancel}
+              type="button"
+            >
+              Cancel
+            </button>
+          ) : null}
+        </div>
       </form>
     </section>
   );

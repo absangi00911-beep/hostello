@@ -14,6 +14,7 @@ import {
   Mail,
   Message,
   Money,
+  Star,
   Receipt,
   Settings,
   ShieldCheck,
@@ -496,6 +497,7 @@ function TrustCard({
 const moreLinks: { href: string; label: string; hint: string; icon: HostelloIcon }[] = [
   { href: "/student/availability-alerts", label: "Availability alerts", hint: "Be told when a room opens up", icon: BellRing },
   { href: "/student/price-alerts", label: "Price alerts", hint: "Be told when a saved hostel gets cheaper", icon: Money },
+  { href: "/student/reviews", label: "Reviews", hint: "Edit or delete what you have written", icon: Star },
   { href: "/notifications", label: "Notifications", hint: "Booking and alert updates", icon: Bell },
   { href: "/profile", label: "Settings", hint: "Profile, emails and sign out", icon: Settings },
 ];

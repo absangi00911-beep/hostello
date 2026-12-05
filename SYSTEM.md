@@ -34,11 +34,11 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 <!-- docs-check:begin -->
 | Fact | Value |
 |---|---:|
-| Page files (`src/app/**/page.tsx`) | 46 |
-| API route handler files | 93 |
+| Page files (`src/app/**/page.tsx`) | 47 |
+| API route handler files | 94 |
 | Prisma models | 35 |
 | Prisma migrations | 40 |
-| Vitest test files | 344 |
+| Vitest test files | 346 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
 <!-- docs-check:end -->
@@ -448,6 +448,7 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 | | `/api/auth/resend-verification` | Signed in |
 | Phone verification | `/api/auth/phone/request-otp`, `/api/auth/phone/verify-otp` | Signed in |
 | Account | `/api/auth/delete-account` (not for admins), `/api/profile`, `/api/profile/change-password` | Signed in |
+| | `/api/profile/reviews` (paginated list of the signed-in student's reviews and owner replies) | Student |
 | Student verification | `/api/user/verify-student`, `/api/user/verify-student/upload` | Student |
 | Hostels | `/api/hostels` (GET search is public; POST creates a listing as Owner), `/api/hostels/nearby` (POST nearby search; 25 km radius), `/api/hostels/mine` | Public / Owner |
 | | `/api/home-hostels` (GET public category listings grouped across the largest cities; cached for 60 seconds) | Public |

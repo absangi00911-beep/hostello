@@ -92,6 +92,38 @@ describe("DELETE /api/reviews/[id]", () => {
     expect(mocks.reviewFindUnique).not.toHaveBeenCalled();
   });
 
+  it("lets a student delete their own review without an audit entry", async () => {
+    mocks.auth.mockResolvedValueOnce({ user: { id: "student-1", role: "STUDENT" } });
+    mocks.reviewFindUnique.mockResolvedValueOnce({
+      id: REVIEW_ID,
+      hostelId: HOSTEL_ID,
+      rating: 4,
+      userId: "student-1",
+    });
+
+    const response = await DELETE(makeRequest(), { params: Promise.resolve({ id: REVIEW_ID }) });
+
+    expect(response.status).toBe(200);
+    expect(mocks.reviewDelete).toHaveBeenCalledWith({ where: { id: REVIEW_ID } });
+    expect(mocks.hostelUpdate).toHaveBeenCalled();
+    expect(mocks.audit).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 when a student targets someone else's review", async () => {
+    mocks.auth.mockResolvedValueOnce({ user: { id: "student-1", role: "STUDENT" } });
+    mocks.reviewFindUnique.mockResolvedValueOnce({
+      id: REVIEW_ID,
+      hostelId: HOSTEL_ID,
+      rating: 4,
+      userId: "student-2",
+    });
+
+    const response = await DELETE(makeRequest(), { params: Promise.resolve({ id: REVIEW_ID }) });
+
+    expect(response.status).toBe(404);
+    expect(mocks.reviewDelete).not.toHaveBeenCalled();
+  });
+
   it("limits review moderation before reading or deleting the review", async () => {
     mocks.rateLimit.mockResolvedValue({ ok: false, remaining: 0, resetAt: Date.now() + 30_000 });
 
