@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { LegalPlaceholderPage } from "@/components/legal/LegalPlaceholderPage";
+import { LegalDocumentPage } from "@/components/legal/LegalDocumentPage";
+import { TERMS_OF_SERVICE } from "@/content/legal/terms";
 import { getHeaderUser } from "@/lib/auth/header-user";
 
-// Placeholder text only, so keep it out of search results until the real policy is published.
 export const metadata: Metadata = {
-  title: "Terms",
-  robots: { index: false, follow: true },
+  title: "Terms of Service",
+  description:
+    "The terms for using HostelLo to find and book hostel rooms in Pakistan, or to list a hostel.",
 };
 
 export default async function TermsPage() {
   return (
-    <LegalPlaceholderPage title="Terms of Service" user={await getHeaderUser()} />
+    <LegalDocumentPage document={TERMS_OF_SERVICE} user={await getHeaderUser()} />
   );
 }

@@ -4,10 +4,8 @@ import { isCityIndexable } from "@/lib/city-indexing";
 
 /**
  * Public, indexable pages that are not listings. Private areas stay out.
- * /terms and /privacy are left out while they are `noindex` placeholders; add them
- * back when the real policies are published and the `robots` metadata is removed.
  */
-export const STATIC_SITEMAP_PATHS = ["/", "/search", "/contact"] as const;
+export const STATIC_SITEMAP_PATHS = ["/", "/search", "/contact", "/terms", "/privacy"] as const;
 
 /** A single sitemap file may hold at most 50,000 URLs (sitemaps.org protocol). */
 export const MAX_SITEMAP_URLS = 50_000;
