@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { recordAdminAudit } from "@/lib/admin-audit";
 import { getSafeErrorSummary } from "@/lib/safe-error";
@@ -16,6 +17,8 @@ export async function DELETE(_req: NextRequest, { params }: RouteContext) {
     if (session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const denied = await denyUnlessAdminCan(session, "roommates.moderate");
+    if (denied) return denied;
 
     const moderationLimit = await rateLimit(`admin-roommate-moderation:${session.user.id}`, {
       limit: 30,

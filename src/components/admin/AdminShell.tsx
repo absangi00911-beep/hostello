@@ -20,6 +20,7 @@ import { describeRequestError } from "@/lib/request-errors";
 import {
   ADMIN_NAV_GROUPS,
   ADMIN_TAB_HREFS,
+  type AdminNavGroup,
   type AdminNavMeta,
 } from "./adminNavMeta";
 import { fetchAdminSummary, navBadgeCounts, type AdminSummary } from "./adminSummary";
@@ -28,12 +29,15 @@ interface AdminSummaryState {
   summary: AdminSummary | null;
   error: string | null;
   reload: () => void;
+  /** The screens this admin's tier may open. null means unrestricted. */
+  allowedHrefs: readonly string[] | null;
 }
 
 const AdminSummaryContext = createContext<AdminSummaryState>({
   summary: null,
   error: null,
   reload: () => undefined,
+  allowedHrefs: null,
 });
 
 /** Queue counts fetched once by the shell and shared with the overview. */
@@ -62,13 +66,15 @@ function Count({ value, className = "" }: { value: number; className?: string })
 function SideNav({
   activeHref,
   counts,
+  groups,
 }: {
   activeHref: string;
   counts: Record<string, number>;
+  groups: readonly AdminNavGroup[];
 }) {
   return (
     <nav aria-label="Workspace navigation" className="grid gap-5 px-2 pb-6 lg:px-3">
-      {ADMIN_NAV_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.label} className="grid gap-1">
           <p className="m-0 hidden px-3 pb-1 text-meta font-semibold uppercase tracking-[0.08em] text-white/45 lg:block">
             {group.label}
@@ -138,18 +144,30 @@ function TabLink({
 }
 
 /** Phone navigation: four pinned destinations and a sheet for the rest. */
+/** Up to four pinned tabs: the usual ones this admin may open, topped up from what they can reach. */
+export function splitTabs(items: readonly AdminNavMeta[]) {
+  const pinned = ADMIN_TAB_HREFS.map((href) => items.find((item) => item.href === href)).filter(
+    (item): item is AdminNavMeta => Boolean(item),
+  );
+  const tabs = [...pinned];
+  for (const item of items) {
+    if (tabs.length >= ADMIN_TAB_HREFS.length) break;
+    if (!tabs.includes(item)) tabs.push(item);
+  }
+  return { tabs, overflow: items.filter((item) => !tabs.includes(item)) };
+}
+
 function TabBar({
   activeHref,
   counts,
+  groups,
 }: {
   activeHref: string;
   counts: Record<string, number>;
+  groups: readonly AdminNavGroup[];
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const tabs = ADMIN_TAB_HREFS.map((href) => ALL_ITEMS.find((item) => item.href === href)).filter(
-    (item): item is AdminNavMeta => Boolean(item),
-  );
-  const overflow = ALL_ITEMS.filter((item) => !(ADMIN_TAB_HREFS as readonly string[]).includes(item.href));
+  const { tabs, overflow } = splitTabs(groups.flatMap((group) => group.items));
   const overflowActive = overflow.some((item) => item.href === activeHref);
   const overflowCount = overflow.reduce((sum, item) => sum + (counts[item.href] ?? 0), 0);
 
@@ -159,7 +177,10 @@ function TabBar({
       data-shell-bottom-bar=""
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 pt-1">
+      <div
+        className="mx-auto grid max-w-lg gap-1 px-2 pt-1"
+        style={{ gridTemplateColumns: `repeat(${tabs.length + (overflow.length > 0 ? 1 : 0)}, minmax(0, 1fr))` }}
+      >
         {tabs.map((item) => (
           <TabLink
             key={item.href}
@@ -168,6 +189,7 @@ function TabBar({
             item={item}
           />
         ))}
+        {overflow.length > 0 ? (
         <Dialog.Root open={moreOpen} onOpenChange={setMoreOpen}>
           <Dialog.Trigger
             className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-meta font-semibold ${focusRing} ${
@@ -198,7 +220,7 @@ function TabBar({
                 Jump to any admin section.
               </Dialog.Description>
               <div className="grid gap-4 px-3 pt-3">
-                {ADMIN_NAV_GROUPS.map((group) => (
+                {groups.map((group) => (
                   <div key={group.label} className="grid gap-1">
                     <p className="m-0 px-3 text-meta font-semibold uppercase tracking-[0.08em] text-muted">
                       {group.label}
@@ -228,6 +250,7 @@ function TabBar({
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
+        ) : null}
       </div>
     </nav>
   );
@@ -245,10 +268,13 @@ function TabBar({
 export function AdminShell({
   user,
   activeHref,
+  allowedHrefs,
   children,
 }: {
   user: BrowseAccountUser;
   activeHref: string;
+  /** Screens this admin's tier may open. Leave out for no restriction. */
+  allowedHrefs?: readonly string[];
   children: ReactNode;
 }) {
   const [summary, setSummary] = useState<AdminSummary | null>(null);
@@ -270,8 +296,25 @@ export function AdminShell({
     return () => controller.abort();
   }, [attempt, activeHref]);
 
-  const counts = useMemo(() => navBadgeCounts(summary), [summary]);
-  const state = useMemo(() => ({ summary, error, reload }), [summary, error, reload]);
+  const groups = useMemo<readonly AdminNavGroup[]>(
+    () =>
+      allowedHrefs
+        ? ADMIN_NAV_GROUPS.map((group) => ({
+            ...group,
+            items: group.items.filter((item) => allowedHrefs.includes(item.href)),
+          })).filter((group) => group.items.length > 0)
+        : ADMIN_NAV_GROUPS,
+    [allowedHrefs],
+  );
+  const counts = useMemo(() => {
+    const all = navBadgeCounts(summary);
+    if (!allowedHrefs) return all;
+    return Object.fromEntries(Object.entries(all).filter(([href]) => allowedHrefs.includes(href)));
+  }, [summary, allowedHrefs]);
+  const state = useMemo(
+    () => ({ summary, error, reload, allowedHrefs: allowedHrefs ?? null }),
+    [summary, error, reload, allowedHrefs],
+  );
   const current = ALL_ITEMS.find((item) => item.href === activeHref);
 
   return (
@@ -291,7 +334,7 @@ export function AdminShell({
               </span>
             </Link>
           </div>
-          <SideNav activeHref={activeHref} counts={counts} />
+          <SideNav activeHref={activeHref} counts={counts} groups={groups} />
           <div className="px-2 pb-6 lg:px-3">
             <Link
               href="/"
@@ -327,7 +370,7 @@ export function AdminShell({
             {children}
           </div>
         </div>
-        <TabBar activeHref={activeHref} counts={counts} />
+        <TabBar activeHref={activeHref} counts={counts} groups={groups} />
       </div>
     </AdminSummaryContext.Provider>
   );

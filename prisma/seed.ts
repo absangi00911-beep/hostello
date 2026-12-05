@@ -36,6 +36,7 @@ async function main() {
     where: { email: seedAdminEmail },
     update: {
       avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&h=256&q=80",
+      adminRole: "SUPER_ADMIN",
     },
     create: {
       email: seedAdminEmail,
@@ -43,6 +44,7 @@ async function main() {
       name: "HostelLo Admin",
       avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&h=256&q=80",
       role: "ADMIN",
+      adminRole: "SUPER_ADMIN",
       emailVerified: new Date(),
     },
   });

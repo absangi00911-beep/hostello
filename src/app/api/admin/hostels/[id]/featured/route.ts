@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
 import { MAX_FEATURED_LISTINGS } from "@/lib/featured-listings";
@@ -29,6 +30,8 @@ export async function POST(
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "listings.moderate");
+  if (denied) return denied;
 
   const limit = await rateLimit(`admin-featured:${session.user.id}`, {
     limit: 30,

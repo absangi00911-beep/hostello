@@ -2,6 +2,7 @@
 import { recordAdminAudit } from "@/lib/admin-audit";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { syncAllHostelsToTypesense, indexSingleHostel, removeHostelIndex } from "@/lib/typesense-sync";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { readBoundedJson } from "@/lib/bounded-json";
@@ -23,6 +24,8 @@ export async function POST(req: NextRequest) {
     if (!session || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const denied = await denyUnlessAdminCan(session, "search.manage");
+    if (denied) return denied;
 
     const body = await readBoundedJson(req, 1_024);
     if (!body.ok) {

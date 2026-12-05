@@ -7,6 +7,7 @@ export const ADMIN_AUDIT_TABS = [
   { value: "listings", label: "Listings" },
   { value: "roommates", label: "Roommate posts" },
   { value: "reviews", label: "Reviews" },
+  { value: "admins", label: "Admin team" },
   { value: "search", label: "Search index" },
 ] as const;
 export type AdminAuditFilter = (typeof ADMIN_AUDIT_TABS)[number]["value"];
@@ -41,6 +42,7 @@ const ACTION_LABEL: Record<string, string> = {
   "listing.unfeature": "Removed a listing from featured",
   "roommate_post.delete": "Removed a reported roommate post",
   "review.delete": "Removed a review",
+  "admin.role_change": "Changed an admin's tier",
   "search.sync_all": "Re-synced the whole search index",
   "search.sync_single": "Re-synced one listing in search",
   "search.remove": "Removed a listing from search",

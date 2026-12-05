@@ -34,11 +34,11 @@ Do not edit by hand. Run `node scripts/check-docs.mjs --write` after changing ro
 <!-- docs-check:begin -->
 | Fact | Value |
 |---|---:|
-| Page files (`src/app/**/page.tsx`) | 48 |
-| API route handler files | 96 |
+| Page files (`src/app/**/page.tsx`) | 49 |
+| API route handler files | 98 |
 | Prisma models | 35 |
-| Prisma migrations | 40 |
-| Vitest test files | 350 |
+| Prisma migrations | 41 |
+| Vitest test files | 357 |
 | Cron jobs in the schedule registry | 11 |
 | Cron route handlers | 11 |
 <!-- docs-check:end -->
@@ -472,6 +472,7 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 | Admin: dashboard | `/api/admin/summary` (counts for overview queues and navigation badges) | Admin |
 | Admin: listings and search | `/api/admin/listings`, `/api/admin/listings/stats`, `/api/admin/hostels` (verify, activate, suspend), `/api/admin/hostels/[id]/featured` (feature or unfeature a live listing; at most 20 featured at once), `/api/admin/search/sync` | Admin |
 | Admin: people and community | `/api/admin/verifications`, `/api/admin/verifications/analytics`, `/api/admin/verifications/[userId]/document`, `/api/admin/roommate-reports`, `/api/admin/roommate-reports/[postId]`, `/api/admin/users` (account directory), `/api/admin/users/[id]` (account details, related activity, counts, and admin history), `/api/admin/users/[id]/suspension` (suspend with a reason, or restore; blocks every sign-in method and revokes sessions), `/api/admin/users/[id]/revoke-sessions` (sign out everywhere), `/api/admin/reviews` (moderation list; removal uses `DELETE /api/reviews/[id]`) | Admin |
+| Admin: team | `/api/admin/admins` (list admin accounts and their tiers), `/api/admin/admins/[id]` (change a tier; Super admin only, never your own, never the last Super admin) | Admin (Super admin tier) |
 | Admin: audit | `/api/admin/audit-log` (append-only record of admin actions that have no audit table of their own; payouts, refunds and webhook retries keep theirs) | Admin |
 | Admin: follow-ups | `/api/admin/follow-ups` (read-only blocked deletions, exhausted payment emails, and late-payment outcomes from the past 30 days) | Admin |
 | Admin: money | `/api/admin/bookings/[id]/refund`, `/api/admin/payouts`, `/api/admin/payouts/[id]`, `/api/admin/payment-events`, `/api/admin/payment-events/[id]/retry` | Admin |
@@ -491,6 +492,8 @@ All endpoints live under `/api`. Responses generally use `{ "data": {}, "message
 **Sessions.** JWT in an HTTP-only cookie. The JWT callback checks `tokenVersion` on every session read, against a Redis cache with a 5-minute TTL and a database fallback. A stale or malformed token yields no session. Password change and reset increment `tokenVersion`; any role change must do the same and invalidate the cache entry. No explicit session lifetime is configured, so the Auth.js default (30 days) applies.
 
 **Sign-in throttling.** Two independent buckets: 10 attempts per 15 minutes per trusted client IP, and 5 per 15 minutes per account-and-IP pair (keyed by HMAC), preventing a remote client from locking out an account across all IPs. Unknown accounts perform a bcrypt cost-12 check and invalid credentials share a generic rejection (R-10).
+
+**Admin permission tiers.** Every admin account has the `ADMIN` role plus one tier in `users.adminRole`: Moderator, Finance or Super admin. The permission matrix lives in one file, `src/lib/admin-permissions.ts`, and `denyUnlessAdminCan(session, permission)` in `src/lib/admin-access.ts` enforces it. Every endpoint under `/api/admin`, the admin branches of `/api/bookings`, `/api/bookings/[id]`, `/api/reviews`, `/api/reviews/[id]`, `/api/hostels/[param]` and `/api/health/*`, and every admin page call it, and `src/test-support/admin-access-policy.test.ts` fails the build if a route under `/api/admin` forgets to. The tier is read from the database on each check, never from the JWT, so a change applies on the next request. An `ADMIN` with no tier has no admin permissions; the migration made existing admins Super admins. Making a student or owner an admin is still a database change; the Admin team screen only changes the tier of existing admins and refuses to change your own tier or demote the last Super admin. Payout approval separately requires a different admin from the one who created the batch.
 
 **Verification.**
 

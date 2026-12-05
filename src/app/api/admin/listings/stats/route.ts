@@ -2,6 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { computeListingCompleteness, FLAGGED_THRESHOLD } from "@/lib/listingCompleteness";
 import { rateLimit } from "@/lib/rate-limit";
@@ -14,6 +15,8 @@ export async function GET() {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "listings.moderate");
+  if (denied) return denied;
 
   const statsLimit = await rateLimit(`admin-listing-stats:${session.user.id}`, {
     limit: 10,

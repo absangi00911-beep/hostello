@@ -2,6 +2,7 @@ import { Client } from "@upstash/qstash";
 import { z } from "zod";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { getAppUrl } from "@/lib/app-url";
 import { readBoundedJson } from "@/lib/bounded-json";
@@ -45,6 +46,8 @@ export async function POST(
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (session.user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const denied = await denyUnlessAdminCan(session, "payment_events.manage");
+  if (denied) return denied;
 
   const actionLimit = await rateLimit(`admin-webhook-retry:${session.user.id}`, {
     limit: 5,

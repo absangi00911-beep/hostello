@@ -4,6 +4,7 @@ import { getSafeErrorSummary } from "@/lib/safe-error";
 import { type NextRequest, NextResponse } from "next/server";
 import { bookingSchema } from "@hostello/shared";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { BookingServiceError, createBooking } from "@/lib/booking-service";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
@@ -46,6 +47,10 @@ export async function GET(req: NextRequest) {
     }
 
     const role = session.user.role;
+    if (role === "ADMIN") {
+      const denied = await denyUnlessAdminCan(session, "bookings.view");
+      if (denied) return denied;
+    }
     const userId = session.user.id;
     const where: Record<string, unknown> = {};
 

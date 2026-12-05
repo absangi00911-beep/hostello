@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   getIp: vi.fn(() => "203.0.113.10"),
 }));
 
+vi.mock("@/lib/admin-access", () => ({ denyUnlessAdminCan: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({
   db: {

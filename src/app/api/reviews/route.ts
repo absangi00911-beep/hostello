@@ -2,6 +2,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { reviewSchema } from "@hostello/shared";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
 import { createNotification } from "@/lib/notifications";
@@ -31,6 +32,8 @@ export async function GET(req: NextRequest) {
       if (session.user.role !== "ADMIN") {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
+      const denied = await denyUnlessAdminCan(session, "reviews.moderate");
+      if (denied) return denied;
 
       const adminLimit = await rateLimit(`reviews:admin:${session.user.id}`, {
         limit: ADMIN_REVIEW_READS_PER_MINUTE,

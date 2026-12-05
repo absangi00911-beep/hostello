@@ -153,3 +153,10 @@ The user-suspension migration adds nullable `suspendedAt`, `suspendedReason` and
 append-only `admin_audit_events` table. Both are authored only and have not
 been applied locally, to shared databases, or to production; verify each target
 separately before release.
+
+The admin-roles migration creates the `AdminRole` enum and adds the nullable
+`users.adminRole` column, then sets every existing `ADMIN` user to
+`SUPER_ADMIN` so deploying it changes nobody's access. It is authored only and
+has not been applied locally, to shared databases, or to production. An `ADMIN`
+created afterwards without a tier has no admin permissions until a Super admin
+assigns one; the seed script and the admin end-to-end fixtures set `SUPER_ADMIN`.

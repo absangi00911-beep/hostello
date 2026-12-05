@@ -98,10 +98,10 @@ test.beforeAll(async () => {
   try {
     await client.query("BEGIN");
     await client.query(
-      `INSERT INTO users (id, email, name, role, "tokenVersion", "updatedAt")
+      `INSERT INTO users (id, email, name, role, "adminRole", "tokenVersion", "updatedAt")
        VALUES
-         ($1, $2, 'E2E Listing Review Admin', 'ADMIN', 0, now()),
-         ($3, $4, 'E2E Listing Review Owner', 'OWNER', 0, now())`,
+         ($1, $2, 'E2E Listing Review Admin', 'ADMIN', 'SUPER_ADMIN', 0, now()),
+         ($3, $4, 'E2E Listing Review Owner', 'OWNER', NULL, 0, now())`,
       [adminId, adminEmail, ownerId, ownerEmail],
     );
     await client.query(

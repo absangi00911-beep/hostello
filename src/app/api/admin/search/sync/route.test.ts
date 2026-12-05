@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
+vi.mock("@/lib/admin-access", () => ({ denyUnlessAdminCan: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/config", () => ({ auth: vi.fn() }));
 
 vi.mock("@/lib/typesense-sync", () => ({

@@ -1,6 +1,7 @@
 // Path: src/app/api/admin/hostels/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
 import { recordAdminAudit } from "@/lib/admin-audit";
@@ -33,6 +34,8 @@ export async function PATCH(req: NextRequest) {
   if (!session || session.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "listings.moderate");
+  if (denied) return denied;
 
   const moderationLimit = await rateLimit(`admin-hostel-moderation:${session.user.id}`, {
     limit: 30,

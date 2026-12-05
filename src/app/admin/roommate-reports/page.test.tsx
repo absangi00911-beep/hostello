@@ -3,6 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn() }));
 
+vi.mock("@/lib/admin-access", async () => {
+  const { allowedAdminHrefs } = await import("@/lib/admin-permissions");
+  return {
+    getAdminPageAccess: vi.fn(async () => ({
+      adminRole: "SUPER_ADMIN",
+      allowedHrefs: allowedAdminHrefs("SUPER_ADMIN"),
+    })),
+  };
+});
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),

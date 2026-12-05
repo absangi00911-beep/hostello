@@ -9,6 +9,7 @@ import {
   Search,
   Users,
   ShieldCheck,
+  UserCog,
   Star,
   Undo2,
   Wallet,
@@ -67,6 +68,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
     items: [
       { href: "/admin/search-sync", label: "Search index", short: "Search", icon: Search },
       { href: "/admin/audit-log", label: "Audit log", short: "Audit", icon: ScrollText },
+      { href: "/admin/admins", label: "Admin team", short: "Team", icon: UserCog },
     ],
   },
 ];

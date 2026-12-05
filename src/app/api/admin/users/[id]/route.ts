@@ -1,6 +1,7 @@
 // Path: src/app/api/admin/users/[id]/route.ts
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { enforceAdminReadLimit } from "@/lib/admin-read-limit";
 import { isBoundedRouteParam } from "@/lib/route-params";
@@ -21,6 +22,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "users.manage");
+  if (denied) return denied;
   const limited = await enforceAdminReadLimit(session.user.id);
   if (limited) return limited;
 

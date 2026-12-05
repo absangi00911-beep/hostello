@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { AdminOverviewPage } from "@/components/admin/AdminOverviewPage";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { auth } from "@/lib/auth/config";
+import { getAdminPageAccess } from "@/lib/admin-access";
+import { AdminNoAccess } from "@/components/admin/AdminNoAccess";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -18,9 +20,12 @@ export default async function AdminRoute() {
     redirect(session.user.role === "OWNER" ? "/owner" : "/profile");
   }
 
+  const access = await getAdminPageAccess(session.user.id);
+
   return (
     <AdminShell
       activeHref="/admin"
+      allowedHrefs={access.allowedHrefs}
       user={{
             name: session.user.name,
             email: session.user.email,
@@ -28,7 +33,13 @@ export default async function AdminRoute() {
             role: session.user.role,
           }}
     >
+      {access.allowedHrefs.includes("/admin") ? (
+        <>
       <AdminOverviewPage />
+        </>
+      ) : (
+        <AdminNoAccess hasTier={access.adminRole !== null} />
+      )}
     </AdminShell>
   );
 }

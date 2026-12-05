@@ -2,6 +2,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -17,6 +18,8 @@ export async function GET(req: NextRequest) {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "verifications.review");
+  if (denied) return denied;
 
   if (req.nextUrl.search.length > 1_024) {
     return NextResponse.json({ error: "Query is too long." }, { status: 400 });

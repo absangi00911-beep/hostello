@@ -1,6 +1,7 @@
 // Path: src/app/api/admin/audit-log/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { enforceAdminReadLimit } from "@/lib/admin-read-limit";
 import { parsePagination } from "@/lib/pagination";
@@ -13,6 +14,7 @@ const GROUP_PREFIX: Record<string, string> = {
   listings: "listing.",
   roommates: "roommate_post.",
   reviews: "review.",
+  admins: "admin.",
   search: "search.",
 };
 
@@ -22,6 +24,8 @@ export async function GET(req: NextRequest) {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "audit.view");
+  if (denied) return denied;
   const limited = await enforceAdminReadLimit(session.user.id);
   if (limited) return limited;
 

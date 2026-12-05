@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { parsePagination } from "@/lib/pagination";
 import { getSafeErrorSummary } from "@/lib/safe-error";
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest) {
     if (session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const denied = await denyUnlessAdminCan(session, "roommates.moderate");
+    if (denied) return denied;
 
     const readLimitResponse = await enforceAdminReadLimit(session.user.id);
     if (readLimitResponse) return readLimitResponse;

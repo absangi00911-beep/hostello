@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   index: vi.fn(),
 }));
 
+vi.mock("@/lib/admin-access", () => ({ denyUnlessAdminCan: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.rateLimit }));
 vi.mock("@/lib/background", () => ({ runAfterResponse: (_n: string, fn: () => unknown) => fn() }));

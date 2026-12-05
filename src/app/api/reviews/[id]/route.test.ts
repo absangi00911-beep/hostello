@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   audit: vi.fn(),
 }));
 
+vi.mock("@/lib/admin-access", () => ({ denyUnlessAdminCan: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({
   db: {

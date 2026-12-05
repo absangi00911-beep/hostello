@@ -14,4 +14,5 @@ export const ADMIN_WORKSPACE_NAVIGATION = [
   { href: "/admin/payment-events", label: "Payment events" },
   { href: "/admin/search-sync", label: "Search index" },
   { href: "/admin/audit-log", label: "Audit log" },
+  { href: "/admin/admins", label: "Admin team" },
 ] as const satisfies readonly WorkspaceNavigationItem[];

@@ -3,6 +3,7 @@ import { runAfterResponse } from "@/lib/background";
 // Path: src/app/api/bookings/[id]/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { readBoundedJson } from "@/lib/bounded-json";
 import { sendEmail } from "@/lib/email";
@@ -53,6 +54,10 @@ export async function GET(
     }
 
     const isAdmin = session.user.role === "ADMIN";
+    if (isAdmin) {
+      const denied = await denyUnlessAdminCan(session, "bookings.view");
+      if (denied) return denied;
+    }
     const booking = await db.booking.findFirst({
       where: isAdmin
         ? { id }
@@ -123,6 +128,10 @@ export async function PATCH(
     }
 
     const isAdmin = session.user.role === "ADMIN";
+    if (isAdmin) {
+      const denied = await denyUnlessAdminCan(session, "refunds.manage");
+      if (denied) return denied;
+    }
     const booking = await db.booking.findFirst({
       where: isAdmin
         ? { id }

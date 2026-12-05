@@ -65,8 +65,8 @@ test.beforeAll(async () => {
   assertDisposableDatabase(databaseUrl);
   pool = new Pool({ connectionString: databaseUrl });
   await pool.query(
-    `INSERT INTO users (id, email, name, role, "tokenVersion", "updatedAt")
-     VALUES ($1, $2, 'E2E Responsive Admin', 'ADMIN', 0, now())`,
+    `INSERT INTO users (id, email, name, role, "adminRole", "tokenVersion", "updatedAt")
+     VALUES ($1, $2, 'E2E Responsive Admin', 'ADMIN', 'SUPER_ADMIN', 0, now())`,
     [adminId, adminEmail],
   );
 });

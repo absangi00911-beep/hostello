@@ -14,6 +14,7 @@ export const ADMIN_AUDIT_ACTIONS = [
   "listing.unfeature",
   "roommate_post.delete",
   "review.delete",
+  "admin.role_change",
   "search.sync_all",
   "search.sync_single",
   "search.remove",

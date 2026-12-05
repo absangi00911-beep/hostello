@@ -34,7 +34,7 @@ interface QueueRow {
   urgent: boolean;
 }
 
-function buildQueue(summary: AdminSummary): QueueRow[] {
+function buildQueue(summary: AdminSummary, allowedHrefs: readonly string[] | null | undefined): QueueRow[] {
   const rows: QueueRow[] = [
     {
       href: "/admin/refunds",
@@ -86,22 +86,25 @@ function buildQueue(summary: AdminSummary): QueueRow[] {
       urgent: false,
     },
   ];
-  return rows.filter((row) => row.count > 0);
+  // Only queues this admin's tier can actually open, so no row ever links to a page they cannot use.
+  return rows.filter((row) => row.count > 0 && (!allowedHrefs || allowedHrefs.includes(row.href)));
 }
 
 function AttentionPanel({
   summary,
   summaryError,
+  allowedHrefs,
 }: {
   summary: AdminSummary | null | undefined;
   summaryError: string | null | undefined;
+  allowedHrefs: readonly string[] | null | undefined;
 }) {
   if (summaryError && !summary) {
     return <AdminErrorPanel message={summaryError} />;
   }
   if (!summary) return <AdminLoading message="Loading queues..." />;
 
-  const queue = buildQueue(summary);
+  const queue = buildQueue(summary, allowedHrefs);
   if (queue.length === 0) {
     return (
       <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-5">
@@ -246,6 +249,8 @@ export interface AdminOverviewContentProps {
   summaryError?: string | null;
   health?: CronHealth | null;
   healthError?: string | null;
+  /** Screens this admin may open. Leave out for no restriction. */
+  allowedHrefs?: readonly string[] | null;
 }
 
 export function AdminOverviewContent({
@@ -257,7 +262,9 @@ export function AdminOverviewContent({
   summaryError,
   health,
   healthError,
+  allowedHrefs,
 }: AdminOverviewContentProps) {
+  const showListingStats = !allowedHrefs || allowedHrefs.includes("/admin/listings");
   return (
     <AdminPage
       title="Overview"
@@ -267,10 +274,11 @@ export function AdminOverviewContent({
         <h2 className="m-0 text-title font-bold text-ink" id="needs-attention">
           Needs attention
         </h2>
-        <AttentionPanel summary={summary} summaryError={summaryError} />
+        <AttentionPanel allowedHrefs={allowedHrefs} summary={summary} summaryError={summaryError} />
       </section>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        {showListingStats ? (
         <section aria-labelledby="listing-statistics" className="grid gap-3" id="listing-statistics">
           <h2 className="m-0 text-title font-bold text-ink">Listing statistics</h2>
           {isLoading ? (
@@ -295,6 +303,9 @@ export function AdminOverviewContent({
             </dl>
           )}
         </section>
+        ) : (
+          <span />
+        )}
         <HealthPanel health={health} healthError={healthError} />
       </div>
     </AdminPage>
@@ -302,7 +313,8 @@ export function AdminOverviewContent({
 }
 
 export function AdminOverviewPage() {
-  const { summary, error: summaryError } = useAdminSummary();
+  const { summary, error: summaryError, allowedHrefs } = useAdminSummary();
+  const canSeeListingStats = !allowedHrefs || allowedHrefs.includes("/admin/listings");
   const [stats, setStats] = useState<AdminListingStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -311,6 +323,10 @@ export function AdminOverviewPage() {
   const [healthError, setHealthError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!canSeeListingStats) {
+      setIsLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setIsLoading(true);
     setLoadError(null);
@@ -332,7 +348,7 @@ export function AdminOverviewPage() {
         if (!controller.signal.aborted) setIsLoading(false);
       });
     return () => controller.abort();
-  }, [retryCount]);
+  }, [retryCount, canSeeListingStats]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -347,6 +363,7 @@ export function AdminOverviewPage() {
 
   return (
     <AdminOverviewContent
+      allowedHrefs={allowedHrefs}
       health={health}
       healthError={healthError}
       isLoading={isLoading}

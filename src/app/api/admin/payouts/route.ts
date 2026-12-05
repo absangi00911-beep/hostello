@@ -2,6 +2,7 @@ import { getSafeErrorSummary } from "@/lib/safe-error";
 // Path: src/app/api/admin/payouts/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { createPayoutBatch, getEligiblePayoutBookingWhere, PAYOUT_READINESS, PayoutServiceError } from "@/lib/payouts";
 import { decryptPayoutDestinationSnapshot } from "@/lib/payout-destination";
@@ -26,6 +27,8 @@ export async function GET(req: NextRequest) {
   if (session.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "payouts.manage");
+  if (denied) return denied;
 
   const readLimitResponse = await enforceAdminReadLimit(session.user.id);
   if (readLimitResponse) return readLimitResponse;
@@ -195,6 +198,8 @@ export async function POST(req: NextRequest) {
   if (session.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "payouts.manage");
+  if (denied) return denied;
 
   const payoutLimit = await rateLimit(`admin-payout-write:${session.user.id}`, {
     limit: 10,

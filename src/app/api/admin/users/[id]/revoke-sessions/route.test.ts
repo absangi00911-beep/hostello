@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   rateLimit: vi.fn(),
 }));
 
+vi.mock("@/lib/admin-access", () => ({ denyUnlessAdminCan: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/config", () => ({ auth: mocks.auth, invalidateLocalSessionCache: mocks.invalidate }));
 vi.mock("@/lib/db", () => ({ db: { user: { findUnique: mocks.findUnique, update: mocks.update } } }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.rateLimit }));

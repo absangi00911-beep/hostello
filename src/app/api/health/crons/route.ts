@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { CRON_SCHEDULES } from "@/lib/cron-schedules";
 
@@ -29,6 +30,8 @@ export async function GET(req: Request) {
     if (!session || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const denied = await denyUnlessAdminCan(session, "overview.view");
+    if (denied) return denied;
   }
 
   const now = Date.now();

@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminRefundsPage } from "@/components/admin/AdminRefundsPage";
 import { auth } from "@/lib/auth/config";
+import { getAdminPageAccess } from "@/lib/admin-access";
+import { AdminNoAccess } from "@/components/admin/AdminNoAccess";
 
 export const metadata: Metadata = { title: "Refunds" };
 
@@ -17,9 +19,12 @@ export default async function AdminRefundsRoute() {
     notFound();
   }
 
+  const access = await getAdminPageAccess(session.user.id);
+
   return (
     <AdminShell
       activeHref="/admin/refunds"
+      allowedHrefs={access.allowedHrefs}
       user={{
             name: session.user.name,
             email: session.user.email,
@@ -27,7 +32,13 @@ export default async function AdminRefundsRoute() {
             role: session.user.role,
           }}
     >
+      {access.allowedHrefs.includes("/admin/refunds") ? (
+        <>
       <AdminRefundsPage />
+        </>
+      ) : (
+        <AdminNoAccess hasTier={access.adminRole !== null} />
+      )}
     </AdminShell>
   );
 }

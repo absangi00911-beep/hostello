@@ -2,6 +2,7 @@ import { getSafeErrorSummary } from "@/lib/safe-error";
 // Path: src/app/api/admin/payouts/[id]/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { approvePayoutBatch, cancelPayoutBatch, markPayoutPaid, PayoutServiceError } from "@/lib/payouts";
 import { z } from "zod";
 import { readBoundedJson } from "@/lib/bounded-json";
@@ -42,6 +43,8 @@ export async function PATCH(
   if (session.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "payouts.manage");
+  if (denied) return denied;
 
   const payoutLimit = await rateLimit(`admin-payout-write:${session.user.id}`, {
     limit: 10,

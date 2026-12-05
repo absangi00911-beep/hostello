@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { rateLimit } from "@/lib/rate-limit";
@@ -18,6 +19,8 @@ export async function GET(req: NextRequest, { params }: Context) {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "verifications.review");
+  if (denied) return denied;
 
   const documentLimit = await rateLimit(`admin-verification-document:${session.user.id}`, {
     limit: 30,

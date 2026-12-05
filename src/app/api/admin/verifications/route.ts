@@ -2,6 +2,7 @@ import { getSafeErrorSummary } from "@/lib/safe-error";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { recordAdminAudit } from "@/lib/admin-audit";
 import { readBoundedJson } from "@/lib/bounded-json";
@@ -30,6 +31,8 @@ export async function GET(req: NextRequest) {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "verifications.review");
+  if (denied) return denied;
 
   const readLimitResponse = await enforceAdminReadLimit(session.user.id);
   if (readLimitResponse) return readLimitResponse;
@@ -118,6 +121,8 @@ export async function PUT(req: NextRequest) {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "verifications.review");
+  if (denied) return denied;
 
   const actionLimit = await rateLimit(`admin-verification-write:${session.user.id}`, {
     limit: 30,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { safeSecretEqual } from "@/lib/secret-compare";
@@ -14,6 +15,8 @@ export async function GET(req: Request) {
     if (!session || session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const denied = await denyUnlessAdminCan(session, "payment_events.manage");
+    if (denied) return denied;
   }
 
   const now = new Date();

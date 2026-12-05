@@ -14,6 +14,7 @@ import { readBoundedJson } from "@/lib/bounded-json";
 
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { isBoundedRouteParam, MAX_HOSTEL_ROUTE_PARAM_LENGTH } from "@/lib/route-params";
 import { rateLimit } from "@/lib/rate-limit";
@@ -48,6 +49,8 @@ export async function GET(
     if (session.user.role !== "ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const denied = await denyUnlessAdminCan(session, "listings.moderate");
+    if (denied) return denied;
 
     const { param } = await params;
     if (!isBoundedRouteParam(param, MAX_HOSTEL_ROUTE_PARAM_LENGTH)) {

@@ -34,6 +34,13 @@ enum Role {
   ADMIN
 }
 
+// Permission tier for ADMIN accounts. An ADMIN with no tier has no admin permissions.
+enum AdminRole {
+  MODERATOR
+  FINANCE
+  SUPER_ADMIN
+}
+
 enum Gender {
   MALE
   FEMALE
@@ -163,6 +170,7 @@ model User {
   phoneVerified DateTime?
   avatar        String?
   role          Role      @default(STUDENT)
+  adminRole     AdminRole? // Only meaningful when role is ADMIN; see src/lib/admin-permissions.ts.
   bio           String?   @db.Text
   city          String?
   tokenVersion            Int                 @default(0)

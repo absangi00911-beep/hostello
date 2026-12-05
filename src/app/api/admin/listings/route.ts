@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@/generated/client";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import { enforceAdminReadLimit } from "@/lib/admin-read-limit";
 import { computeListingCompleteness } from "@/lib/listingCompleteness";
@@ -15,6 +16,8 @@ export async function GET(req: NextRequest) {
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "listings.moderate");
+  if (denied) return denied;
 
   const readLimitResponse = await enforceAdminReadLimit(session.user.id);
   if (readLimitResponse) return readLimitResponse;

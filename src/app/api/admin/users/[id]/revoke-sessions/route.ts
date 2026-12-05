@@ -1,6 +1,7 @@
 // Path: src/app/api/admin/users/[id]/revoke-sessions/route.ts
 import { type NextRequest, NextResponse } from "next/server";
 import { auth, invalidateLocalSessionCache } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { recordAdminAudit } from "@/lib/admin-audit";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
@@ -21,6 +22,8 @@ export async function POST(
   if (session?.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const denied = await denyUnlessAdminCan(session, "users.manage");
+  if (denied) return denied;
 
   const limit = await rateLimit(`admin-revoke-sessions:${session.user.id}`, {
     limit: 20,

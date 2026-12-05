@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/config";
+import { denyUnlessAdminCan } from "@/lib/admin-access";
 import { runAfterResponse } from "@/lib/background";
 import { db } from "@/lib/db";
 import { recordAdminAudit } from "@/lib/admin-audit";
@@ -39,6 +40,10 @@ export async function DELETE(
     const isAdmin = session.user.role === "ADMIN";
     if (!isAdmin && session.user.role !== "STUDENT") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (isAdmin) {
+      const denied = await denyUnlessAdminCan(session, "reviews.moderate");
+      if (denied) return denied;
     }
 
     const moderationLimit = await rateLimit(`${isAdmin ? "admin-review-delete" : "review-delete"}:${session.user.id}`, {
