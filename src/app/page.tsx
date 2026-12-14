@@ -15,7 +15,7 @@ export default async function HomePage({
   searchParams,
 }: {
   searchParams?: Promise<{ category?: string | string[] }>;
-} = {}) {
+}) {
   const session = await auth();
   if (session?.user.role === "OWNER") redirect("/owner");
   if (session?.user.role === "ADMIN") redirect("/admin");

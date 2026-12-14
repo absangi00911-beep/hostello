@@ -45,6 +45,10 @@ vi.mock("@/components/home/ProductHome", () => ({
 
 import HomePage, { metadata } from "./page";
 
+type HomePageProps = Parameters<typeof HomePage>[0];
+const homePageRequiresProps: undefined extends HomePageProps ? false : true = true;
+void homePageRequiresProps;
+
 describe("HomePage", () => {
   beforeEach(() => {
     mocks.getCityLinks.mockResolvedValue([]);
@@ -55,7 +59,7 @@ describe("HomePage", () => {
     mocks.auth.mockResolvedValue(null);
     mocks.getCityLinks.mockResolvedValue([{ slug: "lahore", name: "Lahore", hostelCount: 20 }]);
 
-    const markup = renderToStaticMarkup(await HomePage());
+    const markup = renderToStaticMarkup(await HomePage({}));
 
     expect(markup).toContain('href="/hostels-in/lahore"');
     expect(markup).toContain("Hostels in Lahore");
@@ -65,7 +69,7 @@ describe("HomePage", () => {
     mocks.auth.mockResolvedValue(null);
     mocks.getCityLinks.mockResolvedValue([{ slug: "lahore", name: "Lahore", hostelCount: 20 }]);
 
-    const markup = renderToStaticMarkup(await HomePage());
+    const markup = renderToStaticMarkup(await HomePage({}));
 
     expect(markup).toContain("pages:/hostels-in/lahore:20");
   });
@@ -79,7 +83,7 @@ describe("HomePage", () => {
       },
     });
 
-    const markup = renderToStaticMarkup(await HomePage());
+    const markup = renderToStaticMarkup(await HomePage({}));
 
     expect(markup).toContain("Alex Student");
     expect(markup).toContain("student@example.com");
@@ -89,7 +93,7 @@ describe("HomePage", () => {
   it("passes an anonymous state when no session exists", async () => {
     mocks.auth.mockResolvedValue(null);
 
-    const markup = renderToStaticMarkup(await HomePage());
+    const markup = renderToStaticMarkup(await HomePage({}));
 
     expect(markup).toContain("Guest");
   });
@@ -102,7 +106,7 @@ describe("HomePage", () => {
     mocks.getCityLinks.mockClear();
     mocks.loadInitialHomeHostels.mockClear();
 
-    await expect(HomePage()).rejects.toThrow(`REDIRECT:${destination}`);
+    await expect(HomePage({})).rejects.toThrow(`REDIRECT:${destination}`);
     expect(mocks.getCityLinks).not.toHaveBeenCalled();
     expect(mocks.loadInitialHomeHostels).not.toHaveBeenCalled();
   });
@@ -111,7 +115,7 @@ describe("HomePage", () => {
     mocks.auth.mockResolvedValue(null);
     mocks.loadInitialHomeHostels.mockResolvedValue([{ name: "Green View" }, { name: "Blue Door" }]);
 
-    const markup = renderToStaticMarkup(await HomePage());
+    const markup = renderToStaticMarkup(await HomePage({}));
 
     expect(markup).toContain("Green View,Blue Door");
   });
@@ -145,6 +149,6 @@ describe("HomePage", () => {
   it("tells the home page to load listings itself when the server could not", async () => {
     mocks.auth.mockResolvedValue(null);
 
-    expect(renderToStaticMarkup(await HomePage())).toContain("browser-loads");
+    expect(renderToStaticMarkup(await HomePage({}))).toContain("browser-loads");
   });
 });
