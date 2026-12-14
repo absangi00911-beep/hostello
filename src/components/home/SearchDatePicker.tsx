@@ -12,6 +12,11 @@ interface SearchDatePickerProps {
 
 type DateMode = "dates" | "flexible";
 
+// On a short laptop window (about 650px of page height) the two-month popover is taller than
+// the room under the search bar, so its last week hid behind an inner scroll. Slightly smaller
+// day cells there keep the whole calendar in view; taller windows keep the 44px cells.
+const COMPACT_CELLS = "[@media(max-height:740px)]:[--cell-size:--spacing(9)]";
+
 const MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
@@ -80,14 +85,14 @@ export function SearchDatePicker({
     <div>
       <div
         aria-label="Date selection mode"
-        className="mb-5 flex w-fit gap-1 rounded-xl bg-surface-muted p-1"
+        className="mb-5 flex w-fit gap-1 rounded-xl bg-surface-muted p-1 [@media(max-height:740px)]:mb-3"
         role="tablist"
       >
         {(["dates", "flexible"] as const).map((option) => (
           <button
             aria-selected={mode === option}
             aria-controls={`search-date-${option}-panel`}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-0 px-4 text-label font-medium capitalize text-muted transition-colors hover:text-ink aria-selected:bg-white aria-selected:text-brand-dark aria-selected:shadow-[0_1px_3px_rgb(15_23_42_/_12%)] focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-2!"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-0 px-4 text-label font-medium text-muted transition-colors hover:text-ink aria-selected:bg-white aria-selected:text-brand-dark aria-selected:shadow-[0_1px_3px_rgb(15_23_42_/_12%)] focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-2!"
             id={`search-date-${option}-tab`}
             key={option}
             onClick={() => setMode(option)}
@@ -96,7 +101,7 @@ export function SearchDatePicker({
             tabIndex={mode === option ? 0 : -1}
             type="button"
           >
-            {option === "dates" ? "Dates" : "Flexible"}
+            {option === "dates" ? "Calendar" : "By month"}
           </button>
         ))}
       </div>
@@ -109,10 +114,11 @@ export function SearchDatePicker({
       >
         {mode === "dates" ? (
           <>
-            <p className="mb-3 text-label font-semibold text-ink">
+            <p className="mb-3 text-label font-semibold text-ink [@media(max-height:740px)]:mb-2">
               Choose a date
             </p>
             <Calendar
+              className={COMPACT_CELLS}
               defaultMonth={selected ?? today}
               disabled={{ before: today }}
               mode="single"
@@ -132,7 +138,7 @@ export function SearchDatePicker({
       >
         {mode === "flexible" ? (
           <>
-            <p className="mb-3 text-label font-semibold text-ink">
+            <p className="mb-3 text-label font-semibold text-ink [@media(max-height:740px)]:mb-2">
               {flexibleMonth
                 ? `Choose a move-in day in ${MONTH_FORMATTER.format(flexibleMonth)}`
                 : "Choose a month"}
@@ -170,6 +176,7 @@ export function SearchDatePicker({
                   Change month
                 </button>
                 <Calendar
+                  className={COMPACT_CELLS}
                   disabled={{ before: today }}
                   hideNavigation
                   mode="single"

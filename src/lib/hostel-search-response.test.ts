@@ -28,6 +28,8 @@ describe("fetchHostelSearchResults", () => {
         images: [],
         rating: 4.5,
         reviewCount: 2,
+        gender: "FEMALE",
+        verified: true,
         ownerId: "owner-private-id",
         owner: { id: "owner-private-id", name: "Host", email: "private@example.test" },
         featured: true,
@@ -50,6 +52,8 @@ describe("fetchHostelSearchResults", () => {
         images: [],
         rating: 4.5,
         reviewCount: 2,
+        gender: "FEMALE",
+        verified: true,
       },
     ]);
     expect(JSON.stringify(results)).not.toMatch(
@@ -68,6 +72,8 @@ describe("fetchHostelSearchResults", () => {
           images: true,
           rating: true,
           reviewCount: true,
+          gender: true,
+          verified: true,
         }),
       }),
     );

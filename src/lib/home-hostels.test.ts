@@ -46,9 +46,20 @@ describe("loadHomeHostelsByCity", () => {
     await loadHomeHostelsByCity("budget");
 
     const calls = mocks.search.mock.calls.map(([params]) => params);
-    expect(calls.slice(0, 2).every((p) => p.gender === "FEMALE" && p.sort === "newest")).toBe(true);
+    expect(calls.slice(0, 2).every((p) => p.gender === "FEMALE" && p.sort === "recommended")).toBe(true);
     expect(calls.slice(2, 4).every((p) => p.sort === "rating")).toBe(true);
-    expect(calls.slice(4, 6).every((p) => p.maxPrice === 20000)).toBe(true);
+    expect(calls.slice(4, 6).every((p) => p.maxPrice === 20000 && p.sort === "recommended")).toBe(true);
+  });
+
+  it("leads each city's row with verified hostels, newest first, on every tab but Top rated", async () => {
+    mocks.cities.mockResolvedValue([city("Lahore", 30)]);
+    mocks.search.mockResolvedValue({ hostelIds: [], total: 0, isSearchDegraded: false });
+
+    await loadHomeHostelsByCity("all");
+    await loadHomeHostelsByCity("top-rated");
+
+    const sorts = mocks.search.mock.calls.map(([params]) => params.sort);
+    expect(sorts).toEqual(["recommended", "rating"]);
   });
 
   it("lists a hostel once and leaves out cities with no matches", async () => {
@@ -63,7 +74,7 @@ describe("loadHomeHostelsByCity", () => {
     expect(mocks.fetchResults).toHaveBeenCalledWith(["a", "b", "c"]);
   });
 
-  it("falls back to the single newest-hostels query when there is no city list", async () => {
+  it("falls back to the single verified-first query when there is no city list", async () => {
     mocks.cities.mockResolvedValue([]);
     mocks.search.mockResolvedValue({ hostelIds: ["x"], total: 1, isSearchDegraded: false });
 
@@ -71,7 +82,7 @@ describe("loadHomeHostelsByCity", () => {
 
     expect(mocks.search).toHaveBeenCalledTimes(1);
     expect(mocks.search).toHaveBeenCalledWith(
-      expect.objectContaining({ sort: "newest", page: 1, limit: 50, city: undefined }),
+      expect.objectContaining({ sort: "recommended", page: 1, limit: 50, city: undefined }),
       undefined,
     );
     expect(result).toEqual({ data: [{ id: "x" }], total: 1 });

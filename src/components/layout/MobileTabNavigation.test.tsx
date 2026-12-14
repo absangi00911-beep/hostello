@@ -6,7 +6,7 @@ import { MobileTabNavigation } from "./MobileTabNavigation";
 const tabs = [
   { id: "explore", label: "Explore", href: "/" },
   { id: "wishlists", label: "Wishlists", href: "/wishlists" },
-  { id: "trips", label: "Trips", href: "/trips" },
+  { id: "trips", label: "Bookings", href: "/trips" },
   { id: "messages", label: "Messages", href: "/messages" },
   { id: "account", label: "Account", href: "/student" },
 ] as const;
@@ -46,7 +46,7 @@ describe("MobileTabNavigation", () => {
     }
   });
 
-  it("hides Trips and Messages from unauthenticated users", () => {
+  it("hides Bookings and Messages from unauthenticated users", () => {
     const markup = renderToStaticMarkup(
       <MobileTabNavigation activeTab="explore" role={null} />,
     );

@@ -12,7 +12,7 @@ import {
 export type Category = "all" | "women" | "top-rated" | "budget";
 
 const categories = [
-  { id: "all", label: "All stays", icon: Compass },
+  { id: "all", label: "All hostels", icon: Compass },
   { id: "women", label: "Women-only", icon: Users },
   { id: "top-rated", label: "Top rated", icon: Star },
   { id: "budget", label: "Under PKR 20k", icon: Banknote },

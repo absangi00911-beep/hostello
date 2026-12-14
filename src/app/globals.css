@@ -433,3 +433,24 @@ textarea[class~="border-line"]:not(:focus) {
     transform: translateX(100%);
   }
 }
+
+/* A status line that shows only when the wait is long enough to notice: it fades in after 300ms,
+   so a quick response never flashes it. Reduced motion keeps the delay and drops the fade. */
+@keyframes delayed-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.delayed-fade-in {
+  animation: delayed-fade-in 200ms ease-out 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delayed-fade-in {
+    animation-duration: 1ms;
+  }
+}

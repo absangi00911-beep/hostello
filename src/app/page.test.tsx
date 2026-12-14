@@ -15,6 +15,8 @@ vi.mock("@/components/home/ProductHome", () => ({
   default: ({
     accountUser,
     cityLinks,
+    cityPages,
+    initialCategory,
     initialHostels,
   }: {
     accountUser:
@@ -25,6 +27,8 @@ vi.mock("@/components/home/ProductHome", () => ({
         }
       | null;
     cityLinks?: React.ReactNode;
+    cityPages?: { href: string; hostelCount: number }[];
+    initialCategory?: string;
     initialHostels?: { name: string }[] | null;
   }) => (
     <div>
@@ -32,12 +36,14 @@ vi.mock("@/components/home/ProductHome", () => ({
       {accountUser?.email}
     {accountUser?.role}
     {cityLinks}
+    {cityPages?.map((page) => `pages:${page.href}:${page.hostelCount}`)}
+    {`tab:${initialCategory}`}
     {initialHostels === null ? "browser-loads" : initialHostels?.map((h) => h.name).join(",")}
   </div>
   ),
 }));
 
-import HomePage from "./page";
+import HomePage, { metadata } from "./page";
 
 describe("HomePage", () => {
   beforeEach(() => {
@@ -53,6 +59,15 @@ describe("HomePage", () => {
 
     expect(markup).toContain('href="/hostels-in/lahore"');
     expect(markup).toContain("Hostels in Lahore");
+  });
+
+  it("gives the home page each city's address and hostel count for the row links", async () => {
+    mocks.auth.mockResolvedValue(null);
+    mocks.getCityLinks.mockResolvedValue([{ slug: "lahore", name: "Lahore", hostelCount: 20 }]);
+
+    const markup = renderToStaticMarkup(await HomePage());
+
+    expect(markup).toContain("pages:/hostels-in/lahore:20");
   });
 
   it("passes the authenticated user's display details to the browse header", async () => {
@@ -99,6 +114,32 @@ describe("HomePage", () => {
     const markup = renderToStaticMarkup(await HomePage());
 
     expect(markup).toContain("Green View,Blue Door");
+  });
+
+  it("opens the tab named in the address and loads that tab's listings", async () => {
+    mocks.auth.mockResolvedValue(null);
+
+    const markup = renderToStaticMarkup(
+      await HomePage({ searchParams: Promise.resolve({ category: "women" }) }),
+    );
+
+    expect(mocks.loadInitialHomeHostels).toHaveBeenCalledWith("women");
+    expect(markup).toContain("tab:women");
+  });
+
+  it("opens the first tab when the address names a tab that does not exist", async () => {
+    mocks.auth.mockResolvedValue(null);
+
+    const markup = renderToStaticMarkup(
+      await HomePage({ searchParams: Promise.resolve({ category: "nope" }) }),
+    );
+
+    expect(mocks.loadInitialHomeHostels).toHaveBeenCalledWith("all");
+    expect(markup).toContain("tab:all");
+  });
+
+  it("points search engines at the plain home page for every tab address", () => {
+    expect(metadata.alternates?.canonical).toBe("/");
   });
 
   it("tells the home page to load listings itself when the server could not", async () => {

@@ -1,8 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// The address's query string, which decides the selected tab.
+const nav = vi.hoisted(() => ({ search: "" }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(nav.search),
 }));
 // Rendering the page without the app's provider: the login dialog is not under test here.
 vi.mock("@/components/auth/LoginDialogProvider", () => ({
@@ -13,6 +17,7 @@ import ProductHome, { fetchSavedHostelSlugs } from "./ProductHome";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  nav.search = "";
 });
 
 describe("fetchSavedHostelSlugs", () => {
@@ -81,6 +86,96 @@ describe("ProductHome server rendering", () => {
     expect(markup).not.toContain("Green View Hostel");
     expect(markup).toContain("skeleton-shimmer");
     expect(markup).toContain('role="status"');
-    expect(markup).toContain("Finding stays…");
+    expect(markup).toContain("Finding hostels…");
+  });
+
+  // The first selected tab button in the page (the header's), with its label.
+  const selectedTab = (markup: string) =>
+    markup.match(/<button aria-pressed="true"[^>]*>([\s\S]*?)<\/button>/)?.[1] ?? "";
+
+  it("selects the tab the address names", () => {
+    nav.search = "category=women";
+    const markup = renderToStaticMarkup(
+      <ProductHome accountUser={null} initialCategory="women" initialHostels={[listing]} />,
+    );
+
+    expect(selectedTab(markup)).toContain("Women-only");
+  });
+
+  it("selects the first tab for an unknown category in the address", () => {
+    nav.search = "category=nope";
+    const markup = renderToStaticMarkup(
+      <ProductHome accountUser={null} initialHostels={[listing]} />,
+    );
+
+    expect(selectedTab(markup)).toContain("All hostels");
+  });
+
+  it("does not pass the server's listings off as another tab's", () => {
+    // The address says women, but the listings in hand answer the first tab (a page restored
+    // from the browser's history can carry such props): say so and keep them unusable.
+    nav.search = "category=women";
+    const markup = renderToStaticMarkup(
+      <ProductHome accountUser={null} initialCategory="all" initialHostels={[listing]} />,
+    );
+
+    expect(markup).toContain("Loading women-only hostels…");
+    expect(markup).toContain('aria-busy="true"');
+    expect(markup).toContain("inert");
+  });
+
+  it("explains an empty tab and offers a way back to all stays", () => {
+    nav.search = "category=women";
+    const markup = renderToStaticMarkup(
+      <ProductHome accountUser={null} initialCategory="women" initialHostels={[]} />,
+    );
+
+    expect(markup).toContain("No women-only hostels right now.");
+    expect(markup).toContain("Show all hostels");
+    expect(markup).not.toContain("No active hostel listings yet.");
+  });
+
+  it("keeps the original message when there are no listings at all", () => {
+    const markup = renderToStaticMarkup(<ProductHome accountUser={null} initialHostels={[]} />);
+
+    expect(markup).toContain("No active hostel listings yet.");
+    expect(markup).not.toContain("Show all hostels");
+  });
+
+  const lahorePage = { name: "Lahore", hostelCount: 42, href: "/hostels-in/lahore" };
+
+  it("links a city row to the city's full list when the city has more hostels than the row shows", () => {
+    const markup = renderToStaticMarkup(
+      <ProductHome accountUser={null} cityPages={[lahorePage]} initialHostels={[listing]} />,
+    );
+
+    expect(markup).toContain('href="/hostels-in/lahore"');
+    expect(markup).toContain("Show all 42");
+  });
+
+  it("does not offer the full list when the row already shows every hostel", () => {
+    const markup = renderToStaticMarkup(
+      <ProductHome
+        accountUser={null}
+        cityPages={[{ ...lahorePage, hostelCount: 1 }]}
+        initialHostels={[listing]}
+      />,
+    );
+
+    expect(markup).not.toContain("Show all");
+  });
+
+  it("does not offer the city's full list under a tab that shows only some of it", () => {
+    nav.search = "category=women";
+    const markup = renderToStaticMarkup(
+      <ProductHome
+        accountUser={null}
+        cityPages={[lahorePage]}
+        initialCategory="women"
+        initialHostels={[listing]}
+      />,
+    );
+
+    expect(markup).not.toContain("Show all 42");
   });
 });

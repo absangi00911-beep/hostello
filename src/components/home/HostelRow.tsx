@@ -5,7 +5,9 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronRight,
   Heart,
+  ShieldCheck,
   Star,
 } from "@/components/icons/HostelloIcons";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
@@ -13,8 +15,17 @@ import { useAnimationControls, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoginDialogTrigger } from "@/components/auth/LoginDialogTrigger";
 import type { BrowseAccountUser } from "@/components/auth/BrowseAccountMenu";
-import { hostelCardImageClassName } from "@/components/hostel-card-styles";
+import {
+  hostelCardChipClassName,
+  hostelCardImageClassName,
+  hostelRowColumnsClassName,
+} from "@/components/hostel-card-styles";
 import { HostelCardImage } from "@/components/HostelCardImage";
+import {
+  HOSTEL_PRICE_UNIT_LABEL,
+  hostelGenderBadgeLabel,
+  type HostelGender,
+} from "@/lib/hostel-card-labels";
 import { getScrollBehavior } from "@/lib/scroll-behavior";
 import {
   HostelCardImageZoom,
@@ -33,6 +44,9 @@ export interface HostelListing {
   images: string[];
   rating: number;
   reviewCount: number;
+  /** Who the hostel is for. Optional so a listing built without it still renders. */
+  gender?: HostelGender;
+  verified?: boolean;
 }
 
 const favoriteButtonClassName =
@@ -171,6 +185,7 @@ export function HostelRow({
   favoriteStateReady,
   favoriteError,
   onFavoriteChange,
+  seeAll,
 }: {
   city: string;
   hostels: HostelListing[];
@@ -180,6 +195,8 @@ export function HostelRow({
   favoriteStateReady: boolean;
   favoriteError: string | null;
   onFavoriteChange: (slug: string, saved: boolean) => void;
+  /** The city's full list, offered when the city has more hostels than this row shows. */
+  seeAll?: { href: string; count: number };
 }) {
   const carouselRef = useRef<HTMLDivElement | null>(null);
   // Cards fade and slide into place when the row's hostels change (a new category, say).
@@ -188,6 +205,41 @@ export function HostelRow({
     carouselRef.current = node;
     autoAnimateRef(node);
   }, [autoAnimateRef]);
+
+  // Which way the row can still scroll. It starts as "at the first card, more to come" so the
+  // server markup is sensible; the effect below measures the real row.
+  const [scrollState, setScrollState] = useState({ canScrollLeft: false, canScrollRight: true });
+  const updateScrollState = useCallback(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    const next = {
+      canScrollLeft: carousel.scrollLeft > 1,
+      canScrollRight: carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 1,
+    };
+    setScrollState((current) =>
+      current.canScrollLeft === next.canScrollLeft &&
+      current.canScrollRight === next.canScrollRight
+        ? current
+        : next,
+    );
+  }, []);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    const frame = requestAnimationFrame(updateScrollState);
+    carousel.addEventListener("scroll", updateScrollState, { passive: true });
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateScrollState);
+    observer?.observe(carousel);
+    return () => {
+      cancelAnimationFrame(frame);
+      carousel.removeEventListener("scroll", updateScrollState);
+      observer?.disconnect();
+    };
+  }, [updateScrollState, hostels]);
+
+  const arrowsUseful = scrollState.canScrollLeft || scrollState.canScrollRight;
 
   function scrollCarousel(direction: -1 | 1) {
     const carousel = carouselRef.current;
@@ -201,32 +253,49 @@ export function HostelRow({
 
   return (
     <section className="mb-7" aria-labelledby={`stays-${city}`}>
-      <div className="mb-3 flex items-center justify-between gap-[18px]">
-        <h2 className="m-0 min-w-0 text-title font-bold leading-[1.43] tracking-0" id={`stays-${city}`}>
-          Stays in {city}
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-[18px]">
+        <h2 className="m-0 min-w-0 text-title [@media(min-width:721px)]:text-headline font-bold leading-[1.43] tracking-0" id={`stays-${city}`}>
+          Hostels in {city}
         </h2>
-        <div className="flex flex-[0_0_auto] gap-2">
-          <button
-            aria-label={`Scroll ${city} listings left`}
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 hover:border-ink hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 btn-secondary"
-            onClick={() => scrollCarousel(-1)}
-            type="button"
+        <div className="flex flex-[0_0_auto] items-center gap-3">
+          {seeAll ? (
+            <Link
+              aria-label={`Show all ${seeAll.count} hostels in ${city}`}
+              className="inline-flex min-h-11 items-center gap-0.5 rounded-lg px-1 text-label font-semibold whitespace-nowrap text-ink no-underline underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              href={seeAll.href}
+            >
+              {`Show all ${seeAll.count}`}
+              <ChevronRight aria-hidden="true" size={16} />
+            </Link>
+          ) : null}
+          {/* Nothing to scroll means no arrows, and phones swipe, so they never show there. */}
+          <div
+            className={`${arrowsUseful ? "flex" : "hidden"} flex-[0_0_auto] gap-2 [@media(hover:none)_and_(pointer:coarse)]:hidden`}
           >
-            <ArrowLeft aria-hidden="true" size={16} />
-          </button>
-          <button
-            aria-label={`Scroll ${city} listings right`}
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 hover:border-ink hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 btn-secondary"
-            onClick={() => scrollCarousel(1)}
-            type="button"
-          >
-            <ArrowRight aria-hidden="true" size={16} />
-          </button>
+            <button
+              aria-disabled={!scrollState.canScrollLeft}
+              aria-label={`Scroll ${city} listings left`}
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 hover:border-ink hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-line aria-disabled:hover:bg-white aria-disabled:active:translate-y-0 aria-disabled:active:bg-white btn-secondary"
+              onClick={() => scrollCarousel(-1)}
+              type="button"
+            >
+              <ArrowLeft aria-hidden="true" size={16} />
+            </button>
+            <button
+              aria-disabled={!scrollState.canScrollRight}
+              aria-label={`Scroll ${city} listings right`}
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink shadow-[0_1px_2px_rgb(15_23_42/0.06)] transition-[background-color,border-color,box-shadow,translate] duration-150 hover:border-ink hover:bg-surface-muted active:translate-y-px active:bg-line active:shadow-none disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none motion-reduce:active:translate-y-0 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-line aria-disabled:hover:bg-white aria-disabled:active:translate-y-0 aria-disabled:active:bg-white btn-secondary"
+              onClick={() => scrollCarousel(1)}
+              type="button"
+            >
+              <ArrowRight aria-hidden="true" size={16} />
+            </button>
+          </div>
         </div>
       </div>
 
       <div
-        className="hostel-carousel -mt-[6px] grid grid-flow-col auto-cols-[calc(14.085%_-_13.8px)] gap-[14px] overflow-x-auto overscroll-x-contain px-2 pt-[6px] pb-[10px] [scroll-padding-inline:8px] snap-x snap-mandatory [scrollbar-width:none] [@media(min-width:721px)_and_(max-width:1100px)]:auto-cols-[calc(24.39%_-_11.71px)] [@media(min-width:721px)_and_(max-width:1100px)]:gap-3 [@media(max-width:720px)]:auto-cols-[calc(50%_-_5px)] [@media(max-width:720px)]:gap-3 [@media(max-width:720px)]:ml-[-20px] [@media(max-width:720px)]:mr-[-20px] [@media(max-width:720px)]:px-0 [@media(max-width:720px)]:pl-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:pr-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:[scroll-padding-inline:calc(4.545%_+_10.36px)]"
+        className={`hostel-carousel -mt-[6px] grid grid-flow-col ${hostelRowColumnsClassName} gap-[14px] overflow-x-auto overscroll-x-contain px-2 pt-[6px] pb-[10px] [scroll-padding-inline:8px] snap-x snap-mandatory [scrollbar-width:none] [@media(min-width:721px)_and_(max-width:1100px)]:auto-cols-[calc(24.39%_-_11.71px)] [@media(min-width:721px)_and_(max-width:1100px)]:gap-3 [@media(max-width:720px)]:auto-cols-[calc(50%_-_5px)] [@media(max-width:720px)]:gap-3 [@media(max-width:720px)]:ml-[-20px] [@media(max-width:720px)]:mr-[-20px] [@media(max-width:720px)]:px-0 [@media(max-width:720px)]:pl-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:pr-[calc(4.545%_+_12.18px)] [@media(max-width:720px)]:[scroll-padding-inline:calc(4.545%_+_10.36px)]`}
         ref={setCarouselRef}
         role="region"
         aria-label={`Hostel listings in ${city}`}
@@ -255,6 +324,17 @@ export function HostelRow({
                       src={image}
                     />
                   </HostelCardImageZoom>
+                  {hostel.gender ? (
+                    <span className={`${hostelCardChipClassName} absolute top-2 left-2`}>
+                      <span className="min-w-0 truncate">{hostelGenderBadgeLabel(hostel.gender)}</span>
+                    </span>
+                  ) : null}
+                  {hostel.verified ? (
+                    <span className={`${hostelCardChipClassName} absolute bottom-2 left-2`}>
+                      <ShieldCheck aria-hidden="true" className="shrink-0 text-brand-dark" size={14} />
+                      <span className="min-w-0 truncate">Verified</span>
+                    </span>
+                  ) : null}
                 </div>
                 <div className="hostel-card-details px-[2px] pt-2 pb-1 [@media(max-width:720px)]:px-0">
                   <h3
@@ -264,10 +344,12 @@ export function HostelRow({
                   >
                     {hostel.name}
                   </h3>
-                  <p className="hostel-card-price m-0 mb-[5px] overflow-hidden text-label leading-[1.43] font-semibold text-ellipsis whitespace-nowrap [@media(max-width:720px)]:text-label [font-family:var(--font-inter),_sans-serif]">
-                    PKR {hostel.pricePerMonth.toLocaleString("en-PK")}
-                    <span className="text-meta font-[450] text-muted [@media(max-width:720px)]:text-meta">
-                      {" / month"}
+                  <p className="hostel-card-price m-0 mb-[5px] leading-[1.35] [font-family:var(--font-inter),_sans-serif]">
+                    <span className="block overflow-hidden text-label font-semibold text-ellipsis whitespace-nowrap">
+                      {`From PKR ${hostel.pricePerMonth.toLocaleString("en-PK")}`}
+                    </span>
+                    <span className="block text-meta font-[450] text-muted">
+                      {HOSTEL_PRICE_UNIT_LABEL}
                     </span>
                   </p>
                   <div className="hostel-card-meta flex items-start justify-between gap-[7px] text-meta text-muted">

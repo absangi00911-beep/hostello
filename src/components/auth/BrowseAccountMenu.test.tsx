@@ -133,7 +133,7 @@ describe("BrowseAccountMenu", () => {
       "STUDENT",
       [
         ["/student", "Overview"],
-        ["/trips", "Trips"],
+        ["/trips", "Bookings"],
         ["/wishlists", "Wishlists"],
         ["/messages", "Messages"],
         ["/student/availability-alerts", "Availability alerts"],

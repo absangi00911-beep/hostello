@@ -133,6 +133,15 @@ describe("Typesense success path", () => {
     );
   });
 
+  it("passes the recommended sort (verified first, then newest) to Typesense", async () => {
+    await searchHostelsWithFallback(baseParams({ sort: "recommended" }));
+
+    expect(searchHostels).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ sort: "recommended" }),
+    );
+  });
+
   it("passes explicit sort to Typesense", async () => {
     await searchHostelsWithFallback(baseParams({ sort: "rating" }));
 
@@ -474,6 +483,22 @@ describe("Prisma fallback — triggered on any Typesense error", () => {
     const result = await searchHostelsWithFallback(baseParams());
 
     expect(result.isSearchDegraded).toBe(true);
+  });
+
+  it("orders the recommended sort verified first, then newest", async () => {
+    await searchHostelsWithFallback(baseParams({ sort: "recommended" }));
+
+    expect(db.hostel.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: [{ verified: "desc" }, { createdAt: "desc" }] }),
+    );
+  });
+
+  it("keeps newest as a plain newest-first order", async () => {
+    await searchHostelsWithFallback(baseParams({ sort: "newest" }));
+
+    expect(db.hostel.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { createdAt: "desc" } }),
+    );
   });
 
   it("returns hostelIds from Prisma", async () => {

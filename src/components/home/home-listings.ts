@@ -9,6 +9,27 @@ import type { HostelListing } from "./HostelRow";
 /** The tab selected when the page opens: the listing the server renders. */
 export const INITIAL_HOME_CATEGORY: Category = "all";
 
+/** A city's own page: the name listings carry for it, its active hostel count and its address. */
+export interface HomeCityPage {
+  name: string;
+  hostelCount: number;
+  href: string;
+}
+
+/** The tabs, in display order. The tab API and the page's `?category=` accept exactly these. */
+export const HOME_CATEGORIES: readonly Category[] = ["all", "women", "top-rated", "budget"];
+
+/** The tab a `?category=` value names; a missing or unknown value is the opening tab. */
+export function parseHomeCategory(value: string | readonly string[] | null | undefined): Category {
+  const requested = typeof value === "string" ? value : value?.[0];
+  return HOME_CATEGORIES.find((category) => category === requested) ?? INITIAL_HOME_CATEGORY;
+}
+
+/** Where a tab lives: the plain page for the opening tab, `?category=…` for the others. */
+export function homeCategoryHref(pathname: string, category: Category): string {
+  return category === INITIAL_HOME_CATEGORY ? pathname : `${pathname}?category=${category}`;
+}
+
 /** The listing request for a category tab. The server and the browser use this same builder. */
 export function buildHomeListingsQuery(category: Category): URLSearchParams {
   const params = new URLSearchParams({

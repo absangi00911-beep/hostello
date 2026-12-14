@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("guest_can_still_start_the_host_sign_up_flow", async ({ page }) => {
   await page.goto("/");
 
-  const becomeHost = page.getByRole("link", { name: "Become a host" });
+  const becomeHost = page.getByRole("link", { name: "List your hostel" }).first();
   await expect(becomeHost).toBeVisible();
   await expect(becomeHost).toHaveAttribute("href", "/signup?role=OWNER");
 });

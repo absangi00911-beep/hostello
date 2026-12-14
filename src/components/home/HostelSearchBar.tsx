@@ -1,5 +1,6 @@
 "use client";
 
+import { HostelloBrand } from "@/components/brand/HostelloBrand";
 import { Search, X } from "@/components/icons/HostelloIcons";
 import {
   useId,
@@ -260,10 +261,17 @@ export function HostelSearchBar({
 
   return (
     <section
-      className="w-full border-b border-line bg-surface py-[14px] [@media(max-width:720px)]:py-3 [@media(max-width:720px)]:pb-[10px]"
-      aria-label="Search stays"
+      className="w-full border-b border-line bg-surface py-[14px] [@media(max-width:720px)]:py-3 [@media(max-width:720px)]:pt-1 [@media(max-width:720px)]:pb-[10px]"
+      aria-label="Search hostels"
     >
       <div className="mx-auto w-[min(1920px,calc(100%-var(--page-gutter-total)))] [@media(max-width:960px)]:w-[min(calc(100%-var(--page-gutter-tablet)),1344px)] [@media(max-width:720px)]:w-[min(calc(100%-var(--page-gutter-mobile)),600px)]! [@media(max-width:420px)]:w-[calc(100%-var(--page-gutter-mobile))]">
+        {/* Phones have no site header on this page, so the brand sits above the search. */}
+        <div className="hidden [@media(max-width:720px)]:block">
+          <HostelloBrand
+            className="inline-flex min-h-11 items-center text-brand"
+            size="compact"
+          />
+        </div>
         <button
           aria-label="Start your search"
           className="hidden min-h-14 w-full cursor-pointer items-center justify-center gap-[11px] rounded-full border border-line bg-white px-[18px] py-3 text-body font-semibold text-ink shadow-[0_4px_14px_rgb(15_23_42/8%)] transition-[box-shadow,transform] duration-[180ms] active:scale-[0.99] focus-visible:outline-2! focus-visible:outline-brand! focus-visible:outline-offset-[3px]! [@media(max-width:720px)]:flex motion-reduce:active:transform-none!"
@@ -280,14 +288,14 @@ export function HostelSearchBar({
           }}
           open={mobileSearchOpen}
         >
-          <DrawerContent aria-label="Search stays" className="text-ink">
+          <DrawerContent aria-label="Search hostels" className="text-ink">
             <div
               className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))]"
               data-vaul-no-drag
             >
               <div className="mx-auto w-[min(100%,560px)]">
                 <DrawerHeader className="mb-5 min-h-11">
-                  <DrawerTitle>Search stays</DrawerTitle>
+                  <DrawerTitle>Search hostels</DrawerTitle>
                   <DrawerDescription className="sr-only">
                     Choose where, when and how many students.
                   </DrawerDescription>

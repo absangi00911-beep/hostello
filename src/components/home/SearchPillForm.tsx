@@ -55,17 +55,17 @@ export function SearchPillForm({
   onToggleDate,
   onToggleStudents,
 }: SearchPillFormProps) {
-  const dateSummary = moveInDate ? formatMoveInDate(moveInDate) : "Add dates";
+  const dateSummary = moveInDate ? formatMoveInDate(moveInDate) : "Add a date";
 
   return (
     <form
-      className={`relative mx-auto grid min-h-16 w-[min(640px,100%)] grid-cols-3 items-stretch gap-0 rounded-xl border border-line bg-surface p-1 transition-colors duration-[180ms] [@media(max-width:960px)]:w-[min(640px,100%)] [@media(max-width:720px)]:grid-cols-2${inDialog ? " [@media(max-width:720px)]:mx-0" : " [@media(max-width:720px)]:hidden"}`}
+      className={`relative mx-auto grid min-h-16 w-[min(640px,100%)] grid-cols-3 items-stretch gap-0 rounded-xl border border-line bg-surface p-1 transition-colors duration-[180ms] [@media(max-width:960px)]:w-[min(640px,100%)] [@media(max-width:720px)]:grid-cols-2 ${inDialog ? "[@media(max-width:720px)]:mx-0" : "[@media(max-width:720px)]:hidden"}`}
       onKeyDown={onKeyDown}
       onSubmit={onSubmit}
       ref={formRef}
       role="search"
     >
-      <div className={`peer/where group/where flex min-h-14 min-w-0 cursor-text flex-col justify-center gap-px rounded-lg px-5 transition-[background-color,box-shadow] duration-150 [@media(hover:hover)]:hover:bg-surface-muted focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-brand/30 motion-reduce:transition-none${activePanel === "where" ? " bg-surface-muted" : ""} [@media(max-width:720px)]:col-span-full [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:border-b [@media(max-width:720px)]:border-line [@media(max-width:720px)]:pb-[7px]`}>
+      <div className={`peer/where group/where flex min-h-14 min-w-0 cursor-text flex-col justify-center gap-px rounded-lg px-5 transition-[background-color,box-shadow] duration-150 [@media(hover:hover)]:hover:bg-surface-muted focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-brand motion-reduce:transition-none ${activePanel === "where" ? "bg-surface-muted" : ""} [@media(max-width:720px)]:col-span-full [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:border-b [@media(max-width:720px)]:border-line [@media(max-width:720px)]:pb-[7px]`}>
         <label
           className="text-label leading-[1.3] font-semibold text-ink"
           htmlFor={inDialog ? "mobile-destination" : "desktop-destination"}
@@ -98,7 +98,7 @@ export function SearchPillForm({
           )}
         </div>
       </div>
-      <div className={`peer/move-in group/move-in relative flex min-h-14 min-w-0 cursor-pointer flex-col justify-center gap-px rounded-lg px-5 transition-[background-color,box-shadow] duration-150 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-px before:bg-line before:transition-opacity peer-hover/where:before:opacity-0 peer-focus/where:before:opacity-0 [@media(hover:hover)]:hover:bg-surface-muted [@media(hover:hover)]:hover:before:opacity-0 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-brand/30 motion-reduce:transition-none${activePanel === "date" ? " bg-surface-muted before:opacity-0" : ""} [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:pl-3 [@media(max-width:720px)]:before:opacity-0`}>
+      <div className={`peer/move-in group/move-in relative flex min-h-14 min-w-0 cursor-pointer flex-col justify-center gap-px rounded-lg px-5 transition-[background-color,box-shadow] duration-150 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-px before:bg-line before:transition-opacity peer-hover/where:before:opacity-0 peer-focus/where:before:opacity-0 [@media(hover:hover)]:hover:bg-surface-muted [@media(hover:hover)]:hover:before:opacity-0 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-brand motion-reduce:transition-none ${activePanel === "date" ? "bg-surface-muted before:opacity-0" : ""} [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:pl-3 [@media(max-width:720px)]:before:opacity-0`}>
         <span className="text-label leading-[1.3] font-semibold text-ink">
           Move-in
         </span>
@@ -113,18 +113,18 @@ export function SearchPillForm({
         </button>
       </div>
       <div
-        aria-label="Guests and search"
-        className={`relative flex min-h-14 min-w-0 items-center justify-between rounded-lg pr-1 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-px before:bg-line before:transition-opacity peer-hover/move-in:before:opacity-0 peer-focus/move-in:before:opacity-0${activePanel === "students" ? " bg-surface-muted before:opacity-0" : ""} [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:before:top-3 [@media(max-width:720px)]:before:bottom-3`}
+        aria-label="Students and search"
+        className={`relative flex min-h-14 min-w-0 items-center justify-between rounded-lg pr-1 before:absolute before:top-3 before:bottom-3 before:left-0 before:w-px before:bg-line before:transition-opacity peer-hover/move-in:before:opacity-0 peer-focus/move-in:before:opacity-0 ${activePanel === "students" ? "bg-surface-muted before:opacity-0" : ""} [@media(max-width:720px)]:min-h-12 [@media(max-width:720px)]:before:top-3 [@media(max-width:720px)]:before:bottom-3`}
         role="group"
       >
         <button
           aria-expanded={activePanel === "students"}
-          className={`flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col justify-center gap-px rounded-lg border-0 bg-transparent px-5 text-left transition-colors duration-150 hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-2! focus-visible:outline-brand! motion-reduce:transition-none${activePanel === "students" ? " bg-surface-muted" : ""} [@media(max-width:720px)]:min-h-11 [@media(max-width:720px)]:px-3`}
+          className={`flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col justify-center gap-px rounded-lg border-0 bg-transparent px-5 text-left transition-colors duration-150 hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-2! focus-visible:outline-brand! motion-reduce:transition-none ${activePanel === "students" ? "bg-surface-muted" : ""} [@media(max-width:720px)]:min-h-11 [@media(max-width:720px)]:px-3`}
           onClick={onToggleStudents}
           type="button"
         >
           <span className="text-label leading-[1.3] font-semibold text-ink">
-            Guests
+            Students
           </span>
           <span className="truncate text-label leading-[1.4] text-muted">
             {studentCount} {studentCount === 1 ? "student" : "students"}

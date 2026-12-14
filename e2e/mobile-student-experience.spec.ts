@@ -86,7 +86,7 @@ test("mobile_explore_submits_destination_move_in_date_and_guests", async ({
   ).toHaveAttribute("aria-current", "page");
 
   await page.getByRole("button", { name: "Start your search" }).click();
-  const searchDialog = page.getByRole("dialog", { name: "Search stays" });
+  const searchDialog = page.getByRole("dialog", { name: "Search hostels" });
   await expect(searchDialog).toBeVisible();
   await searchDialog.getByRole("searchbox", { name: "Destination" }).fill("Murree");
   await expect(
@@ -104,7 +104,7 @@ test("mobile_explore_submits_destination_move_in_date_and_guests", async ({
     String(selectedDate.getDate()).padStart(2, "0"),
   ].join("-");
   await dateButton.click();
-  await searchDialog.getByRole("button", { name: "Guests" }).click();
+  await searchDialog.getByRole("button", { name: "Students" }).click();
   await searchDialog.getByRole("button", { name: "Increase students" }).click();
   await searchDialog.getByRole("button", { name: "Close search" }).click();
   await expect(searchDialog).toBeHidden();

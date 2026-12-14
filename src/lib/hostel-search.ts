@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/client";
-import { searchHostels, type TypesenseSearchHit, type TypesenseSearchResult, type HostelDocument } from "@/lib/typesense";
+import { searchHostels, type HostelSort, type TypesenseSearchHit, type TypesenseSearchResult, type HostelDocument } from "@/lib/typesense";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { logOperationalEvent, type OperationalLogContext } from "@/lib/operational-logger";
 import {
@@ -28,7 +28,7 @@ export interface SearchParams {
   checkOut?: Date;
   guests?: number;
   nearby?: NearbyCoordinates;
-  sort?: "price_asc" | "price_desc" | "rating" | "newest";
+  sort?: HostelSort;
   page: number;
   limit: number;
 }
@@ -74,7 +74,8 @@ function buildWhereClause(params: SearchParams): Prisma.HostelWhereInput {
 
 function buildOrderByClause(
   sort: SearchParams["sort"],
-): Prisma.HostelOrderByWithRelationInput {
+): Prisma.HostelOrderByWithRelationInput | Prisma.HostelOrderByWithRelationInput[] {
+  if (sort === "recommended") return [{ verified: "desc" }, { createdAt: "desc" }];
   if (sort === "price_asc") return { pricePerMonth: "asc" };
   if (sort === "price_desc") return { pricePerMonth: "desc" };
   if (sort === "rating") return { rating: "desc" };

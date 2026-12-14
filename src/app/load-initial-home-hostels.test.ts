@@ -49,7 +49,16 @@ describe("loadInitialHomeHostels", () => {
     await loadInitialHomeHostels();
 
     expect(mocks.search).toHaveBeenCalledWith(
-      expect.objectContaining({ sort: "newest", page: 1, limit: 50, gender: undefined, maxPrice: undefined }),
+      expect.objectContaining({ sort: "recommended", page: 1, limit: 50, gender: undefined, maxPrice: undefined }),
+      { request_id: "req-1" },
+    );
+  });
+
+  it("loads the tab the address names, not always the opening one", async () => {
+    await loadInitialHomeHostels("women");
+
+    expect(mocks.search).toHaveBeenCalledWith(
+      expect.objectContaining({ gender: "FEMALE" }),
       { request_id: "req-1" },
     );
   });

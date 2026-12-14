@@ -252,6 +252,26 @@ export function quoteFilterValue(value: string): string {
  * @returns TypesenseSearchResult with properly typed hits and metadata
  * @throws Error if search fails
  */
+export type HostelSort = "price_asc" | "price_desc" | "rating" | "newest" | "recommended";
+
+/**
+ * The Typesense sort_by for a sort option. "recommended" lists verified hostels first, newest
+ * first within each group. A bool field cannot be sorted on directly, so _eval scores the
+ * verified documents 1 and the rest 0 (Typesense 0.25 and later). A cluster that rejects it
+ * makes the search fall back to Postgres, which orders the same way.
+ */
+export function typesenseSortBy(sort: HostelSort): string {
+  return (
+    {
+      price_asc: "pricePerMonth:asc",
+      price_desc: "pricePerMonth:desc",
+      rating: "rating:desc",
+      newest: "createdAt:desc",
+      recommended: "_eval(verified:true):desc,createdAt:desc",
+    }[sort] || "createdAt:desc"
+  );
+}
+
 export async function searchHostels(
   q: string,
   options: {
@@ -262,7 +282,7 @@ export async function searchHostels(
     maxPrice?: number;
     amenities?: string[];
     verified?: boolean;
-    sort?: "price_asc" | "price_desc" | "rating" | "newest";
+    sort?: HostelSort;
     page?: number;
     limit?: number;
   }
@@ -316,13 +336,7 @@ export async function searchHostels(
 
   const filterBy = filters.length > 0 ? filters.join(" && ") : undefined;
 
-  // Map sort options to Typesense sort
-  const sortBy = {
-    price_asc: "pricePerMonth:asc",
-    price_desc: "pricePerMonth:desc",
-    rating: "rating:desc",
-    newest: "createdAt:desc",
-  }[sort] || "createdAt:desc";
+  const sortBy = typesenseSortBy(sort);
 
   const searchParams: SearchParams<HostelDocument> = {
     q: q || "*", // Use * for wildcard search

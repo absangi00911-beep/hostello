@@ -65,7 +65,7 @@ const POPOVER_LAYOUT: Record<
   date: {
     align: "center",
     className:
-      "max-h-[min(70dvh,640px)] w-[min(700px,calc(100vw-32px))] overflow-y-auto p-5",
+      "max-h-[min(70dvh,640px)] w-[min(700px,calc(100vw-32px))] overflow-y-auto p-5 [@media(max-height:740px)]:w-[min(584px,calc(100vw-32px))] [@media(max-height:740px)]:p-4",
   },
   students: {
     align: "end",

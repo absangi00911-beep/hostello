@@ -22,7 +22,7 @@ describe("BrowseAccountActions", () => {
       <BrowseAccountActions user={{ role: "STUDENT" }} />,
     );
 
-    expect(markup).not.toContain("Become a host");
+    expect(markup).not.toContain("List your hostel");
   });
 
   it("does not render a standalone Messages link", () => {
@@ -42,7 +42,7 @@ describe("BrowseAccountActions", () => {
       <BrowseAccountActions user={user} />,
     );
 
-    expect(markup).toContain("Become a host");
+    expect(markup).toContain("List your hostel");
     expect(markup).toContain('href="/signup?role=OWNER"');
   });
 });

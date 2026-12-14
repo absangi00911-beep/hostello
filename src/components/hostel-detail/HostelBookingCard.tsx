@@ -471,7 +471,7 @@ export function HostelBookingCard({
       if (!booking) {
         setSubmissionUncertain(true);
         setMessage(
-          "We couldn't confirm the request status. Check Trips before trying again.",
+          "We couldn't confirm the request status. Check Bookings before trying again.",
         );
         return;
       }
@@ -480,7 +480,7 @@ export function HostelBookingCard({
     } catch {
       setSubmissionUncertain(true);
       setMessage(
-        "We couldn't confirm the request status. Check Trips before trying again.",
+        "We couldn't confirm the request status. Check Bookings before trying again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -785,10 +785,10 @@ export function HostelBookingCard({
           )}
           {submissionUncertain && (
             <p className="m-0 text-label text-danger" role="alert">
-              We couldn't confirm the request status. Check Trips before trying again.
+              We couldn't confirm the request status. Check Bookings before trying again.
               {" "}
               <a className="font-semibold text-brand-dark underline" href="/trips">
-                Check Trips
+                Check Bookings
               </a>
             </p>
           )}

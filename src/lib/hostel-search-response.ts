@@ -15,6 +15,8 @@ export async function fetchHostelSearchResults(hostelIds: string[]) {
           images: true,
           rating: true,
           reviewCount: true,
+          gender: true,
+          verified: true,
         },
       })
     : [];
@@ -34,5 +36,7 @@ export async function fetchHostelSearchResults(hostelIds: string[]) {
       images: hostel.images,
       rating: hostel.rating,
       reviewCount: hostel.reviewCount,
+      gender: hostel.gender,
+      verified: hostel.verified,
     }));
 }

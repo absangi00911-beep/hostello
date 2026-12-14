@@ -58,7 +58,7 @@ export const studentNavigationGroups: readonly StudentNavGroup[] = [
   {
     label: "My stays",
     items: [
-      { id: "trips", label: "Trips", href: "/trips", icon: Calendar, tab: "trips" },
+      { id: "trips", label: "Bookings", href: "/trips", icon: Calendar, tab: "trips" },
       { id: "wishlists", label: "Wishlists", href: "/wishlists", icon: Heart, tab: "wishlists" },
       {
         id: "alerts",

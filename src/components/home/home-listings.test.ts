@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  HOME_CATEGORIES,
   INITIAL_HOME_CATEGORY,
   buildHomeListingsQuery,
+  homeCategoryHref,
   isHostelListing,
   isHostelSearchResponse,
+  parseHomeCategory,
 } from "./home-listings";
 
 const listing = (overrides: Record<string, unknown> = {}) => ({
@@ -76,5 +79,29 @@ describe("isHostelSearchResponse", () => {
     ]) {
       expect(isHostelSearchResponse(bad)).toBe(false);
     }
+  });
+});
+
+describe("parseHomeCategory", () => {
+  it("accepts every tab", () => {
+    for (const category of HOME_CATEGORIES) expect(parseHomeCategory(category)).toBe(category);
+  });
+
+  it("falls back to the opening tab for a missing or unknown value", () => {
+    for (const value of [undefined, null, "", "nope", "WOMEN", ["nope"]]) {
+      expect(parseHomeCategory(value)).toBe(INITIAL_HOME_CATEGORY);
+    }
+  });
+
+  it("uses the first value when the parameter is repeated", () => {
+    expect(parseHomeCategory(["women", "budget"])).toBe("women");
+  });
+});
+
+describe("homeCategoryHref", () => {
+  it("keeps the opening tab at the plain page and puts the others in the address", () => {
+    expect(homeCategoryHref("/", "all")).toBe("/");
+    expect(homeCategoryHref("/", "women")).toBe("/?category=women");
+    expect(homeCategoryHref("/", "budget")).toBe("/?category=budget");
   });
 });

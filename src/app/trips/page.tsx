@@ -6,7 +6,7 @@ import { TripsPage } from "@/components/student/TripsPage";
 import { buttonClassName } from "@/components/ui/buttonStyles";
 import { auth } from "@/lib/auth/config";
 
-export const metadata: Metadata = { title: "Trips" };
+export const metadata: Metadata = { title: "Bookings" };
 
 export default async function TripsRoute() {
   const session = await auth();
@@ -28,7 +28,7 @@ export default async function TripsRoute() {
       }
       active="trips"
       description="Your hostel bookings, payments and stay dates."
-      title="Trips"
+      title="Bookings"
       user={{
         name: session.user.name,
         email: session.user.email,

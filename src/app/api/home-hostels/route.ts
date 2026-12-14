@@ -6,11 +6,11 @@
 import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import type { Category } from "@/components/home/BrowseCategoryNav";
+import { HOME_CATEGORIES } from "@/components/home/home-listings";
 import { HOME_HOSTELS_REVALIDATE_SECONDS, loadHomeHostelsByCity } from "@/lib/home-hostels";
 import { getSafeErrorSummary } from "@/lib/safe-error";
 import { getIp, rateLimit } from "@/lib/rate-limit";
 
-const CATEGORIES: readonly Category[] = ["all", "women", "top-rated", "budget"];
 const MAX_REQUESTS_PER_MINUTE = 120;
 
 const getCachedHomeHostels = unstable_cache(
@@ -22,7 +22,7 @@ const getCachedHomeHostels = unstable_cache(
 export async function GET(req: NextRequest) {
   try {
     const category = req.nextUrl.searchParams.get("category") ?? "all";
-    if (!CATEGORIES.includes(category as Category)) {
+    if (!HOME_CATEGORIES.includes(category as Category)) {
       return NextResponse.json({ error: "Unknown category." }, { status: 400 });
     }
 

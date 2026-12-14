@@ -91,7 +91,7 @@ async function loadMockedHomeListings(page: import("@playwright/test").Page) {
 
   await categories.getByRole("button", { name: "Top rated" }).click();
   await expect(firstLahoreListing).toBeVisible();
-  await categories.getByRole("button", { name: "All stays" }).click();
+  await categories.getByRole("button", { name: "All hostels" }).click();
   await expect(firstLahoreListing).toBeVisible();
 }
 
@@ -114,24 +114,24 @@ test("home_starts_with_hostel_discovery_and_airbnb_inspired_search", async ({
     page.getByRole("searchbox", { name: "Destination" }),
   ).toBeVisible();
   const desktopSearch = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
   await expect(
     desktopSearch.getByRole("button", { name: "Move-in date" }),
   ).toBeVisible();
   await expect(
-    desktopSearch.getByRole("button", { name: "Guests" }),
+    desktopSearch.getByRole("button", { name: "Students" }),
   ).toBeVisible();
   await expect(
     page
-      .locator('section[aria-label="Search stays"] > div > p')
+      .locator('section[aria-label="Search hostels"] > div > p')
       .getByText("Availability is checked only on the selected move-in date."),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Stays in Lahore" }),
+    page.getByRole("heading", { name: "Hostels in Lahore" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Stays in Murree" }),
+    page.getByRole("heading", { name: "Hostels in Murree" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", {
@@ -201,7 +201,7 @@ test("destination_and_move_in_date_filters_apply_to_search_results", async ({
 }) => {
   await page.goto("/");
   const desktopSearch = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
   await page.getByRole("searchbox", { name: "Destination" }).click();
   const citySuggestion = desktopSearch.getByRole("option", {
@@ -222,7 +222,7 @@ test("destination_and_move_in_date_filters_apply_to_search_results", async ({
     String(selectedDate.getDate()).padStart(2, "0"),
   ].join("-");
   await dateButton.click();
-  await desktopSearch.getByRole("button", { name: "Guests" }).click();
+  await desktopSearch.getByRole("button", { name: "Students" }).click();
   await desktopSearch.getByRole("button", { name: "Increase students" }).click();
 
   await page.getByRole("button", { name: "Search hostels" }).click();
@@ -236,14 +236,14 @@ test("destination_and_move_in_date_filters_apply_to_search_results", async ({
     page.getByRole("heading", { name: `Hostels in ${cityName}` }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Stays in Lahore" }),
+    page.getByRole("heading", { name: "Hostels in Lahore" }),
   ).toHaveCount(0);
 });
 
 test("destination_suggestions_filter_and_clear", async ({ page }) => {
   await page.goto("/");
   const search = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
   const destination = page.getByRole("searchbox", { name: "Destination" });
 
@@ -266,9 +266,9 @@ test("destination_suggestions_filter_and_clear", async ({ page }) => {
 test("student_count_picker_is_clamped_from_one_to_eight", async ({ page }) => {
   await page.goto("/");
   const search = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
-  await search.getByRole("button", { name: "Guests" }).click();
+  await search.getByRole("button", { name: "Students" }).click();
 
   const picker = search.getByRole("dialog", { name: "Choose students" });
   const decrease = picker.getByRole("button", { name: "Decrease students" });
@@ -287,11 +287,11 @@ test("student_count_picker_is_clamped_from_one_to_eight", async ({ page }) => {
 test("flexible_dates_pick_a_month_then_one_exact_move_in_day", async ({ page }) => {
   await page.goto("/");
   const search = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
 
   await search.getByRole("button", { name: "Move-in date" }).click();
-  await search.getByRole("tab", { name: "Flexible" }).click();
+  await search.getByRole("tab", { name: "By month" }).click();
   await search.getByRole("button", { name: /\w+ \d{4}/ }).nth(1).click();
 
   await expect(
@@ -318,7 +318,7 @@ test("nearby_requests_location_on_selection_and_keeps_coordinates_out_of_the_url
   await page.goto("/");
 
   const search = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
   await page.getByRole("searchbox", { name: "Destination" }).click();
   await search.getByRole("option", { name: "Nearby", exact: true }).click();
@@ -360,7 +360,7 @@ test("nearby_permission_denial_explains_the_city_fallback", async ({ page }) => 
   await page.goto("/");
 
   const search = page.locator(
-    'section[aria-label="Search stays"] form[role="search"]:visible',
+    'section[aria-label="Search hostels"] form[role="search"]:visible',
   );
   await page.getByRole("searchbox", { name: "Destination" }).click();
   await search.getByRole("option", { name: "Nearby", exact: true }).click();
@@ -576,7 +576,7 @@ test("browse_shell_preserves_consistent_gutters_at_all_breakpoints", async ({
   const home = page.locator(".browse-home");
   const shell = page.locator(".browse-shell");
   const search = page.locator(
-    'section[aria-label="Search stays"] > div > form[role="search"]',
+    'section[aria-label="Search hostels"] > div > form[role="search"]',
   );
   const desktopCategories = page.locator(
     'header nav[aria-label="Browse categories"]',
@@ -620,7 +620,7 @@ test("mobile_search_dialog_keeps_responsive_layout_and_keyboard_focus", async ({
   const skipLink = page.getByRole("link", { name: "Skip to main content" });
   await expect(
     page.locator(
-      'section[aria-label="Search stays"] > div > form[role="search"]',
+      'section[aria-label="Search hostels"] > div > form[role="search"]',
     ),
   ).toBeHidden();
 
@@ -632,7 +632,7 @@ test("mobile_search_dialog_keeps_responsive_layout_and_keyboard_focus", async ({
   await expect(trigger).toHaveCSS("outline-offset", "3px");
   await page.keyboard.press("Enter");
 
-  const dialog = page.getByRole("dialog", { name: "Search stays" });
+  const dialog = page.getByRole("dialog", { name: "Search hostels" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveClass(/h-dvh/);
   await expect(dialog).toHaveCSS("position", "fixed");
@@ -648,7 +648,7 @@ test("browse_search_controls_respect_reduced_motion", async ({ page }) => {
   await page.goto("/");
 
   const submit = page.locator(
-    'section[aria-label="Search stays"] > div > form[role="search"] button[type="submit"]',
+    'section[aria-label="Search hostels"] > div > form[role="search"] button[type="submit"]',
   );
   await submit.hover();
   await expect(submit).toHaveCSS("transform", "none");

@@ -29,7 +29,7 @@ export default async function BookingDetailRoute({
   return (
     <StudentShell
       active="trips"
-      back={{ href: "/trips", label: "Trips" }}
+      back={{ href: "/trips", label: "Bookings" }}
       title="Your booking"
       user={{
         name: session.user.name,

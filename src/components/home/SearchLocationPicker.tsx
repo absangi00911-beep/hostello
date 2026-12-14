@@ -98,7 +98,7 @@ export function SearchLocationPicker({
                   <span className="mt-0.5 block text-meta text-muted">
                     {option.kind === "area"
                       ? "Student area"
-                      : "Explore student stays"}
+                      : "Explore student hostels"}
                   </span>
                 </span>
               </CommandItem>

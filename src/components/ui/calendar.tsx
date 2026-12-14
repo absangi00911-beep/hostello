@@ -22,7 +22,7 @@ function CalendarDayButton({ day, modifiers, ...props }: DayButtonProps) {
       {...props}
       aria-pressed={Boolean(modifiers.selected)}
       className={cn(
-        "grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-label font-medium text-ink transition-colors duration-150 hover:bg-brand-soft hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        "grid size-(--cell-size) cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-label font-medium text-ink transition-colors duration-150 hover:bg-brand-soft hover:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
         modifiers.selected &&
           "bg-brand text-white hover:bg-brand-dark hover:text-white",
         modifiers.today && !modifiers.selected && "border border-brand",
@@ -50,7 +50,7 @@ function Calendar({
     <DayPicker
       className={cn("w-fit", className)}
       classNames={{
-        root: "relative w-fit",
+        root: "relative w-fit [--cell-size:--spacing(11)]",
         months: "relative flex flex-col gap-6 sm:flex-row sm:gap-8",
         month: "flex w-full flex-col gap-2",
         nav: "absolute inset-x-0 top-0 flex items-center justify-between",
@@ -63,9 +63,9 @@ function Calendar({
         month_grid: "w-full border-collapse",
         weekdays: "flex",
         weekday:
-          "w-11 pb-2 text-center text-label font-medium text-muted",
+          "w-(--cell-size) pb-2 text-center text-label font-medium text-muted",
         week: "mt-1 flex w-full",
-        day: "relative size-11 p-0 text-center",
+        day: "relative size-(--cell-size) p-0 text-center",
         outside: "text-muted/45",
         hidden: "invisible",
         ...classNames,

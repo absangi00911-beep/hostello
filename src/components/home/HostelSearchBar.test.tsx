@@ -34,11 +34,22 @@ describe("HostelSearchBar", () => {
     );
 
     expect(markup).toContain('aria-label="Start your search"');
-    expect(markup).toContain('aria-label="Search stays"');
+    expect(markup).toContain('aria-label="Search hostels"');
     // The mobile search sheet is a Drawer: nothing of it is in the page until it opens.
     expect(markup).not.toContain("<dialog");
     expect(markup).not.toContain('data-slot="drawer-content"');
     expect(markup).not.toContain("<span>hostello</span>");
+  });
+
+  it("puts the brand above the search on phones, where this page has no site header", () => {
+    const markup = renderToStaticMarkup(<HostelSearchBar onSearch={vi.fn()} />);
+
+    const brand = markup.match(/<div class="hidden \[@media\(max-width:720px\)\]:block">(.*?)<\/div>/)?.[1] ?? "";
+    expect(brand).toContain('aria-label="hostello home"');
+    expect(brand).toContain("text-[30px]");
+    expect(markup.indexOf('aria-label="hostello home"')).toBeLessThan(
+      markup.indexOf('aria-label="Start your search"'),
+    );
   });
 
   it("uses a full-width background while keeping search content aligned", () => {
@@ -47,7 +58,7 @@ describe("HostelSearchBar", () => {
     );
 
     expect(markup).toMatch(
-      /<section class="[^"]*w-full[^"]*bg-surface[^"]*" aria-label="Search stays">/,
+      /<section class="[^"]*w-full[^"]*bg-surface[^"]*" aria-label="Search hostels">/,
     );
     expect(markup).toContain(
       "mx-auto w-[min(1920px,calc(100%-var(--page-gutter-total)))]",
@@ -60,9 +71,9 @@ describe("HostelSearchBar", () => {
     );
 
     expect(markup.match(/aria-label="Destination"/g)).toHaveLength(1);
-    expect(markup.match(/aria-label="Move-in: Add dates"/g)).toHaveLength(1);
-    expect(markup).not.toMatch(/<button[^>]*aria-label="Guests"/);
-    expect(markup.match(/aria-label="Search hostels"/g)).toHaveLength(1);
+    expect(markup.match(/aria-label="Move-in: Add a date"/g)).toHaveLength(1);
+    expect(markup).not.toMatch(/<button[^>]*aria-label="Students"/);
+    expect(markup.match(/<section[^>]*aria-label="Search hostels"/g)).toHaveLength(1);
     expect(markup.match(
       /Availability is checked only on the selected move-in date\./g,
     )).toHaveLength(1);
@@ -77,7 +88,7 @@ describe("HostelSearchBar", () => {
     expect(markup.split("before:bg-line").length - 1).toBe(2);
     expect(
       markup.match(
-        /<div aria-label="Guests and search"[^>]*role="group">[\s\S]*?Guests[\s\S]*?students?[\s\S]*?aria-label="Search hostels"[\s\S]*?<\/div>/g,
+        /<div aria-label="Students and search"[^>]*role="group">[\s\S]*?Students[\s\S]*?students?[\s\S]*?aria-label="Search hostels"[\s\S]*?<\/div>/g,
       ),
     )
       .toHaveLength(1);
@@ -141,7 +152,7 @@ describe("HostelSearchBar", () => {
 
     expect(markup).toContain("Suggested destinations");
     expect(markup).toContain("Lahore, Pakistan");
-    expect(markup).toContain("Explore student stays");
+    expect(markup).toContain("Explore student hostels");
     expect(markup).toContain("size-10");
     expect(markup).toContain('role="listbox"');
     expect(markup).toContain('role="option"');
@@ -216,7 +227,7 @@ describe("HostelSearchBar", () => {
       /<form class="[^"]*grid-cols-3[^"]*p-1[^"]*"[^>]*role="search"/g,
     );
     const guestGroups = markup.match(
-      /<div aria-label="Guests and search" class="([^"]*)" role="group">/g,
+      /<div aria-label="Students and search" class="([^"]*)" role="group">/g,
     );
     const searchButtons = markup.match(
       /<button aria-label="Search hostels" class="([^"]*)" type="submit">/g,
@@ -234,7 +245,7 @@ describe("HostelSearchBar", () => {
     expect(
       guestButtons?.every((button) =>
         button.includes("hover:bg-surface-muted") &&
-        button.includes("Guests") &&
+        button.includes("Students") &&
         button.includes("student"),
       ),
     ).toBe(true);
@@ -296,8 +307,8 @@ describe("HostelSearchBar", () => {
     expect(markup).toContain('id="search-date-dates-panel"');
     expect(markup).toContain('aria-labelledby="search-date-dates-tab"');
     expect(markup).toContain("Choose a date");
-    expect(markup).toContain("Dates");
-    expect(markup).toContain("Flexible");
+    expect(markup).toContain("Calendar");
+    expect(markup).toContain("By month");
     expect(markup).not.toContain("Weekend");
     expect(markup).not.toContain("Week");
   });

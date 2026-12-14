@@ -15,7 +15,7 @@ export function BrowseAccountActions({
           className="browse-host-link whitespace-nowrap text-label font-semibold hover:underline hover:underline-offset-[3px] [@media(max-width:420px)]:text-label"
           href="/signup?role=OWNER"
         >
-          Become a host
+          List your hostel
         </Link>
       )}
       <BrowseAccountMenu user={user} />

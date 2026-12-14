@@ -16,7 +16,7 @@ export interface AccountNavigationItem {
 export const productNavigationTabs = [
   { id: "explore", label: "Explore", href: "/", icon: Compass },
   { id: "wishlists", label: "Wishlists", href: "/wishlists", icon: Heart },
-  { id: "trips", label: "Trips", href: "/trips", icon: Calendar },
+  { id: "trips", label: "Bookings", href: "/trips", icon: Calendar },
   { id: "messages", label: "Messages", href: "/messages", icon: Message },
   { id: "profile", label: "Profile", href: "/profile", icon: UserRound },
   // Students get their dashboard here instead of the guest "Profile" tab.
@@ -50,7 +50,7 @@ const adminNavigationItems: AccountNavigationItem[] = [
 
 const studentAccountMenuItems: AccountNavigationItem[] = [
   { label: "Overview", href: "/student" },
-  { label: "Trips", href: "/trips" },
+  { label: "Bookings", href: "/trips" },
   { label: "Wishlists", href: "/wishlists" },
   { label: "Messages", href: "/messages" },
   { label: "Availability alerts", href: "/student/availability-alerts" },

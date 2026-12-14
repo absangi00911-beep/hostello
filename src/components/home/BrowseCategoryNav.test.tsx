@@ -11,7 +11,7 @@ describe("BrowseCategoryNav", () => {
 
     expect(markup).toContain('aria-label="Browse categories"');
     expect(markup).toContain('aria-pressed="true"');
-    expect(markup).toContain("All stays");
+    expect(markup).toContain("All hostels");
     expect(markup).toContain("Women-only");
     expect(markup).toContain("Top rated");
     expect(markup).toContain("Under PKR 20k");

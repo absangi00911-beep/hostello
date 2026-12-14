@@ -2,40 +2,69 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BrowseAccountUser } from "@/components/auth/BrowseAccountMenu";
 import { BrowseHeader, type Category } from "./BrowseHeader";
 import { BrowseCategoryNav } from "./BrowseCategoryNav";
 import { HostelSearchBar } from "./HostelSearchBar";
 import type { HostelSearchFilters } from "./HostelSearchBar";
 import { HostelRow, type HostelListing } from "./HostelRow";
-import { INITIAL_HOME_CATEGORY, isHostelSearchResponse } from "./home-listings";
+import {
+  INITIAL_HOME_CATEGORY,
+  type HomeCityPage,
+  homeCategoryHref,
+  isHostelSearchResponse,
+  parseHomeCategory,
+} from "./home-listings";
 import { MobileTabNavigation } from "@/components/layout/MobileTabNavigation";
 import { readErrorMessage, useSavedHostels } from "./useSavedHostels";
 import { isLoadedResultsCurrent, type LoadedResults } from "@/lib/loaded-results";
 import { NEARBY_COORDINATES_SESSION_KEY } from "@/lib/nearby-search";
 import { HostelHomeSkeleton } from "./HostelCardSkeleton";
+import { Spinner } from "@/components/ui/Spinner";
 
 export { fetchSavedHostelSlugs } from "./useSavedHostels";
+
+const NO_CITY_PAGES: readonly HomeCityPage[] = [];
+
+// What each tab shows, for the loading and empty messages.
+const CATEGORY_SUBJECT: Record<Category, string> = {
+  all: "all hostels",
+  women: "women-only hostels",
+  "top-rated": "top rated hostels",
+  budget: "hostels under PKR 20k",
+};
 
 export default function ProductHome({
   accountUser,
   cityLinks,
+  cityPages = NO_CITY_PAGES,
+  initialCategory = INITIAL_HOME_CATEGORY,
   initialHostels = null,
 }: {
   accountUser: BrowseAccountUser | null;
   /** Server-rendered, crawlable links to the city pages. */
   cityLinks?: ReactNode;
-  /** Server-rendered listings for the opening tab, or null to load them in the browser. */
+  /** Each city's own page, so a row can offer the city's full list. */
+  cityPages?: readonly HomeCityPage[];
+  /** The tab the server-rendered listings belong to (the address's `?category=`). */
+  initialCategory?: Category;
+  /** Server-rendered listings for that tab, or null to load them in the browser. */
   initialHostels?: HostelListing[] | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const showsStudentNavigation =
     !accountUser ||
     accountUser.role === "STUDENT";
-  const [category, setCategory] = useState<Category>(INITIAL_HOME_CATEGORY);
+  // The selected tab is part of the address, so a link to "Women-only" opens that tab, a reload
+  // keeps it, and Back from a hostel returns to it.
+  const category = parseHomeCategory(searchParams.get("category"));
   const [hostels, setHostels] = useState<HostelListing[]>(initialHostels ?? []);
-  const [isLoading, setIsLoading] = useState(initialHostels === null);
+  const [isLoading, setIsLoading] = useState(
+    initialHostels === null || initialCategory !== category,
+  );
   const [searchError, setSearchError] = useState<string | null>(null);
   const {
     savedSlugs,
@@ -50,7 +79,7 @@ export default function ProductHome({
   // Which tab (and retry count) the listings on screen answer. A ref that the skip below
   // never changes, so React's development double-run of effects behaves like production.
   const loadedRef = useRef<LoadedResults>(
-    initialHostels ? { key: INITIAL_HOME_CATEGORY, reload: 0 } : null,
+    initialHostels ? { key: initialCategory, reload: 0 } : null,
   );
 
   useEffect(() => {
@@ -99,6 +128,13 @@ export default function ProductHome({
     return () => controller.abort();
   }, [category, searchReload]);
 
+  function selectCategory(next: Category) {
+    if (next === category) return;
+    // replaceState keeps one history entry per page, and in the App Router it updates
+    // useSearchParams without asking the server for the page again.
+    window.history.replaceState(null, "", homeCategoryHref(pathname, next));
+  }
+
   function openSearch({
     destination,
     area,
@@ -135,6 +171,9 @@ export default function ProductHome({
     return true;
   }
 
+  const cityPageByName = new Map(
+    cityPages.map((page) => [page.name.trim().toLowerCase(), page] as const),
+  );
   const hostelsByCity = new Map<string, HostelListing[]>();
   for (const hostel of hostels) {
     const cityHostels = hostelsByCity.get(hostel.city) ?? [];
@@ -150,7 +189,7 @@ export default function ProductHome({
       <BrowseHeader
         accountUser={accountUser}
         category={category}
-        onSelectCategory={setCategory}
+        onSelectCategory={selectCategory}
       />
 
       <main id="main-content">
@@ -167,13 +206,13 @@ export default function ProductHome({
             <BrowseCategoryNav
               category={category}
               className="hidden [@media(max-width:720px)]:flex"
-              onSelectCategory={setCategory}
+              onSelectCategory={selectCategory}
               variant="mobile"
             />
           )}
 
           <section
-            className={`pt-[39px] pb-[72px] [@media(max-width:720px)]:pt-[18px] ${
+            className={`pt-3 pb-[72px] [@media(max-width:720px)]:pt-0 ${
               showsStudentNavigation
                 ? "[@media(max-width:720px)]:pb-[calc(92px+env(safe-area-inset-bottom))]"
                 : ""
@@ -206,31 +245,71 @@ export default function ProductHome({
               </p>
             )}
             {!isLoading && !searchError && hostelsByCity.size === 0 && (
-              <p className="m-0 py-8 text-body text-muted" role="status">
-                No active hostel listings yet.
-              </p>
+              <div className="py-8 text-body text-muted">
+                <p className="m-0" role="status">
+                  {category === INITIAL_HOME_CATEGORY
+                    ? "No active hostel listings yet."
+                    : `No ${CATEGORY_SUBJECT[category]} right now.`}
+                </p>
+                {category !== INITIAL_HOME_CATEGORY && (
+                  <button
+                    className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-4 font-semibold text-ink"
+                    onClick={() => selectCategory(INITIAL_HOME_CATEGORY)}
+                    type="button"
+                  >
+                    Show all hostels
+                  </button>
+                )}
+              </div>
             )}
-            {/* While a new category loads, the rows already on screen stay put, slightly
-                faded, and then reflow into the new ones instead of vanishing. */}
+            {/* Room for the loading line is always set aside (the section's top padding is
+                smaller by the same amount), so the rows do not jump when it appears. */}
+            <div className="mb-[9px] min-h-[18px] [@media(max-width:720px)]:mb-0">
+              {isLoading && hostels.length > 0 && (
+                <p
+                  className="delayed-fade-in m-0 flex items-center gap-2 text-label leading-[18px] text-muted"
+                  role="status"
+                >
+                  <Spinner size="sm" />
+                  {`Loading ${CATEGORY_SUBJECT[category]}…`}
+                </p>
+              )}
+            </div>
+            {/* While a new category loads, the rows already on screen stay put, faded and
+                unusable (they answer the old tab), and then reflow into the new ones. */}
             <div
               aria-busy={isLoading}
               className={`transition-opacity duration-200 ${isLoading ? "opacity-60" : ""}`}
+              inert={isLoading}
               ref={rowsRef}
             >
               {!searchError &&
-                Array.from(hostelsByCity, ([city, cityHostels], index) => (
-                  <HostelRow
-                    accountRole={accountUser?.role ?? null}
-                    city={city}
-                    favoriteError={favoriteError}
-                    favoriteStateReady={favoriteStateReady}
-                    hostels={cityHostels}
-                    isAboveFold={index < 2}
-                    key={city}
-                    onFavoriteChange={updateFavorite}
-                    savedSlugs={savedSlugs}
-                  />
-                ))}
+                Array.from(hostelsByCity, ([city, cityHostels], index) => {
+                  // The city's own page lists every hostel, not the first few and not a tab's
+                  // subset, so it is offered on the first tab and only when there is more to see.
+                  const cityPage =
+                    category === INITIAL_HOME_CATEGORY
+                      ? cityPageByName.get(city.trim().toLowerCase())
+                      : undefined;
+                  return (
+                    <HostelRow
+                      accountRole={accountUser?.role ?? null}
+                      city={city}
+                      favoriteError={favoriteError}
+                      favoriteStateReady={favoriteStateReady}
+                      hostels={cityHostels}
+                      isAboveFold={index < 2}
+                      key={city}
+                      onFavoriteChange={updateFavorite}
+                      savedSlugs={savedSlugs}
+                      seeAll={
+                        cityPage && cityPage.hostelCount > cityHostels.length
+                          ? { href: cityPage.href, count: cityPage.hostelCount }
+                          : undefined
+                      }
+                    />
+                  );
+                })}
             </div>
           </section>
           {cityLinks}

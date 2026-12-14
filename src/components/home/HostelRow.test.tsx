@@ -18,9 +18,13 @@ const hostel: HostelListing = {
 function renderRow({
   accountRole = "STUDENT",
   savedSlugs = new Set<string>(),
+  listing = hostel,
+  seeAll,
 }: {
   accountRole?: "STUDENT" | "OWNER" | "ADMIN" | null;
   savedSlugs?: ReadonlySet<string>;
+  listing?: HostelListing;
+  seeAll?: { href: string; count: number };
 } = {}) {
   return renderToStaticMarkup(
     <HostelRow
@@ -28,10 +32,11 @@ function renderRow({
       city="Lahore"
       favoriteError={null}
       favoriteStateReady
-      hostels={[hostel]}
+      hostels={[listing]}
       isAboveFold
       onFavoriteChange={vi.fn()}
       savedSlugs={savedSlugs}
+      seeAll={seeAll}
     />,
   );
 }
@@ -62,8 +67,9 @@ describe("HostelRow favorite action", () => {
     const markup = renderRow();
 
     expect(markup).toContain(
-      "auto-cols-[calc(14.085%_-_13.8px)]",
+      "auto-cols-[calc((100%_-_var(--k)*14px)/(var(--k)_+_0.1))]",
     );
+    expect(markup).toContain("min-[1560px]:[--k:7]");
     expect(markup).toContain(
       "auto-cols-[calc(24.39%_-_11.71px)]",
     );
@@ -214,5 +220,73 @@ describe("HostelRow image loading", () => {
 
   it("loads nothing eagerly in a row below the fold", () => {
     expect(eager(renderMany(false))).toHaveLength(0);
+  });
+});
+
+describe("HostelRow card details", () => {
+  it("says what the price covers instead of a bare monthly number", () => {
+    const markup = renderRow();
+
+    expect(markup).toContain("From PKR 15,000");
+    expect(markup).toContain("per bed / month");
+  });
+
+  it("shows who the hostel is for and whether it is verified", () => {
+    const markup = renderRow({
+      listing: { ...hostel, gender: "FEMALE", verified: true },
+    });
+
+    expect(markup).toContain("Women only");
+    expect(markup).toContain("Verified");
+    expect(renderRow({ listing: { ...hostel, gender: "MALE" } })).toContain("Men only");
+    expect(renderRow({ listing: { ...hostel, gender: "MIXED" } })).toContain("All genders");
+  });
+
+  it("leaves the badges out when the listing carries neither", () => {
+    const markup = renderRow();
+
+    expect(markup).not.toContain("Women only");
+    expect(markup).not.toContain("Men only");
+    expect(markup).not.toContain("All genders");
+    expect(markup).not.toContain("Verified");
+  });
+});
+
+describe("HostelRow carousel arrows", () => {
+  function arrow(markup: string, direction: "left" | "right") {
+    const tag = markup.match(
+      new RegExp(`<button[^>]*aria-label="Scroll Lahore listings ${direction}"[^>]*>`),
+    );
+    return tag?.[0] ?? "";
+  }
+
+  it("starts with the left arrow unavailable, because the row begins at its first card", () => {
+    const markup = renderRow();
+
+    expect(arrow(markup, "left")).toContain('aria-disabled="true"');
+    expect(arrow(markup, "right")).toContain('aria-disabled="false"');
+  });
+});
+
+describe("HostelRow show-all link", () => {
+  it("offers the city's full list with its size, when the row shows only some of it", () => {
+    const markup = renderRow({ seeAll: { href: "/hostels-in/lahore", count: 42 } });
+
+    expect(markup).toContain('href="/hostels-in/lahore"');
+    expect(markup).toContain("Show all 42");
+    expect(markup).toContain('aria-label="Show all 42 hostels in Lahore"');
+  });
+
+  it("offers nothing extra when there is no city page to go to", () => {
+    expect(renderRow()).not.toContain("Show all");
+  });
+});
+
+describe("HostelRow city heading", () => {
+  it("grows from the phone size to the headline size once the page has room, so rows read as sections", () => {
+    const markup = renderRow();
+
+    expect(markup).toContain("text-title");
+    expect(markup).toContain("[@media(min-width:721px)]:text-headline");
   });
 });
